@@ -15,7 +15,8 @@
     "test:webapp": "npm run build && node tests/test_webapp.mjs",
     "test:layouts": "node tests/test_layouts.mjs",
     "test:rls": "node tests/test_rls.mjs",
-    "test:sync": "node tests/test_sync.mjs"
+    "test:sync": "node tests/test_sync.mjs",
+    "test:preview": "node tests/test_preview.mjs"
   },
   "devDependencies": {
     "playwright": "^1.45.0"

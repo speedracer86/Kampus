@@ -6,7 +6,7 @@ import { toQuizQuestion, recordAnswer, GRADE_WORLDS, bonusPct, payout,
   buildUnitQuiz, gradeUnitQuiz, buildGradeTest, gradeGradeTest, testIntroCopy,
   award, ask, cancelAsk, availableCents, receiptModel, howYouEarn, DEFAULT_CAP_CENTS, weekKey,
   firstReview, review, dayNumber, problemsForSkill, unitTopic, hasGenerator,
-  awayFeed, buildStage, seasonFor, unlocks as bizUnlocks, gradeStates, foldGradeStack, wishTile, storeNameOf,
+  awayFeed, buildStage, seasonFor, unlocks as bizUnlocks, gradeStates, foldGradeStack, wishTile, storeNameOf, resolveTimeouts, PREVIEW_TIMEOUT_MS,
   startPlacement, nextProbe, recordProbe, placementDone, placementProgress, placementResult, placementQuestion,
   placementTopics,
   weekPlan, weekHeader, comingUp, weekOffsetFor,
@@ -44,6 +44,57 @@ const VOICE_DIR = '/voice/';
    Absent is the normal state and a supported one: the question screens use the
    browser voice, which still sweeps on its own boundary events. */
 const VOICE_CACHE_URL = import.meta.env?.VITE_VOICE_CACHE || null;
+/* The link-preview Worker (workers/preview), when the owner has deployed it and
+   pointed this at its origin. Absent is a supported state and the one that
+   shipped for a year: a pasted item resolves straight to its designed fallback
+   tile, and the done-condition for those tiles was "killing the preview service
+   leaves every tile looking intentional". A trailing slash is tolerated because
+   a dashboard field is typed by a human. */
+const PREVIEW_URL = (import.meta.env?.VITE_PREVIEW_URL || '').replace(/\/+$/, '') || null;
+
+/**
+ * Ask the Worker what a pasted link is, and answer with a patch for the item.
+ *
+ * NEVER THROWS AND NEVER REJECTS. A refusal, a non-200, a dead network and the
+ * give-up below all return the same thing — `fetch: 'miss'` — because they all
+ * mean the same thing to the kid: the tile she was always going to get before
+ * this Worker existed. A preview that fails must not be able to break the
+ * screen it was decorating.
+ *
+ * The give-up is the engine's own PREVIEW_TIMEOUT_MS, so the request and the
+ * shimmer stop together. A fetch still running after the tile has given up can
+ * only arrive to repaint a card she has already read and moved past.
+ */
+async function fetchPreview(link) {
+  if (!PREVIEW_URL) return { fetch: 'miss' };
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), PREVIEW_TIMEOUT_MS);
+  try {
+    const r = await fetch(`${PREVIEW_URL}/preview?url=${encodeURIComponent(link)}`, { signal: stop.signal });
+    const d = r.ok ? await r.json() : null;
+    // The Worker answers a refusal as 200 + { ok: false } on purpose, so this
+    // one check covers both "it said no" and "it never answered".
+    if (!d?.ok) return { fetch: 'miss' };
+    return {
+      fetch: 'hit',
+      // The shop's own title is the only name we have. A grown-up renames it in
+      // Approvals when that title is a paragraph of SEO.
+      ...(d.title ? { name: d.title, title: d.title } : {}),
+      ...(d.imageUrl ? { imageUrl: d.imageUrl } : {}),
+      /* A real price beats the $10 placeholder every pasted item used to get.
+         A scraped price can still be wrong — a sale price, another variant —
+         and nothing moves on it unsupervised: asking for it goes through
+         Approvals before a single cent is held. */
+      ...(Number.isFinite(d.priceCents) && d.priceCents > 0
+        ? { cents: d.priceCents, priceCents: d.priceCents }
+        : {}),
+    };
+  } catch {
+    return { fetch: 'miss' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 /* What every question surface needs to be read aloud: where the clips come
    from (absent until the Worker deploys, and then it is the browser voice),
    and which band the kid is in. One object so the lesson, the paper, the
@@ -756,7 +807,11 @@ export function App() {
         available: availableCents(ledger),
         goal: state.goal?.id,
         // Every row carries its tile state, so a failed preview still looks designed.
-        store: (state.wishlist || DEMO_STORE).map(it => ({ ...it, tile: wishTile(it) })),
+        /* resolveTimeouts first: a tab closed mid-fetch leaves `fetch: 'pending'`
+           in the store forever. tileState already draws the fallback once the
+           timeout has passed, so without this the row the UI shows and the flag
+           the store holds disagree — and the flag is what a later reader sees. */
+        store: resolveTimeouts(state.wishlist || DEMO_STORE).map(it => ({ ...it, tile: wishTile(it) })),
         home: state.homeRewards || DEMO_HOME_REWARDS,
         waiting: ledger.filter(r => r.status === 'held').map(r => ({ id: r.id, label: r.label, cents: Math.abs(r.cents) })),
       }}
@@ -768,15 +823,32 @@ export function App() {
         if (type === 'ask') update(s => { s.ledger = ask(s.ledger || [], { name: payload.name, cents: payload.cents, day: dayName() }).rows; return s; });
         if (type === 'cancel') update(s => { s.ledger = cancelAsk(s.ledger || [], payload.id); return s; });
         if (type === 'save') update(s => { s.goal = { id: payload.id, name: payload.name, cents: payload.cents }; return s; });
-        if (type === 'paste' && payload.link) update(s => {
-          // No preview service wired yet, so the item resolves straight to its
-          // fallback tile rather than sitting on a spinner (Task 4).
-          s.wishlist = (s.wishlist || DEMO_STORE).concat({
-            id: `w${Date.now()}`, url: payload.link, name: '', store: storeNameOf(payload.link),
-            cents: 1000, fetch: 'miss',
+        if (type === 'paste' && payload.link) {
+          /* The id is minted HERE, once, and not inside update(): `w${Date.now()}`
+             evaluated inside the updater is a different id each time React runs
+             it, and the patch below would then land on a row that does not
+             exist — the tile would shimmer for four seconds and fall back
+             having actually succeeded. */
+          const id = `w${Date.now()}`;
+          const asking = !!PREVIEW_URL;
+          update(s => {
+            s.wishlist = (s.wishlist || DEMO_STORE).concat({
+              id, url: payload.link, name: '', store: storeNameOf(payload.link),
+              cents: 1000,
+              /* Pending only when something can actually answer. With no Worker
+                 deployed the item resolves straight to its fallback tile rather
+                 than shimmering for four seconds over a request nobody sent. */
+              ...(asking ? { fetch: 'pending', requestedAt: Date.now() } : { fetch: 'miss' }),
+            });
+            return s;
           });
-          return s;
-        });
+          /* Outside update(), because a fetch fired from inside a state updater
+             is a side effect React is allowed to run twice. */
+          if (asking) fetchPreview(payload.link).then(patch => update(s => {
+            s.wishlist = (s.wishlist || []).map(w => (w.id === id ? { ...w, ...patch } : w));
+            return s;
+          }));
+        }
       }} /></Shell>;
   }
 

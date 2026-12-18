@@ -13,8 +13,14 @@ cd workers/preview
 npx wrangler deploy
 ```
 
-Then set `VITE_PREVIEW_URL` to the deployed origin in the Pages project's environment
-variables (see `docs/DEPLOYMENT.md`).
+Then set `VITE_PREVIEW_URL` to the deployed **origin** in the Pages project's
+environment variables (see `docs/DEPLOYMENT.md`) — no path: the client appends
+`/preview` itself. A trailing slash is tolerated.
+
+Deployed 11 Nov 2026 at `https://kampus-preview.shastri.workers.dev`. The client
+side was wired on 18 Dec 2026 (`tests/test_preview.mjs`, 15 checks); before that
+date this variable existed in this file and was read by nothing, so setting it
+did nothing at all.
 
 ## Shipping without it
 

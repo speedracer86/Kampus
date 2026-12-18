@@ -45,6 +45,18 @@ projects can claim their hostnames from one place.
 - Build output directory: `apps/web/dist`
 - Root directory: `/` (workspace install must run at the root)
 - Env var `NODE_VERSION=20`
+- Env var `VITE_VOICE_CACHE=https://kampus-voice-cache.shastri.workers.dev`
+  — Karla's voice on the question screens (`workers/voice-cache`, deployed
+  18 Dec 2026). The ORIGIN only; the client appends `?text=`. Capped at
+  `DAILY_CHAR_CAP` characters minted a day (20,000), counted in KV under
+  `spend:YYYY-MM-DD`; cache hits cost nothing and are not counted.
+- Env var `VITE_PREVIEW_URL=https://kampus-preview.shastri.workers.dev`
+  — wishlist tile pictures (`workers/preview`, deployed 11 Nov 2026). The ORIGIN
+  only; the client appends `/preview?url=`.
+- Both are OPTIONAL and absent is a supported state: without the first the
+  question screens use the browser voice, without the second every wishlist item
+  resolves to its designed fallback tile. Neither absence breaks anything, which
+  is why neither is in the build command.
 - Custom domain: `beta.mykampus.ai`
 
 **kampus-live** (the legacy v1 app):
