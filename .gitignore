@@ -21,3 +21,9 @@ design-incoming/*
 .env
 .env.*
 !.env.example
+
+# Wrangler local state (build cache, dev server, local KV/R2 simulation). Per
+# Worker, regenerated on every command, and it is where the LOCAL kv store lives
+# — a "Value not found" from `wrangler kv key get` without --remote is reading
+# this, not Cloudflare.
+.wrangler/

@@ -48,10 +48,15 @@ build order for the production version.
 - Reads `SPEAK` from `@kampus/curriculum`. One API call **per line** (clip per
   line, not per step): line-level clips make the say-it-show-it sync trivial —
   a line's cue fires when its clip starts — and keep every utterance short,
-  which is the APD requirement anyway. Character-level timestamps are NOT
-  needed in v1; skip `/with-timestamps` unless free.
-- Endpoint: `POST /v1/text-to-speech/{ELEVENLABS_VOICE_ID}` with a current
-  low-cost model (flash/turbo tier), output `mp3_44100_64`. Mono, small.
+  which is the APD requirement anyway. ~~Character-level timestamps are NOT
+  needed in v1; skip `/with-timestamps` unless free.~~ **SUPERSEDED by the
+  renewal run (18 Dec 2026): the timestamps turned out to cost nothing extra,
+  so the generator now always asks for them.** They were "not needed" only in
+  the sense that the proportional sweep works without them.
+- Endpoint: `POST /v1/text-to-speech/{ELEVENLABS_VOICE_ID}/with-timestamps`
+  with a current low-cost model (flash/turbo tier), output `mp3_44100_64`.
+  Mono, small. It answers JSON — `audio_base64` plus a character-level
+  `alignment` — rather than audio bytes.
 - Output layout: `packages/ui/voice/<skill>/<t|m><stepIndex>-<lineIndex>.mp3`
   plus `packages/ui/voice/manifest.json`:
   `{ [skill]: { steps: [[{file, sha}]], more: [[{file, sha}]] } }` where `sha`
@@ -170,15 +175,27 @@ Still not voiced and not in scope: nothing else. After tranche 3 wires in,
 re-read this file and the gating gotcha against the code once more before calling
 the voice pass complete.
 
-## The renewal generation run — ask for timestamps
+## The renewal generation run — ask for timestamps — **DONE, 18 Dec 2026**
 
-When credits renew and the deferred clips are generated (grade 8, subFrac,
-unitFracDiv, and the grade-6/7 `reteach` kind), request **character timestamps**
-on the new clips and store per-word times in the manifest entry:
+Ran unfiltered: 108 lines, 5,895 credits, per-word timings on 108/108. The bank
+is now fully voiced — 662 clips across 84 skills — of which the 108 generated in
+this run sweep exactly and the 554 older ones sweep proportionally. That split
+is invisible to any one kid, who only ever meets her own grade, and closing it
+would mean paying a second time for clips that are already correct.
+
+What was written, against a real response:
 
 ```
-{ file, sha, dur, words: [{ word, start, end }] }
+{ file, sha, words: [{ word, start, end }] }
 ```
+
+**No `dur`**, which this section originally specified: the player reads the
+clip's duration off the audio element, and a duration in the manifest would be
+a second copy of a fact that can only disagree with the first.
+
+Starts and ends are in SECONDS, not fractions — `wordAt()` uses an exact plan's
+starts directly against currentTime and only multiplies a proportional plan by
+the duration.
 
 Playback already accepts them. `sweepPlan()` in say-it-show-it.jsx prefers
 `meta.words` when its word count matches the line and falls back to the
@@ -193,6 +210,17 @@ Two things to get right when writing it:
 - Mismatched timings are refused by design (a bank edit that changed the words
   but kept the old timings would sweep the wrong words confidently), so after a
   bank patch the affected lines must be regenerated, not just re-timed.
+- **Timings must be CARRIED OVER by `buildManifest`, never omitted.** It rebuilds
+  from `rows` after every clip, so a line this run did not regenerate has no
+  `words` on its row — and writing its entry without them deletes timings an
+  earlier run paid for. It takes `prior` (the manifest as the run found it) for
+  exactly this. Same shape as the cached-row bug that blanked 321 enriched
+  listings: a key left off a row is not "unchanged", it is "deleted".
+- **Known gap, pre-existing:** a FILTERED run (`--only` / `--budget`) writes the
+  bank's CURRENT sha for every clip on disk, including lines whose text changed
+  but whose regeneration was deferred. The completeness guard compares manifest
+  sha to bank text, so it reads as complete while that clip's audio is stale.
+  Unfiltered runs are honest; the 18 Dec run was unfiltered.
 
 This was deliberately NOT written ahead of the run. The last piece of
 unexercised ElevenLabs code in this repo sent `output_format` in the body, where

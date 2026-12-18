@@ -32,6 +32,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SPEAK } from '@kampus/curriculum';
 import { plan, stale, select, buildManifest, flags, fullBank } from './voice-plan.mjs';
+/* ONE FOLD, NOT TWO. The voice-cache Worker already turns ElevenLabs'
+   character-level alignment into words, and it is the tested one — including
+   dropping a fold whose word count disagrees with a plain split. A second
+   implementation here would be a second thing to keep in step, and the two
+   drifting apart would show up as a sweep that is exact in practice and wrong
+   in the lesson. The Worker module has no import-time side effects. */
+import { foldToWords } from '../workers/voice-cache/index.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = path.join(ROOT, 'packages/ui/voice');
@@ -59,13 +66,23 @@ const onDisk = (file) => existsSync(path.join(OUT, file));
 const loadManifest = () => (existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {});
 
 async function speak(row, { key, voice, model }) {
-  // output_format is a QUERY parameter, not a body field. Sent in the body it is
-  // silently ignored and the account default (128 kbps) comes back instead — which
-  // is how the first run produced clips at twice the size the work order asked for.
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=${FORMAT}`;
+  /* THE TIMESTAMPED ENDPOINT, because the timings cost nothing extra and the
+     sweep is exact with them (docs/VOICE_PASS.md §2). Without them every clip
+     falls back to spending its duration in proportion to word length — close
+     enough to feel locked, but only close. Generating 108 clips on the plain
+     endpoint would mean paying a second time to get the timings, so this is the
+     one thing worth checking before a renewal run spends anything.
+
+     It answers JSON, not audio: `audio_base64` plus a character-level
+     `alignment`. output_format stays a QUERY parameter, not a body field — sent
+     in the body it is silently ignored and the account default (128 kbps) comes
+     back instead, which is how the first run produced clips at twice the size
+     the work order asked for. */
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps`
+    + `?output_format=${FORMAT}`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
       text: row.say,
       model_id: model,
@@ -77,11 +94,22 @@ async function speak(row, { key, voice, model }) {
     // safe to print. Never surface headers.
     throw new Error(`ElevenLabs returned ${res.status} for ${row.file}`);
   }
-  const buf = Buffer.from(await res.arrayBuffer());
+  const payload = await res.json();
+  const b64 = payload?.audio_base64;
+  if (typeof b64 !== 'string' || !b64) {
+    // A credit was spent for this, so say which line and stop rather than
+    // writing a zero-byte clip the manifest would then promise.
+    throw new Error(`ElevenLabs returned no audio for ${row.file}`);
+  }
+  const buf = Buffer.from(b64, 'base64');
   const dest = path.join(OUT, row.file);
   mkdirSync(path.dirname(dest), { recursive: true });
   writeFileSync(dest, buf);
-  return buf.length;
+  /* A fold that disagrees with the line comes back null and is simply absent
+     from the manifest: the sweep then uses proportional timing, which is the
+     behaviour that shipped. A clip is never rejected over its timings. */
+  const words = foldToWords(row.say, payload?.alignment || payload?.normalized_alignment);
+  return { bytes: buf.length, words };
 }
 
 /* ---- run ------------------------------------------------------------------- */
@@ -159,20 +187,28 @@ if (!todo.length) { console.log('Everything is current. Nothing to do.\n'); proc
    intermediate write is a valid manifest, so there is no reason not to. */
 const saveManifest = () => {
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(MANIFEST, `${JSON.stringify(buildManifest(rows, { exists: onDisk }), null, 2)}\n`);
+  /* `prior` is the manifest as it was when this run started, so timings paid for
+     by an earlier run survive a run that does not touch those lines. */
+  writeFileSync(MANIFEST, `${JSON.stringify(buildManifest(rows, { exists: onDisk, prior: manifest }), null, 2)}\n`);
 };
 
 let bytes = 0;
 let spent = 0;
+let timed = 0;
 for (const [i, row] of todo.entries()) {
   process.stdout.write(`  [${i + 1}/${todo.length}] ${row.file} … `);
-  bytes += await speak(row, { key, voice, model });
+  const { bytes: n, words } = await speak(row, { key, voice, model });
+  bytes += n;
+  // Onto the row, because that is what buildManifest reads.
+  row.words = words;
+  if (words) timed += 1;
   spent += row.say.length;
   saveManifest();
-  console.log(`ok · ${spent} credits`);
+  console.log(`ok · ${spent} credits${words ? '' : ' · no timings'}`);
 }
 saveManifest();
 const unvoiced = Object.keys(BANK).filter(s => !skillsIn(rows.filter(r => onDisk(r.file))).includes(s));
 console.log(`\nWrote ${todo.length} clips (${(bytes / 1024).toFixed(0)} KB) and manifest.json`);
+console.log(`Per-word timings on ${timed}/${todo.length} (the rest sweep proportionally)`);
 if (unvoiced.length) console.log(`Still unvoiced (falls back to speechSynthesis): ${unvoiced.length} skills — ${unvoiced.join(', ')}`);
 console.log('');

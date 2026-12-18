@@ -173,7 +173,7 @@ export function select(rows, { grades, only, budget } = {}) {
  * claims a clip the budget deferred — the manifest is what playback trusts, and a
  * missing file it points at is a silent dead beat in a lesson.
  */
-export function buildManifest(rows, { exists = () => true } = {}) {
+export function buildManifest(rows, { exists = () => true, prior = null } = {}) {
   const m = {};
   // Bank order, not priority order: the manifest is a committed file, and
   // re-keying it by grade would show up as a whole-file diff on every run.
@@ -184,7 +184,20 @@ export function buildManifest(rows, { exists = () => true } = {}) {
     m[r.skill][r.kind] = m[r.skill][r.kind] || [];
     const arr = m[r.skill][r.kind];
     arr[r.stepIndex] = arr[r.stepIndex] || [];
-    arr[r.stepIndex][r.lineIndex] = { file: r.file, sha: r.sha };
+    /* WORDS MUST BE CARRIED OVER, NEVER OMITTED. This is rebuilt from `rows` on
+       every save, so a line this run did not regenerate has no `r.words` — and
+       writing the entry without them would ERASE timings an earlier run paid
+       for, silently demoting an exact sweep to the proportional one. Same shape
+       as the cached-row bug that blanked 321 enriched listings: a key left off
+       a row is not "unchanged", it is "deleted".
+
+       `prior` wins only where this run has nothing; a regenerated line's fresh
+       timings always replace the old ones, because its text may have changed. */
+    const carried = prior?.[r.skill]?.[r.kind]?.[r.stepIndex]?.[r.lineIndex]?.words;
+    const words = r.words || carried;
+    arr[r.stepIndex][r.lineIndex] = words
+      ? { file: r.file, sha: r.sha, words }
+      : { file: r.file, sha: r.sha };
   }
   return m;
 }

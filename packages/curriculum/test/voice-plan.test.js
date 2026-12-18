@@ -170,6 +170,38 @@ describe('the manifest never promises a clip that is not there', () => {
     expect(Object.keys(m)).toEqual(['zeta', 'alpha']);
   });
 
+  /* THE TIMINGS A RUN DID NOT PAY FOR THIS TIME.
+
+     buildManifest is rebuilt from `rows` after every clip, and a row only has
+     `words` if THIS run generated it. Without the carry-over, the second run of
+     a two-tranche generation writes `{file, sha}` over every line the first
+     tranche timed — erasing timings that cost real credits and demoting those
+     sweeps to proportional, with nothing failing and nothing to see. A key left
+     off a row is not "unchanged", it is "deleted". */
+  it('carries timings a previous run paid for through a run that skips those lines', () => {
+    const two = plan({ a: { steps: [step('x', 'y')] }, b: { steps: [step('z')] } });
+    const timed = buildManifest(two, {
+      prior: { a: { steps: [[{ words: [{ word: 'x', start: 0 }] }, { words: [{ word: 'y', start: 1 }] }]] } },
+    });
+    expect(timed.a.steps[0][0].words).toEqual([{ word: 'x', start: 0 }]);
+    expect(timed.a.steps[0][1].words).toEqual([{ word: 'y', start: 1 }]);
+    // b was never timed, and absent is a legal state: it sweeps proportionally.
+    expect(timed.b.steps[0][0].words).toBeUndefined();
+  });
+
+  it('prefers this run\u2019s timings, because a regenerated line may have new words', () => {
+    const rows = plan({ a: { steps: [step('x')] } });
+    rows[0].words = [{ word: 'fresh', start: 0.5 }];
+    const m = buildManifest(rows, { prior: { a: { steps: [[{ words: [{ word: 'stale', start: 9 }] }]] } } });
+    expect(m.a.steps[0][0].words).toEqual([{ word: 'fresh', start: 0.5 }]);
+  });
+
+  it('still writes a bare entry when nobody has timings', () => {
+    const m = buildManifest(plan({ a: { steps: [step('x')] } }));
+    expect(m.a.steps[0][0]).toEqual({ file: m.a.steps[0][0].file, sha: m.a.steps[0][0].sha });
+    expect('words' in m.a.steps[0][0]).toBe(false);
+  });
+
   it('writes one file per line across the real bank', () => {
     const files = plan(SPEAK).map(r => r.file);
     expect(new Set(files).size).toBe(files.length);
