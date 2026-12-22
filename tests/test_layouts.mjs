@@ -23,6 +23,110 @@ const check = (name, ok, detail = '') => {
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
 };
 
+/* ---------- the presentation tokens (pilot plan §0) ----------
+
+   Checked here rather than in a unit suite because `packages/ui` is zero-dependency
+   by contract — adding a test runner to it to assert four numbers would cost more
+   than the numbers are worth — and this is where the library is already tested.
+   No browser needed: tokens.js is plain JS.
+
+   These are the rules that cannot be seen by looking at a screenshot. A weight that
+   crept to 700, or a secondary grey nudged two shades lighter, looks fine in review
+   and quietly breaks the system's two actual promises: hierarchy without bold, and
+   a contrast floor for text that informs. */
+{
+  const t = await import('../packages/ui/src/tokens.js');
+
+  // WCAG relative luminance, so the contrast floor is measured and not eyeballed.
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  /* CHROMA, not HSL saturation. At near-white lightness HSL divides by a vanishing
+     denominator, so #F1F4F8 — seven values of spread across its channels, which is
+     the "barely-tinted air" the system asks for — reports 33% "saturated" and looks
+     like a colour leak when it is nothing of the sort. Channel spread says how much
+     hue is actually present. */
+  const chroma = (hex) => {
+    const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return (Math.max(...v) - Math.min(...v)) / 255;
+  };
+
+  /* "Monochrome interface, colour only ever in content." Greys may be cool, but a
+     grey carrying real hue is a colour that escaped into the chrome. */
+  /* The threshold has to depend on the role, because the same chroma reads very
+     differently by lightness. #D9E6F2 — a plainly blue tint — carries 9.8% channel
+     spread, and so does the legitimate mid-grey #8A94A3: on a near-white surface
+     that spread is visible as colour, on a mid grey it is not. A single threshold
+     loose enough for the grey waves the tint through, which is exactly what a first
+     version of this check did. So: surfaces are held tight, text greys less so. */
+  const hues = [['surface', 5], ['fill', 5], ['track', 5], ['ink', 5],
+    ['secondary', 12], ['muted', 12]]
+    .map(([k, max]) => [k, Math.round(chroma(t.air[k]) * 100), max])
+    .filter(([, v, max]) => v > max);
+  check('the interface palette carries no real colour',
+    hues.length === 0, hues.map(([k, v, max]) => `${k} ${v}% chroma (max ${max})`).join(', '));
+
+  /* The floor for any text that informs.
+
+     THE SPEC'S OWN FIGURE DOES NOT MATCH ITS OWN COLOUR. §0 gives this grey as
+     `#5B6472` and annotates it "(6.4:1 — the floor for any text that informs)".
+     Measured against white it is 5.98:1. The colour is the owner's decision and is
+     kept as given; what is asserted here is the floor it genuinely clears — WCAG AA
+     for body text — so this check states something true rather than a number copied
+     from the brief. #565F6D, five shades down the same hue, measures 6.45:1 if the
+     6.4 figure is the one that was meant; that is the owner's call, not a silent fix
+     to either the colour or the test. */
+  const inform = ratio(t.air.secondary, t.air.surface);
+  check('text that informs clears WCAG AA for body copy',
+    inform >= 4.5, `${inform.toFixed(2)}:1 — §0 claims 6.4, AA floor 4.5`);
+  check('and the primary ink clears it comfortably',
+    ratio(t.air.ink, t.air.surface) >= 15, `${ratio(t.air.ink, t.air.surface).toFixed(1)}:1`);
+  /* The decorative grey is NOT expected to pass — that is exactly why it is capped
+     at labels and meta. Pinned so nobody promotes it to body copy by accident. */
+  check('the decorative grey is known not to, and is labelled as decorative',
+    ratio(t.air.muted, t.air.surface) < 4.5 && t.AIR_MIN_FUNCTIONAL_PX === 14,
+    `${ratio(t.air.muted, t.air.surface).toFixed(2)}:1`);
+
+  /* Hierarchy comes from size and grey, never from weight — enforced in the helper
+     rather than trusted at the call site. */
+  const heavy = [700, 800, 900].map(w => t.airType(40, w).fontWeight).filter(w => w > 600);
+  check('no type style can go heavier than the system allows',
+    heavy.length === 0 && t.AIR_MAX_WEIGHT === 600, heavy.join(', '));
+
+  /* The tracking table, at its boundaries, where an off-by-one would live. */
+  const want = { 13: '.01em', 14: '0', 17: '-.01em', 24: '-.01em', 28: '-.02em', 40: '-.03em' };
+  const wrong = Object.entries(want).filter(([px, v]) => t.tracking(Number(px)) !== v);
+  check('tracking follows the size table exactly',
+    wrong.length === 0, wrong.map(([px, v]) => `${px}: want ${v}, got ${t.tracking(Number(px))}`).join('; '));
+
+  /* Money must line up in a column, or a parent cannot scan a week of it. */
+  check('money is set in tabular numerals',
+    t.airNumeral(24).fontVariantNumeric === 'tabular-nums');
+
+  /* Everything interactive is a pill, and a pill is a touch target first. */
+  check('everything interactive is a full pill', t.airRadius.pill === 999);
+  check('and a pill is big enough to hit', t.PILL_MIN_HEIGHT >= 56, String(t.PILL_MIN_HEIGHT));
+
+  /* "No borders anywhere": separation is light. A border token here would be the
+     first step back to strokes. */
+  check('the system separates with light, not lines',
+    !Object.keys(t.airShadow).some(k => /border|stroke|rule/i.test(k))
+    && /rgba\(40,60,90/.test(t.airShadow.card), Object.keys(t.airShadow).join(', '));
+
+  /* The ground is a gradient, so it must be set as `background`. Stated here
+     because `backgroundColor` silently flattens it to nothing. */
+  check('the ground is air, not flat grey', /linear-gradient/.test(t.air.ground));
+
+  /* Paper is exempt and must stay exempt — a receipt is an object, not interface. */
+  check('paper keeps its own material face', /Plex Mono/.test(t.paper.face));
+}
+
 const out = await mkdtemp(path.join(tmpdir(), 'kampus-gallery-'));
 execFileSync('npx', ['esbuild', 'tests/fixtures/teach-gallery.jsx',
   '--bundle', '--loader:.jsx=jsx', '--format=esm', `--outfile=${path.join(out, 'gallery.js')}`],

@@ -211,6 +211,16 @@ Living Business v2.dc.html → **43a** discount, **43b** plain order, **43c** Ka
 ## 1. Color tokens
 
 ### 1.1 Core neutrals
+
+> **SUPERSEDED (21 Dec 2026).** These warm neutrals are not what the app renders.
+> The locked look — `Home Grade Stack.dc.html` → 3b, body `#E4E7EB` — replaced them
+> with a cool blue-grey family, which is what `packages/ui/src/tokens.js` serves as
+> `color` (the warm values survive there under "legacy", correctly labelled). For
+> any surface the pilot's §5 presentation pass has reached, BOTH are superseded by
+> the `air` token set ("airy pill minimalism", pilot plan §0).
+> Kept for provenance. Do not implement from this table.
+> See `packages/ui/CHANGES.md` for the order of precedence.
+
 | Token | Value | Use |
 | --- | --- | --- |
 | `ground` | `#F7F5F1` | App background, nav bar bg, disabled fills, inset rows |

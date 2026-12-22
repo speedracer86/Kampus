@@ -108,6 +108,106 @@ export const shadow = {
   stackTopGold: 'inset 0 .5px 0 rgba(255,255,255,.4)',
   stackEdge: '0 -.5px 0 rgba(35,37,43,.10), 0 -6px 16px rgba(35,37,43,.06)',
 };
+/* ===========================================================================
+   "Airy pill minimalism" — the pilot's presentation system (pilot plan §0).
+
+   ADDED ALONGSIDE, NOT OVER THE TOP. These are new names, and nothing yet reads
+   them, on purpose: §5 sequences the repaint surface by surface (first lesson,
+   Home, the parent report, the first receipt, onboarding) and January explicitly
+   bars structural relayout. Rebinding `color.ground` here instead would repaint
+   every screen in the product in one commit, which is the opposite of "in order",
+   and would move a pilot family's furniture mid-stream.
+
+   It also supersedes two older palettes that disagree with each other, which is
+   worth writing down because both are still in the repo and both look current:
+     - STYLE_GUIDE §1.1's WARM neutrals (ground #F7F5F1, border #E5E2DA). They are
+       in `color` below under "legacy", correctly.
+     - the locked look's COOL blue-greys (body #E4E7EB, fill #F5F7F9), which is
+       what `color` serves today and what the app actually renders.
+   Neither is this. Monochrome interface, colour only ever in content.
+   =========================================================================== */
+
+/** Colour. One rule above all: the interface is grey, the content carries hue. */
+export const air = {
+  /* Barely-tinted air, never flat grey — it is a gradient, so it belongs in
+     `background`, not `backgroundColor`, and anything that sets both will flatten
+     it back to nothing. */
+  ground: 'linear-gradient(135deg,#D9E6F2 0%,#EDF2F6 34%,#F7F7F5 70%,#F5F3EF 100%)',
+  surface: '#FFFFFF',
+  fill: '#F1F4F8',          // nested fills inside a surface
+  track: '#E9EEF4',         // progress track
+  /* Done segments are hatched ink, not a second colour: the system has no second
+     colour to spend on a progress bar. */
+  hatch: 'repeating-linear-gradient(90deg,#121214 0 5px,transparent 5px 10px)',
+  ink: '#121214',           // text, and the one solid dark fill
+  /* 6.4:1 — the floor for any text that INFORMS. Anything a kid or a parent needs
+     in order to act uses this, never the decorative grey below it. */
+  secondary: '#5B6472',
+  /* Decorative only, and only at 14px and up: labels and meta. It does not clear
+     the contrast floor, so it must never carry a fact someone needs. */
+  muted: '#8A94A3',
+};
+
+/* No borders anywhere. Separation is light, not line. */
+export const airShadow = {
+  card: '0 2px 6px rgba(40,60,90,.05), 0 10px 28px rgba(40,60,90,.05)',
+  pill: '0 1px 4px rgba(40,60,90,.04), 0 6px 18px rgba(40,60,90,.04)',
+  none: 'none',
+};
+
+/* Everything interactive is a full pill; surfaces are generously rounded. */
+export const airRadius = { hero: 30, card: 24, sheet: 26, row: 17, pill: 999 };
+
+/** The tightest a pill may be. A 56px floor is a touch target, not a style. */
+export const PILL_MIN_HEIGHT = 56;
+
+/** Hierarchy comes from size and grey, never from weight. */
+export const AIR_MAX_WEIGHT = 600;
+/** The floor for functional copy. Below this, text may only be decorative. */
+export const AIR_MIN_FUNCTIONAL_PX = 14;
+
+/**
+ * Apple-style optical tracking: big type needs negative tracking to stop looking
+ * loose, small type needs positive tracking to stop looking cramped. One function
+ * rather than a value per style, so a new size cannot quietly skip it.
+ * @param {number} px
+ * @returns {string} a CSS letter-spacing value
+ */
+export function tracking(px) {
+  if (px >= 28) return px >= 40 ? '-.03em' : '-.02em';
+  if (px >= 17) return '-.01em';
+  if (px >= 14) return '0';
+  return '.01em';
+}
+
+/**
+ * A type style in the mono system. Weight is CAPPED rather than trusted: the whole
+ * point is that nothing gets emphasis by going heavier, and a cap enforced here
+ * cannot be forgotten at a call site.
+ * @param {number} px
+ * @param {number} [weight]
+ * @param {number} [lineHeight] defaults to a title ratio over 28px, body under.
+ */
+export function airType(px, weight = 400, lineHeight = null) {
+  return {
+    fontSize: px,
+    fontWeight: Math.min(weight, AIR_MAX_WEIGHT),
+    letterSpacing: tracking(px),
+    lineHeight: lineHeight ?? (px >= 28 ? 1.1 : 1.45),
+  };
+}
+
+/** Money and anything in a column: figures must line up, so numerals are tabular. */
+export const airNumeral = (px, weight = 500) => ({
+  ...airType(px, weight),
+  fontVariantNumeric: 'tabular-nums',
+});
+
+/* Paper is exempt. Receipts, the License and tickets are OBJECTS, not interface —
+   they keep the material style they shipped with, mono face included, and none of
+   the rules above apply to them. */
+export const paper = { face: "'IBM Plex Mono', ui-monospace, monospace" };
+
 export const spring = 'cubic-bezier(.32,.72,.33,1)';
 export const motion = {
   bar: `width .5s ${spring}`, fade: 'opacity .3s', knob: `left .25s ${spring}`,

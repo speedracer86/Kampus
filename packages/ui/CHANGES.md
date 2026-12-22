@@ -1331,3 +1331,43 @@ costs her the sale": a true sentence about a button that was never pressed.
 Intermittent at two runs in three, and only surfaced because an unrelated change
 shifted the timing by half a second. It waits for the button now. Two
 consecutive full runs, 306/306 each.
+
+## Presentation tokens — "airy pill minimalism" (Dec 2026, pilot plan §0)
+
+Sitting 2 of the January pilot build. `tokens.js` gains the pilot's presentation
+system as a **new, additive** set — `air`, `airShadow`, `airRadius`, `airType()`,
+`airNumeral()`, `tracking()`, `paper`, and the three named limits
+(`AIR_MAX_WEIGHT`, `AIR_MIN_FUNCTIONAL_PX`, `PILL_MIN_HEIGHT`).
+
+Nothing reads them yet, deliberately. Pilot plan §5 sequences the repaint surface
+by surface (first lesson → Home → parent weekly report → first receipt →
+onboarding) and January bars structural relayout; rebinding `color.ground` instead
+would have repainted every screen in one commit and moved a pilot family's
+furniture mid-stream.
+
+Two rules are enforced in code rather than trusted at call sites, because both are
+invisible in review: `airType()` **caps weight at 600** (hierarchy comes from size
+and grey, never bold), and `tracking()` is a function of size so a new type style
+cannot quietly skip the optical tracking table.
+
+Checked in `tests/test_layouts.mjs` — chroma, the contrast floor, the weight cap,
+the tracking boundaries, tabular numerals, the pill minimum, and that paper stays
+exempt. Chroma, not HSL saturation: at near-white lightness HSL reports the
+intended "barely-tinted air" as 33% saturated.
+
+**Three palettes now exist in this repo and all three look current.** Writing the
+order down, because it cost an hour to establish:
+
+1. `air` (this set) — the pilot's system. Supersedes both below for any surface
+   the §5 pass has reached.
+2. `color` — the COOL blue-greys the app renders today, matching the locked look
+   (`Home Grade Stack.dc.html` → 3b, body `#E4E7EB`). Still correct for every
+   surface §5 has not reached.
+3. `color`'s "legacy" block — STYLE_GUIDE §1.1's WARM neutrals (`#F7F5F1`,
+   `#E5E2DA`). That table presents itself as "core" and is not: the locked look
+   replaced it. Marked superseded in STYLE_GUIDE.md.
+
+**Open, for the owner:** §0 gives the informing grey as `#5B6472` and annotates it
+"(6.4:1)". It measures **5.98:1** on white. The colour is kept as specified and the
+check asserts the AA floor it does clear; `#565F6D` measures 6.45:1 if the 6.4
+figure was the intent.
