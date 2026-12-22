@@ -90,15 +90,30 @@ function BigInput({ value, onChange, placeholder, size = 'email', phone }) {
  * and says so — Supabase only sends a code when the Magic Link template carries
  * `{{ .Token }}`.
  */
+/** The shortest code we will send, and the longest we will accept. */
+const CODE_MIN = 6;
+const CODE_MAX = 10;
+
 export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
   const [open, setOpen] = React.useState(false);
   const [code, setCode] = React.useState('');
   const [state, setState] = React.useState(null);     // null | 'working' | {ok, why}
-  const digits = code.replace(/\D/g, '').slice(0, 6);
+  /* TOLERATES A LONGER CODE THAN IT ASKS FOR.
+
+     This cost a real round trip: the project's OTP length was 8 while this input
+     truncated at 6 and every line of copy said six, so a parent typing the real
+     code from the real email had two digits silently dropped and was told the code
+     did not work — the one failure mode no test in this repo can see, because it
+     lives in a dashboard setting rather than in the code.
+
+     So the floor is asserted and the ceiling is not: submit opens at six, nothing is
+     thrown away up to ten. A config set back to 8 now works for a parent who types
+     all eight, instead of failing while blaming her typing. */
+  const digits = code.replace(/\D/g, '').slice(0, CODE_MAX);
   const working = state === 'working';
 
   const submit = () => {
-    if (digits.length < 6 || working) return;
+    if (digits.length < CODE_MIN || working) return;
     setState('working');
     Promise.resolve(onVerify(email, digits))
       .then((r) => { setState(r); if (r?.ok) onSignedIn?.(); })
@@ -125,12 +140,12 @@ export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
     <input data-code-input value={digits} inputMode="numeric" autoComplete="one-time-code"
       onChange={e => { setCode(e.target.value); if (state && state !== 'working') setState(null); }}
       onKeyDown={e => { if (e.key === 'Enter') submit(); }}
-      placeholder="123456" aria-label="Six-digit code"
+      placeholder="123456" aria-label="Code from your email"
       style={{ ...oBase, width: '100%', height: phone ? 64 : 76, borderRadius: radius.full, border: 'none',
         outline: 'none', background: color.fill, padding: `0 ${phone ? 22 : 30}px`,
         fontSize: phone ? 28 : 34, letterSpacing: '.18em', color: color.ink, textAlign: 'center' }} />
     <div style={{ display: 'flex', gap: 10, marginTop: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-      <Button variant="ink" onClick={submit} disabled={digits.length < 6 || working}>
+      <Button variant="ink" onClick={submit} disabled={digits.length < CODE_MIN || working}>
         {working ? 'Checking…' : 'Sign in with code'}</Button>
     </div>
     {state && state !== 'working' && state.ok

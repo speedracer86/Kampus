@@ -754,6 +754,21 @@ try {
     check('the code reached the verifier, not just the UI',
       (wrong?.codes || []).includes('222222'), JSON.stringify(wrong?.codes));
 
+    /* THE CONFIG-DRIFT GUARD. The project's OTP length lives in a dashboard, not in
+       this repo, and it was 8 while this input truncated at 6 — so the real code
+       from the real email lost two digits and the parent was told she had mistyped.
+       Nothing here can see that setting; what it can do is refuse to throw digits
+       away. An eight-digit code must survive intact. */
+    await typed('71333787');
+    await page.waitForTimeout(60);
+    const long = await page.evaluate((sel) => ({
+      value: document.querySelector(`${sel} [data-code-input]`)?.value,
+      can: !([...document.querySelectorAll(`${sel} button`)]
+        .find(x => /Sign in with code/.test(x.innerText))?.disabled),
+    }), codeSel);
+    check('a code longer than six digits is not truncated', long?.value === '71333787', long?.value);
+    check('and it can still be submitted', long?.can === true, String(long?.can));
+
     await typed('111111');
     await page.waitForTimeout(60);
     await click(codeSel, 'Sign in with code');

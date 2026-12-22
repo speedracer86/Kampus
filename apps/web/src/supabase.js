@@ -70,6 +70,10 @@ export async function sendMagicLink(email) {
 export async function verifyEmailCode(email, token) {
   const sb = client();
   if (!sb) return { ok: false, why: 'sync-off' };
+  /* Six is the minimum, not the length. The project's OTP length is a dashboard
+     setting that can drift from this code with nothing in the repo to catch it —
+     it was 8 while the input truncated at 6, so real codes failed and parents were
+     told they had mistyped. Whatever arrives, the whole thing is sent. */
   const code = String(token || '').replace(/\D/g, '');
   if (code.length < 6) return { ok: false, why: 'short' };
   try {
