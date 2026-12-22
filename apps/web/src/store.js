@@ -108,7 +108,14 @@ export function freshState() {
        (pilot plan §2). Holds the BUILT lesson as well as her position, because the
        questions are drawn at random and a rebuild would resume her in a different
        one. Cleared when the lesson is finished or abandoned for another. */
-    openLesson: null,
+    /* Her company (pilot plan §1). The IDENTITY only — her name, mark, colour and
+     goal — not the stock simulation in packages/engine/src/business.js. Sitting 4 is
+     naming, branding and the goal sentence; hosting freshBiz here would start
+     spoilage, daily ticks and reputation running with nothing wired to drive them,
+     which is a simulation keeping score in the background of a product whose whole
+     promise is that nothing is keeping score. */
+  stand: null,
+  openLesson: null,
     /* How long today is: { day, length }. Per DAY, not a setting — a choice she
        makes about this morning does not become a standing claim about her, and it
        resets itself tomorrow so nobody has to remember to undo it. */

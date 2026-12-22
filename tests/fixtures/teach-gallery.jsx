@@ -15,6 +15,8 @@ import { rich, plainSpeech } from '@kampus/ui/question';
 import { sweepPlan, wordAt, rateFor, SLOWER_RATE } from '@kampus/ui/say-it-show-it';
 import { color } from '@kampus/ui/tokens';
 import { PlacementRunner, PlacementResult } from '@kampus/ui/placement';
+import { BusinessSetup, StandBadge, WaitingOrder, GoalSentence } from '@kampus/ui/business-setup';
+import { waitingOrder, DISMISS_REPLY, freshIdentity, setIdentity } from '@kampus/engine';
 
 // The library reads React off the global, exactly as the app's jsxInject supplies it.
 window.React = React;
@@ -308,6 +310,33 @@ function SignInPanels({ phone }) {
   </>;
 }
 
+/* Her company (pilot plan §1) — the setup flow, the goal sentence and the waiting
+   order, so the checks can read what a kid actually sees rather than what the
+   components claim. */
+function StandPanels({ phone }) {
+  const [done, setDone] = React.useState(null);
+  const [dismissed, setDismissed] = React.useState(false);
+  const stand = setIdentity({ name: "Talia's Lemonade", identity: freshIdentity() },
+    { logo: 'wedge', palette: 'mint', goal: { what: 'a smoothie machine' } });
+  const order = waitingOrder({ order: { line: 'Two lemonades, please.', plain: '2 lemonades', skill: 'multFact' } });
+  window.__standDone = done;
+  return <div>
+    <h3 style={{ fontSize: 13, letterSpacing: '.08em', textTransform: 'uppercase', margin: '40px 0 12px' }}>her company</h3>
+    <div data-stand-badge-case><StandBadge biz={stand} /></div>
+    <BusinessSetup biz={{ name: '', identity: freshIdentity() }} firstName="Talia"
+      type={{ label: 'Lemonade Stand', unitPlural: 'cups' }} phone={phone}
+      onDone={(p) => setDone(p === null ? 'skipped' : 'done')} />
+    <div data-goal-case style={{ marginTop: 24 }}>
+      <GoalSentence name="Talia's Lemonade" what="a smoothie machine" onPick={() => {}} phone={phone} />
+    </div>
+    <div data-order-case style={{ marginTop: 24, display: 'grid', gap: 12 }}>
+      <WaitingOrder order={dismissed ? null : order} reply={dismissed ? DISMISS_REPLY : null}
+        onTake={() => {}} onDismiss={() => setDismissed(true)} phone={phone} />
+      <WaitingOrder order={order} direct onTake={() => {}} onDismiss={() => {}} phone={phone} />
+    </div>
+  </div>;
+}
+
 function Gallery() {
   const phone = window.innerWidth < 860;
   return <div style={{ background: color.ground, minHeight: '100vh', padding: phone ? 16 : 40,
@@ -319,6 +348,7 @@ function Gallery() {
       <PlacementPanels phone={phone} />
       <FinishPanels phone={phone} />
       <SignInPanels phone={phone} />
+      <StandPanels phone={phone} />
       <RichCases />
     </div>
   </div>;

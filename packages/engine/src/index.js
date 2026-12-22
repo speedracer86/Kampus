@@ -27,3 +27,5 @@ export * from './unit-world.js';
 export * from './placement.js';
 export { payout, FIRST_TRY_BONUS, BLITZ_MULT, TEACH_TOKENS_PER_RUN, BLITZ_FAST_MS } from './payout.js';
 export * from './business.js';
+/* Her company's identity — curated choices, the goal sentence, the waiting order. */
+export * from './identity.js';

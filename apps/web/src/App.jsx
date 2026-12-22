@@ -36,6 +36,8 @@ import { load, save, append, events as storedEvents, DEFAULT_STUDENT_ID,
   loadFamily, saveFamily, createStudent, updateStudent, startSync } from './store.js';
 import { SYNC_ON, sendMagicLink, verifyEmailCode, signOut, onAuth, currentUser } from './supabase.js';
 import { WORLDS, TOPIC_ORDER } from './worlds.js';
+import { BusinessSetup, StandBadge } from '@kampus/ui/business-setup';
+import { shouldOfferSetup, setIdentity, freshIdentity, typeById } from '@kampus/engine';
 
 const ROUND_LENGTH = 12;
 const BLOB_DIR = '/blobs/';
@@ -685,8 +687,43 @@ export function App() {
       }} /></Shell>;
   }
 
+  /* ---- her company (pilot plan §1) ------------------------------------------
+     Offered, never demanded. `shouldOfferSetup` goes false the moment she finishes
+     OR skips, so the offer appears once in her life and a no sticks. Reached from
+     the stand, so it can never stand between her and a lesson. */
+  if (screen === 'stand-setup') {
+    const stand = state.stand || { name: '', identity: freshIdentity() };
+    return <Shell {...shellProps('stand-setup')}>
+      <BusinessSetup biz={stand} firstName={state.name || ''}
+        type={typeById(stand.typeId || 'lemonade')}
+        onEvent={(type, payload) => append(studentId, { type, payload })}
+        onDone={(patch) => {
+          update(s => {
+            const base = s.stand || { name: '', typeId: 'lemonade', identity: freshIdentity() };
+            /* A skip is a real answer and is recorded as one — setIdentity marks
+               `chosen` either way, which is what stops the second prompt. */
+            s.stand = patch ? setIdentity(base, patch) : setIdentity(base, {});
+            return s;
+          });
+          setScreen('business');
+        }} />
+    </Shell>;
+  }
+
   if (screen === 'business') {
     return <Shell {...shellProps('business')}>
+      {/* Her company, where she can see it. Once she has been through setup this
+          becomes her badge; until then it is the one invitation she ever gets, and
+          it sits HERE rather than on the way to a lesson — "customization never
+          required before starting" is a routing decision, not a copy decision. */}
+      {state.stand?.identity?.chosen
+        ? <div style={{ padding: '0 0 16px' }}><StandBadge biz={state.stand} /></div>
+        : <div data-stand-offer style={{ padding: '0 0 16px' }}>
+            <button type="button" onClick={() => setScreen('stand-setup')} data-stand-setup-open
+              style={{ font: 'inherit', fontSize: 15, fontWeight: 600, cursor: 'pointer',
+                background: 'transparent', border: '2px solid currentColor', borderRadius: 999,
+                padding: '10px 18px' }}>Name your company</button>
+          </div>}
       {/* The Grown-ups sound toggle, honoured. Reduced motion is read from the
           device inside the juice module and needs no setting to find. */}
       <BusinessScreen data={{ ...businessData(state), voice: VOICE, voiceMode: voiceMode(state.grade) }}

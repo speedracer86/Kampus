@@ -77,9 +77,15 @@ export function yearProgress(state) {
 
 /** The engine's view of her stand, handed to world generators so questions use her numbers. */
 export function bizCtx(state) {
-  const b = state.biz || {};
+  /* `stand` carries the nouns she chose; `biz` is the (not yet hosted) simulation.
+     The nouns matter here beyond decoration: packages/engine/src/gaps.js builds its
+     scenes from them, so "4 trays, 3 cups on each" becomes her own product's word
+     the moment she names it — while the QUANTITIES stay instructional, which is the
+     context rule and is enforced by sceneFrom reading no number from this object. */
+  const b = { ...(state.biz || {}), ...(state.stand || {}) };
   return {
     biz: {
+      name: b.name,
       pricePerCup: b.price || 3,
       unit: b.unit || 'cup',
       unitPlural: b.unitPlural || 'cups',

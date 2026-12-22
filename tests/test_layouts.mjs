@@ -782,6 +782,72 @@ try {
     await page.close();
   }
 
+  /* ---- her company (pilot plan §1) -----------------------------------------
+     Read off the rendered page, because the laws here are about what she SEES: that
+     the goal sentence carries no number, that the order says available, and that
+     waving it off gets a cheerful answer rather than a sigh. */
+  {
+    const page = await browser.newPage();
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
+
+    const badge = await page.evaluate(() => document.querySelector('[data-stand-badge-case] [data-stand-badge]')?.innerText || '');
+    check('her stand wears her own name', /Talia/.test(badge), badge);
+
+    const mark = await page.evaluate(() => {
+      const m = document.querySelector('[data-stand-badge-case] [data-stand-mark]');
+      return m ? { logo: m.dataset.standMark, palette: m.dataset.palette, bg: getComputedStyle(m).backgroundColor } : null;
+    });
+    check('and the mark and colour she picked', mark?.logo === 'wedge' && mark?.palette === 'mint', JSON.stringify(mark));
+    check('her colour is actually coloured — the one place content colour is allowed',
+      mark?.bg && mark.bg !== 'rgba(0, 0, 0, 0)' && mark.bg !== 'rgb(255, 255, 255)', mark?.bg);
+
+    const goal = await page.evaluate(() => {
+      const el = document.querySelector('[data-goal-case] [data-goal-sentence]');
+      return { text: el?.innerText || '', slots: el?.querySelectorAll('[data-goal-slot]').length || 0 };
+    });
+    check('the goal reads as one sentence', /I'm building .* so I can add .* to my stand\./.test(goal.text.replace(/\n/g, ' ')), goal.text.slice(0, 90));
+    check('with two filled-in slots', goal.slots === 2, String(goal.slots));
+    /* THE LAW. A number in this sentence turns every session into a measurement
+       against it, and a kid behind her own goal has the exact feeling the product
+       exists to prevent. */
+    check('and no number anywhere in it', !/\d/.test(goal.text.split('Pick one')[0]), goal.text.split('Pick one')[0]);
+    check('no deadline or shortfall language', !/%|left|to go|by |deadline|target/i.test(goal.text.split('Pick one')[0]), goal.text.slice(0, 80));
+
+    const order = await page.evaluate(() => {
+      const el = document.querySelector('[data-order-case] [data-waiting-order]');
+      return { status: el?.dataset.status, word: el?.querySelector('[data-order-word]')?.innerText, text: el?.innerText || '' };
+    });
+    check('her order is available', order?.status === 'available', order?.status);
+    check('and says so in the word she reads', /available/i.test(order?.word || ''), order?.word);
+    check('never pending', !/pending/i.test(order?.text || ''), order?.text?.slice(0, 60));
+
+    /* Direct mode: the character goes, the maths stays. */
+    /* textContent, not innerText: innerText reflects RENDERED text and collapses to
+       almost nothing for these nested cards in headless layout, which made this read
+       "FROM KARLA" while the ticket was on the page the whole time. */
+    const direct = await page.evaluate(() => [...document.querySelectorAll('[data-order-case] [data-waiting-order]')]
+      .map(e => e.textContent).join(' | '));
+    check('direct mode drops the character and keeps the order', /Order ticket/.test(direct) && /2 lemonades/.test(direct), direct.slice(0, 90));
+
+    await page.click('[data-order-case] [data-order-dismiss]');
+    await page.waitForTimeout(150);
+    const reply = await page.evaluate(() => document.querySelector('[data-order-case] [data-order-reply]')?.innerText || '');
+    check('one tap waves it off', reply.length > 0, reply);
+    check('and the answer is cheerful, with no reason asked',
+      /I'll be around/.test(reply) && !/sure|why|sorry|next time/i.test(reply), reply);
+
+    /* Skipping is a real answer, offered at every step. */
+    const skip = await page.evaluate(() => !!document.querySelector('[data-business-setup] [data-setup-skip]'));
+    check('setup can be skipped from the first step', skip === true, String(skip));
+    await page.click('[data-business-setup] [data-setup-skip]');
+    await page.waitForTimeout(150);
+    const after = await page.evaluate(() => window.__standDone);
+    check('and skipping is recorded as an answer, not as nothing', after === 'skipped', String(after));
+
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();
