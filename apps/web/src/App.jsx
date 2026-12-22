@@ -37,7 +37,10 @@ import { load, save, append, events as storedEvents, DEFAULT_STUDENT_ID,
 import { SYNC_ON, sendMagicLink, verifyEmailCode, signOut, onAuth, currentUser } from './supabase.js';
 import { WORLDS, TOPIC_ORDER } from './worlds.js';
 import { BusinessSetup, StandBadge } from '@kampus/ui/business-setup';
-import { shouldOfferSetup, setIdentity, freshIdentity, typeById } from '@kampus/engine';
+import { WeeklyEntry, FamilyRow, CohortView, RedemptionHeatmap } from '@kampus/ui/founder';
+import { Button } from '@kampus/ui/primitives';
+import { loadPilot, savePilot, putWeek, newFamily, exportPilot } from './pilot-store.js';
+import { shouldOfferSetup, setIdentity, freshIdentity, typeById, cohort, redemptionWindows } from '@kampus/engine';
 
 const ROUND_LENGTH = 12;
 const BLOB_DIR = '/blobs/';
@@ -343,7 +346,7 @@ export function App() {
   // repro). Home remains the default; the hash is read once, not watched.
   const [screen, setScreen] = useState(() => {
     const h = typeof location !== 'undefined' ? location.hash.slice(1) : '';
-    if (['lesson', 'quiz', 'test', 'rewards', 'parents', 'business', 'placement', 'field'].includes(h)) return h;
+    if (['lesson', 'quiz', 'test', 'rewards', 'parents', 'business', 'placement', 'field', 'founder'].includes(h)) return h;
     // A paper in progress outranks Home: she was in the middle of it.
     const open = load(loadFamily().students[0]?.id || DEFAULT_STUDENT_ID).openPaper;
     if (open?.kind) return open.kind;
@@ -389,6 +392,10 @@ export function App() {
   // a reload used to throw away every answer and drop her back at the intro.
   const [papers, setPapers] = useState(() => load(loadFamily().students[0]?.id || DEFAULT_STUDENT_ID).openPaper?.questions || null);
   const [pinOk, setPinOk] = useState(false);    // parent gate, per session
+  /* The founder's call notes (pilot plan §5), in their own store — see
+     pilot-store.js for why they are not in the family's. */
+  const [pilot, setPilot] = useState(() => loadPilot());
+  const [pilotOpen, setPilotOpen] = useState(null);
   // Onboarding routing: 'setup' | 'firstrun' | 'doorway' | null (play as usual).
   const [gate, setGate] = useState(() => {
     const h = typeof location !== 'undefined' ? location.hash.slice(1) : '';
@@ -687,6 +694,66 @@ export function App() {
       }} /></Shell>;
   }
 
+  /* ---- the founder's dashboard (pilot plan §5) -------------------------------
+     Reached at ?founder=1 and behind the same PIN as Grown-ups. Not a security
+     boundary and not pretending to be one: the data is the founder's own call notes
+     on the founder's own machine, and a family's device holds nothing about any
+     other family. The PIN is here so a kid poking at the URL lands somewhere
+     boring rather than in a spreadsheet about herself. */
+  if (screen === 'founder') {
+    if (!pinOk) return <PinGate pin={family.parentPin || state.pin || null} blobDir={BLOB_DIR}
+      onPass={() => setPinOk(true)} onCancel={() => setScreen('home')} />;
+    const data = pilot;
+    const fam = data.families.find(f => f.id === pilotOpen) || null;
+    return <Shell {...shellProps('founder')}>
+      <div style={{ maxWidth: 820, margin: '0 auto', padding: 20 }}>
+        {fam
+          ? <>
+            <button type="button" data-founder-back onClick={() => setPilotOpen(null)}
+              style={{ font: 'inherit', fontSize: 14, background: 'none', border: 'none',
+                cursor: 'pointer', padding: '0 0 14px' }}>← All families</button>
+            <h1 style={{ fontSize: 28, fontWeight: 600, margin: '0 0 18px' }}>{fam.family}</h1>
+            {(fam.weeks || []).map(w => <div key={w.week} style={{ marginBottom: 18 }}>
+              <WeeklyEntry week={w} appSessions={w.appSessions}
+                onChange={(next) => setPilot(putWeek(data, fam.id, next))} />
+            </div>)}
+            <Button variant="outline" data-founder-add-week
+              onClick={() => setPilot(putWeek(data, fam.id,
+                { week: (fam.weeks || []).length + 1 }))}>Add a week</Button>
+          </>
+          : <>
+            <h1 style={{ fontSize: 28, fontWeight: 600, margin: '0 0 6px' }}>Pilot</h1>
+            <p style={{ fontSize: 15, color: '#5B6472', margin: '0 0 22px' }}>
+              Ten families, four weeks. Read it line by line.
+            </p>
+            <div data-founder-families>
+              {data.families.map(f => <FamilyRow key={f.id} family={f}
+                onOpen={() => setPilotOpen(f.id)} />)}
+            </div>
+            <div style={{ display: 'flex', gap: 10, margin: '18px 0 32px', flexWrap: 'wrap' }}>
+              <Button variant="ink" data-founder-add onClick={() => {
+                const name = window.prompt('Family name');
+                if (name) setPilot(savePilot({ ...data, families: [...data.families, newFamily(name)] }));
+              }}>Add a family</Button>
+              {/* The only backup. Four weeks of ten families is small and
+                  irreplaceable, and a cleared cache deletes localStorage without
+                  asking anybody first. */}
+              <Button variant="outline" data-founder-export onClick={() => {
+                const blob = new Blob([exportPilot(data)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `kampus-pilot-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click(); URL.revokeObjectURL(a.href);
+              }}>Export the log</Button>
+            </div>
+            <CohortView cohort={cohort(data.families)} />
+            <h2 style={{ fontSize: 20, fontWeight: 600, margin: '32px 0 12px' }}>After a reward arrives</h2>
+            <RedemptionHeatmap windows={redemptionWindows(storedEvents(studentId))} />
+          </>}
+      </div>
+    </Shell>;
+  }
+
   /* ---- her company (pilot plan §1) ------------------------------------------
      Offered, never demanded. `shouldOfferSetup` goes false the moment she finishes
      OR skips, so the offer appears once in her life and a no sticks. Reached from
@@ -865,6 +932,11 @@ export function App() {
         // weeklyRollup / returnRate / lessonReadiness — this screen formats only.
         report: pilotReport(state, storedEvents(studentId), { week: weekKey() }),
         kid: { name: state.name || 'Your kid', grade: state.grade, day: Object.keys(state.days || {}).length },
+        /* This week's real-world challenge, so a grown-up can say whether it
+           actually happened. The app sees field_done — her tapping through the
+           arithmetic — and cannot see whether she went and measured anything,
+           which is the only part an IRL challenge is for. */
+        challenge: weeklyAssignment(state.grade <= 4 ? 'a' : state.grade <= 6 ? 'b' : 'c', weekKey()),
         // Waiting first, then recently decided — §0 keeps closed rows visible with an Undo.
         pending: [
           ...ledger.filter(r => r.cents > 0 && r.status === 'pending'),
@@ -883,6 +955,10 @@ export function App() {
         ],
       }}
       onEvent={(type, payload) => {
+        /* field_submitted, at last. It sat in NOT_YET_EMITTED behind a reason that
+           went stale — "the feature has no screen" — when what was really missing
+           was this: a grown-up's word that the thing happened off the device. */
+        if (type === 'field_submitted') append(studentId, { type: EVENTS.FIELD_SUBMITTED, payload });
         if (type === 'approve_earning') update(s => {
           const before = s.ledger;
           s.ledger = approveEarning(s.ledger, payload.id, { week: weekKey(), cap }).rows;

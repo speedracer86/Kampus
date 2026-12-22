@@ -16,6 +16,9 @@ import { sweepPlan, wordAt, rateFor, SLOWER_RATE } from '@kampus/ui/say-it-show-
 import { color } from '@kampus/ui/tokens';
 import { PlacementRunner, PlacementResult } from '@kampus/ui/placement';
 import { BusinessSetup, StandBadge, WaitingOrder, GoalSentence } from '@kampus/ui/business-setup';
+import { WeeklyEntry, FamilyRow, CohortView, RedemptionHeatmap } from '@kampus/ui/founder';
+import { IrlConfirm } from '@kampus/ui/parents';
+import { freshWeek, normalizeWeek, cohort, redemptionWindows } from '@kampus/engine';
 import { waitingOrder, DISMISS_REPLY, freshIdentity, setIdentity } from '@kampus/engine';
 
 // The library reads React off the global, exactly as the app's jsxInject supplies it.
@@ -337,6 +340,52 @@ function StandPanels({ phone }) {
   </div>;
 }
 
+/* The founder's dashboard (pilot plan §5). Rendered so the checks can read what a
+   founder actually sees — above all that the goal-free, target-free, verdict-free
+   rules survive the trip from the engine to the screen. */
+function FounderPanels({ phone }) {
+  const [w, setW] = React.useState(normalizeWeek({
+    week: 1, sessions: 3, initiation: { kid_initiated: 2, routine: 1 },
+    parentMinutes: 12, arguments: 0, irl: 'no_materials',
+    saidAboutKampus: 'she asked if she could do two',
+    stuckMoment: 'the fraction bar on unit 4',
+  }));
+  const [picked, setPicked] = React.useState(null);
+  window.__weekEntry = w;
+  window.__irlPicked = picked;
+
+  const families = [
+    { id: 'rivera', family: 'Rivera', kid: 'Talia', weeks: [w] },
+    { id: 'okafor', family: 'Okafor', kid: 'Ada', weeks: [
+      normalizeWeek({ week: 1, sessions: 1, appSessions: 1, initiation: { parent_directed: 1 }, irl: 'couldnt_yet' }),
+      normalizeWeek({ week: 2, sessions: 4, appSessions: 4, initiation: { kid_initiated: 3, negotiated: 1 } }),
+    ] },
+  ];
+  const windows = redemptionWindows([
+    { day: '2027-01-04', type: 'lesson_start' }, { day: '2027-01-05', type: 'lesson_start' },
+    { day: '2027-01-06', type: 'redeemed', payload: { label: 'Movie night' } },
+    { day: '2027-01-08', type: 'lesson_start' }, { day: '2027-01-30', type: 'lesson_start' },
+  ]);
+
+  return <div>
+    <h3 style={{ fontSize: 13, letterSpacing: '.08em', textTransform: 'uppercase', margin: '40px 0 12px' }}>founder dashboard</h3>
+    <div data-weekly-case><WeeklyEntry week={w} appSessions={6} onChange={setW} phone={phone} /></div>
+    <div data-families-case style={{ marginTop: 24 }}>
+      {families.map(f => <FamilyRow key={f.id} family={f} phone={phone} />)}
+    </div>
+    <div data-cohort-case style={{ marginTop: 24 }}>
+      <CohortView cohort={cohort(families)} phone={phone} />
+    </div>
+    <div data-redemption-case style={{ marginTop: 24 }}>
+      <RedemptionHeatmap windows={windows} phone={phone} />
+    </div>
+    <div data-irl-case style={{ marginTop: 24 }}>
+      <IrlConfirm challenge={{ id: 'kitchen', title: 'Measure three things in the kitchen' }}
+        onPick={setPicked} phone={phone} />
+    </div>
+  </div>;
+}
+
 function Gallery() {
   const phone = window.innerWidth < 860;
   return <div style={{ background: color.ground, minHeight: '100vh', padding: phone ? 16 : 40,
@@ -349,6 +398,7 @@ function Gallery() {
       <FinishPanels phone={phone} />
       <SignInPanels phone={phone} />
       <StandPanels phone={phone} />
+      <FounderPanels phone={phone} />
       <RichCases />
     </div>
   </div>;

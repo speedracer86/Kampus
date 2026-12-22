@@ -13,6 +13,7 @@ import { useWidth } from './util.jsx';
 import { PilotReport } from './report.jsx';
 import { VerdictPill } from './assessment.jsx';
 import { EmailCodeEntry } from './onboarding.jsx';
+import { IRL_OUTCOMES, IRL_BY_ID } from '@kampus/engine';
 
 const gBase = { fontFamily: font.family, boxSizing: 'border-box' };
 
@@ -137,6 +138,42 @@ function EarnedRow({ row, overLimit, onApprove, onHold, onUndo, phone }) {
  * @param {() => void} [p.onSignOut] absent with sync off, and then nothing about
  *   this screen changes — there is no account to sign out of.
  */
+/**
+ * Did the real-world challenge actually happen?
+ *
+ * THIS IS A DIFFERENT CLAIM FROM field_done. `field_done` is the kid tapping
+ * through the arithmetic on the device, which the app can see perfectly well. This
+ * is a grown-up saying she went and measured the thing in the kitchen — the part
+ * no device can witness, and the whole point of an IRL challenge. Counting the
+ * first as the second was the stale reason that sat in NOT_YET_EMITTED for weeks.
+ *
+ * SIX ANSWERS AND NOT ONE OF THEM IS A FAILURE. Three say nothing about the kid at
+ * all — no time is a calendar, no materials is a shopping list, didn't want to is a
+ * kid exercising the autonomy this product is built on — and "couldn't yet" has its
+ * tense doing the work. A parent who feels graded by this question answers it to
+ * look good, and then the pilot has worse data than no answer at all. So the
+ * buttons sit in the sheet's own order and the screen offers no "well done".
+ */
+export function IrlConfirm({ challenge, onPick, phone = false }) {
+  const [picked, setPicked] = React.useState(null);
+  if (!challenge) return null;
+  return <div data-irl-confirm style={{ padding: phone ? '18px 20px' : '22px 32px',
+    borderTop: `1px solid ${color.rule}` }}>
+    <Kicker style={{ marginBottom: 6 }}>This week's real-world challenge</Kicker>
+    <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 4 }}>{challenge.title}</div>
+    <div style={{ fontSize: 15, color: color.muted, marginBottom: 14 }}>How did it go?</div>
+    {picked
+      ? <div data-irl-picked style={{ fontSize: 15 }}>
+          Logged: <strong>{IRL_BY_ID[picked]?.label}</strong>. Thanks — that's the part we can't see.
+        </div>
+      : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {IRL_OUTCOMES.map(o => <Button key={o.id} variant="outline" size="sm"
+            data-irl-outcome={o.id}
+            onClick={() => { setPicked(o.id); onPick(o.id); }}>{o.label}</Button>)}
+        </div>}
+  </div>;
+}
+
 export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, account, onSignOut,
   onSendLink, onVerifyCode, onLock }) {
   const ref = React.useRef(null);
@@ -253,9 +290,11 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
         </>)}
 
         {tab === 'report' && (d.report
-          ? <PilotReport report={d.report} name={d.kid?.name || 'She'} blobDir={blobDir}
+          ? <><PilotReport report={d.report} name={d.kid?.name || 'She'} blobDir={blobDir}
             onOpenApprovals={() => setTab('approvals')}
             onShare={() => onEvent('share_week', { week: d.report?.week })} />
+            <IrlConfirm challenge={d.challenge} onPick={(outcome) =>
+              onEvent('field_submitted', { assignment: d.challenge?.id, outcome })} phone={phone} /></>
           : sheet(<div style={{ padding: phone ? '20px' : '26px 32px', fontSize: 15, color: color.muted }}>
             No week to show yet.</div>))}
 

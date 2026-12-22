@@ -848,6 +848,102 @@ try {
     await page.close();
   }
 
+  /* ---- the founder's dashboard (pilot plan §5) ------------------------------
+     Read off the rendered page, because every law here is about what a founder
+     SEES: that the two session counts sit side by side with no verdict between
+     them, that a blank box reads as blank rather than zero, that no outcome is
+     scored, and that a redemption too recent to judge says so. */
+  {
+    const page = await browser.newPage();
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
+
+    /* The question is printed verbatim because it is ASKED verbatim — a founder
+       who paraphrases is measuring something different every call. */
+    const ask = await page.evaluate(() => document.querySelector('[data-weekly-case] [data-weekly-entry] h3')?.textContent || '');
+    check('the who-started-it question is printed as it is asked',
+      /Of the days Kampus happened this week — who brought it up\?/.test(ask), ask.slice(0, 70));
+
+    const buckets = await page.evaluate(() => [...document.querySelectorAll('[data-weekly-case] [data-week-field^="initiation."]')]
+      .map(e => e.dataset.weekField.split('.')[1]));
+    check('all five buckets, in the sheet order',
+      buckets.join(',') === 'kid_initiated,given_a_choice,routine,parent_directed,negotiated', buckets.join(','));
+
+    /* THE RULING, as the founder meets it. */
+    const sessions = await page.evaluate(() => {
+      const root = document.querySelector('[data-weekly-case]');
+      return {
+        parent: root.querySelector('[data-week-field="sessions"]')?.value,
+        app: root.querySelector('[data-app-sessions]')?.textContent.trim(),
+        text: root.textContent,
+      };
+    });
+    check('the parent count and the app count both appear', sessions.parent === '3' && sessions.app === '6',
+      `parent ${sessions.parent} · app ${sessions.app}`);
+    check('and nothing calls the gap a problem',
+      !/discrepanc|mismatch|conflict|incorrect|should match|⚠/i.test(sessions.text || ''),
+      (sessions.text || '').slice(0, 60));
+    check('the app count is read-only — it is a record, not a correction',
+      sessions.app === '6' && !/input/i.test(await page.evaluate(() =>
+        document.querySelector('[data-weekly-case] [data-app-sessions]')?.innerHTML || '')), sessions.app);
+
+    const started = await page.evaluate(() => document.querySelector('[data-weekly-case] [data-self-started]')?.textContent || '');
+    check('self-started reads as a count, not a percentage', /2 of 3/.test(started) && !/%/.test(started), started.trim().slice(0, 60));
+
+    /* Six answers and not one of them scored. */
+    const outcomes = await page.evaluate(() => [...document.querySelectorAll('[data-weekly-case] [data-irl-pick]')]
+      .map(e => e.dataset.irlPick));
+    check('six IRL outcomes offered', outcomes.length === 6, outcomes.join(','));
+    const irlText = await page.evaluate(() => document.querySelector('[data-weekly-case]')?.textContent || '');
+    check('none of them is scored or praised',
+      !/\bfail|\bpass\b|well done|great job|incomplete|missed\b/i.test(irlText), 'clean');
+    check("and couldn't YET keeps its tense", /Couldn’t yet|Couldn't yet/.test(irlText), 'present');
+
+    /* A blank box must read as blank. */
+    const blanks = await page.evaluate(() => {
+      const cells = [...document.querySelectorAll('[data-families-case] [data-family-row="okafor"] [data-week-cell]')];
+      return cells.map(c => ({ n: c.dataset.weekCell, logged: c.dataset.logged, text: c.textContent.trim() }));
+    });
+    check('a week nobody has called about shows a dash, never a zero',
+      blanks.filter(b => b.logged === 'no').every(b => b.text === '—' && b.text !== '0'),
+      JSON.stringify(blanks));
+
+    const cohortText = await page.evaluate(() => document.querySelector('[data-cohort-case] [data-cohort]')?.textContent || '');
+    check('the cohort keeps both session totals apart',
+      /Sessions · parent/.test(cohortText) && /Sessions · app/.test(cohortText), 'both present');
+    check('and ranks nobody', !/rank|best|worst|leaderboard|top performer/i.test(cohortText), 'clean');
+    check('the three circumstance answers are labelled as not about her',
+      (cohortText.match(/not about her/g) || []).length === 3, String((cohortText.match(/not about her/g) || []).length));
+    check('a kid quote is carried up whole and attributed',
+      /she asked if she could do two/.test(cohortText) && /Rivera · week 1/.test(cohortText), 'verbatim');
+
+    /* Redemptions: a shape, and an honest one about its own age. */
+    const red = await page.evaluate(() => {
+      const el = document.querySelector('[data-redemption-case] [data-redemption]');
+      return { cameBack: el?.dataset.cameBack, settled: el?.dataset.settled,
+        cells: el?.querySelectorAll('[data-cell]').length, text: el?.textContent || '' };
+    });
+    check('a redemption shows seven days either side', red.cells === 15, String(red.cells));
+    check('and says whether she came back', red.cameBack === 'yes' && /came back/.test(red.text), red.text.slice(0, 50));
+    check('with no rate attached', !/%|retention|rate/i.test(red.text), red.text.slice(0, 40));
+
+    /* The grown-up confirmation — the claim field_done was never making. */
+    const irlOpts = await page.evaluate(() => [...document.querySelectorAll('[data-irl-case] [data-irl-outcome]')]
+      .map(e => e.dataset.irlOutcome));
+    check('the grown-up is offered all six, not a yes/no', irlOpts.length === 6, irlOpts.join(','));
+    await page.click('[data-irl-case] [data-irl-outcome="no_materials"]');
+    await page.waitForTimeout(120);
+    const after = await page.evaluate(() => ({
+      picked: window.__irlPicked,
+      said: document.querySelector('[data-irl-case] [data-irl-picked]')?.textContent || '',
+    }));
+    check('a circumstance answer is logged as given', after.picked === 'no_materials', String(after.picked));
+    check('and the reply thanks her without grading anyone',
+      /can’t see|can't see/.test(after.said) && !/sorry|next time|try|should/i.test(after.said), after.said.trim());
+
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();

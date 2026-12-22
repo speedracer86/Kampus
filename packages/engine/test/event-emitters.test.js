@@ -22,13 +22,9 @@ const SOURCES = ['apps/web/src', 'packages/ui/src'];
  * point; adding to it requires saying why in the same breath.
  */
 const NOT_YET_EMITTED = {
-  /* STALE REASON CORRECTED, Dec 2026. The old one said the feature had no screen;
-     it has had one for a while (App.jsx, screen === 'field') and writes field_start,
-     field_skip and field_done. What is genuinely missing is the SUBMISSION: a
-     grown-up confirming she did the thing in the world. field_done is her tapping
-     through on the device, which is not the same claim and must not be counted as
-     one. Sitting 5's manual entry is where this gets an emitter. */
-  field_submitted: 'needs a grown-up confirmation path — sitting 5 manual entry',
+  /* field_submitted graduated in sitting 5: IrlConfirm in the Grown-ups report tab
+     asks a grown-up how the real-world challenge actually went, which is the claim
+     field_done was never making. */
   /* break_taken, break_resumed and day_length_chosen graduated in sitting 2 —
      take-a-break and the short-day option both ship. */
   /* Pilot plan §1: Karla's standing order, dismissible in one tap. Sitting 5.
