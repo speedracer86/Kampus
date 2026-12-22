@@ -961,6 +961,105 @@ export const SPEAK = {
   },
 
   // ================= Tranche 3 · Grade 3 =================
+  /* Pilot-path foundations (plan §4) — assistant-authored Dec 2026, owner review
+     pending. Every quantity spoken here matches the row it cues; the release
+     blocker test re-derives that from the words, not from a promise. */
+  equalGroups: {
+    steps: [
+      { lines: [
+        { say: 'Four trays. Do not count every single cup — look at the trays first.', cue: 'row.1' },
+        { say: 'Each tray holds three. That is what one group holds.', cue: 'row.2' },
+        { say: 'Four groups of three. Four times three is twelve.', cue: 'row.3' },
+      ] },
+      { lines: [
+        { say: 'Five trays, four cups on each.', cue: 'prompt' },
+        { say: 'Say it as groups first. Five groups of four.', cue: 'pick' },
+      ] },
+    ],
+    more: [
+      { lines: [
+        { say: 'Six trays this time, two cups on each.', cue: 'row.1' },
+        { say: 'Six groups of two. Six times two is twelve.', cue: 'row.2' },
+      ] },
+    ],
+    reteach: { lines: [
+      { say: 'Equal groups. Count the groups, not the ones.', cue: 'prompt' },
+      { say: 'How many groups are there?', cue: 'row.1' },
+      { say: 'And what does one group hold?', cue: 'row.2' },
+    ] },
+  },
+  mulAsRepeatedAdd: {
+    steps: [
+      { lines: [
+        { say: 'Three plus three plus three plus three. That is a lot of writing.', cue: 'row.1' },
+        { say: 'Count how many threes there are. Four of them.', cue: 'row.2' },
+        { say: 'Four times three is twelve. Same answer, far less writing.', cue: 'row.3' },
+      ] },
+      { lines: [
+        { say: 'Five plus five plus five.', cue: 'prompt' },
+        { say: 'How many fives is that?', cue: 'pick' },
+      ] },
+    ],
+    more: [
+      { lines: [
+        { say: 'Five fours this time.', cue: 'row.1' },
+        { say: 'Five times four is twenty.', cue: 'row.2' },
+      ] },
+    ],
+    reteach: { lines: [
+      { say: 'The times sign is just a shortcut for adding the same number again and again.', cue: 'prompt' },
+      { say: 'Count how many times it repeats…', cue: 'row.1' },
+      { say: '…and that is the number in front of the times sign.', cue: 'row.2' },
+    ] },
+  },
+  divAsSharing: {
+    steps: [
+      { lines: [
+        { say: 'Twelve cups, three trays. Deal them out one at a time, like cards.', cue: 'row.1' },
+        { say: 'Keep going until none are left. Each tray ends up with four.', cue: 'row.2' },
+        { say: 'And four times three is twelve. That proves it.', cue: 'row.3' },
+      ] },
+      { lines: [
+        { say: 'Fifteen cups onto three trays.', cue: 'prompt' },
+        { say: 'Three times what makes fifteen?', cue: 'pick' },
+      ] },
+    ],
+    more: [
+      { lines: [
+        { say: 'Eighteen cups, six trays.', cue: 'row.1' },
+        { say: 'Six times three is eighteen, so each tray gets three.', cue: 'row.2' },
+      ] },
+    ],
+    reteach: { lines: [
+      { say: 'Dividing is sharing fairly. Everyone gets the same.', cue: 'prompt' },
+      { say: 'Share them out one at a time…', cue: 'row.1' },
+      { say: '…then check it with a times-problem you know.', cue: 'row.2' },
+    ] },
+  },
+  familySequencedFacts: {
+    steps: [
+      { lines: [
+        { say: 'The twos. You already own six times two — that is twelve.', cue: 'row.1' },
+        { say: 'Go one more group: twelve plus two is fourteen.', cue: 'row.2' },
+        { say: 'So seven times two is fourteen. You built it. You did not have to remember it.', cue: 'row.3' },
+      ] },
+      { lines: [
+        { say: 'Eight times two.', cue: 'prompt' },
+        { say: 'Seven times two is fourteen. One more two.', cue: 'pick' },
+      ] },
+    ],
+    more: [
+      { lines: [
+        { say: 'Now the fives. Five times five is twenty-five.', cue: 'row.1' },
+        { say: 'One more five: twenty-five plus five is thirty.', cue: 'row.2' },
+      ] },
+    ],
+    reteach: { lines: [
+      { say: 'You never have to remember something you can build.', cue: 'prompt' },
+      { say: 'Start from the one next door that you already own…', cue: 'row.1' },
+      { say: '…then add one more group.', cue: 'row.2' },
+    ] },
+  },
   multFact: {
     steps: [
       { lines: [

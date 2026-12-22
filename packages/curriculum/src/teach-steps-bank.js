@@ -15,6 +15,83 @@
 
 export const AUTHORED_STEPS = {
   // ================= Grade 3 =================
+  /* Pilot-path foundations — assistant-authored Dec 2026, owner review pending. */
+  equalGroups: [
+    { layout: 'walk', verb: 'see it',
+      prompt: '4 trays, 3 cups on each. How many cups?',
+      hint: 'Do not count every cup. Count the trays, then what one tray holds.',
+      takeaway: 'Equal groups: count the groups, not the ones.',
+      walk: { rows: [
+        { value: '4 trays', how: 'these are the groups' },
+        { value: '3 cups on each', how: 'this is what one group holds' },
+        { value: '4 × 3 = 12', how: 'four groups of three', result: true },
+      ] } },
+    { layout: 'walk', verb: 'try it',
+      prompt: '5 trays, 4 cups on each. How many cups?',
+      hint: 'Five groups. Four in each one.',
+      takeaway: '5 × 4 = 20.', tryIt: true,
+      walk: { rows: [
+        { value: '5 groups of 4', how: 'say it as groups first' },
+        { value: '5 × 4 = 20', how: 'and that is the answer', result: true },
+      ] } },
+  ],
+  mulAsRepeatedAdd: [
+    { layout: 'walk', verb: 'shorten it',
+      prompt: '3 + 3 + 3 + 3 — write it the short way.',
+      hint: 'How many threes are there?',
+      takeaway: 'Repeated addition and multiplication are the same thing.',
+      walk: { rows: [
+        { value: '3 + 3 + 3 + 3', how: 'the long way' },
+        { value: 'four threes', how: 'count how many times it repeats' },
+        { value: '4 × 3 = 12', how: 'the short way, same answer', result: true },
+      ] } },
+    { layout: 'walk', verb: 'try it',
+      prompt: '5 + 5 + 5 = ?',
+      hint: 'Three fives.',
+      takeaway: '3 × 5 = 15 — the same as 5 + 5 + 5.', tryIt: true,
+      walk: { rows: [
+        { value: 'three fives', how: 'count the repeats' },
+        { value: '3 × 5 = 15', how: 'the short way', result: true },
+      ] } },
+  ],
+  divAsSharing: [
+    { layout: 'walk', verb: 'share it out',
+      prompt: '12 cups shared equally onto 3 trays. How many on each?',
+      hint: 'Deal them out one at a time, like cards.',
+      takeaway: 'Dividing is sharing fairly — and a times fact checks it.',
+      walk: { rows: [
+        { value: '12 cups, 3 trays', how: 'share them one at a time, round and round' },
+        { value: 'each tray gets 4', how: 'keep going until none are left' },
+        { value: '4 × 3 = 12', how: 'the times fact proves it', result: true },
+      ] } },
+    { layout: 'walk', verb: 'try it',
+      prompt: '15 cups shared equally onto 3 trays. How many on each?',
+      hint: '3 times what makes 15?',
+      takeaway: '15 ÷ 3 = 5.', tryIt: true,
+      walk: { rows: [
+        { value: '3 × 5 = 15', how: 'the fact that fits' },
+        { value: 'each tray gets 5', how: 'so that is the share', result: true },
+      ] } },
+  ],
+  familySequencedFacts: [
+    { layout: 'walk', verb: 'build it',
+      prompt: 'The 2s. What is 7 × 2?',
+      hint: 'You already know 6 × 2. Go one more group.',
+      takeaway: 'Each new fact is one group away from one you own.',
+      walk: { rows: [
+        { value: '6 × 2 = 12', how: 'a fact you already own' },
+        { value: '12 + 2 = 14', how: 'one more group of two' },
+        { value: '7 × 2 = 14', how: 'the new fact, built not memorised', result: true },
+      ] } },
+    { layout: 'walk', verb: 'try it',
+      prompt: '8 × 2 = ?',
+      hint: '7 × 2 is 14. One more two.',
+      takeaway: '8 × 2 = 14 + 2 = 16.', tryIt: true,
+      walk: { rows: [
+        { value: '7 × 2 = 14', how: 'the fact you just built' },
+        { value: '14 + 2 = 16', how: 'one more group', result: true },
+      ] } },
+  ],
   multFact: [
     { layout: 'walk', verb: 'build it',
       prompt: '7 × 6 — build it from a fact you own.',

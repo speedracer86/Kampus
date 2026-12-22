@@ -18,6 +18,47 @@
 
 export const SECOND_EXAMPLES = {
   // ---- Grade 3 ----
+  /* Pilot-path foundations — assistant-authored Dec 2026, owner review pending. */
+  equalGroups: [
+    { layout: 'walk', verb: 'again, new numbers',
+      prompt: '6 trays, 2 cups on each.',
+      hint: 'Six groups, two in each.',
+      takeaway: '6 × 2 = 12.',
+      walk: { rows: [
+        { value: '6 groups of 2', how: 'say it as groups' },
+        { value: '6 × 2 = 12', how: 'count the groups, not the ones', result: true },
+      ] } },
+  ],
+  mulAsRepeatedAdd: [
+    { layout: 'walk', verb: 'again, new numbers',
+      prompt: '4 + 4 + 4 + 4 + 4 — the short way.',
+      hint: 'Five fours.',
+      takeaway: '5 × 4 = 20.',
+      walk: { rows: [
+        { value: 'five fours', how: 'count the repeats' },
+        { value: '5 × 4 = 20', how: 'same answer, shorter to write', result: true },
+      ] } },
+  ],
+  divAsSharing: [
+    { layout: 'walk', verb: 'again, new numbers',
+      prompt: '18 cups onto 6 trays.',
+      hint: '6 times what makes 18?',
+      takeaway: '18 ÷ 6 = 3.',
+      walk: { rows: [
+        { value: '6 × 3 = 18', how: 'the fact that fits' },
+        { value: 'each tray gets 3', how: 'so that is the fair share', result: true },
+      ] } },
+  ],
+  familySequencedFacts: [
+    { layout: 'walk', verb: 'again, new numbers',
+      prompt: 'The 5s. What is 6 × 5?',
+      hint: '5 × 5 is 25. One more five.',
+      takeaway: '6 × 5 = 25 + 5 = 30.',
+      walk: { rows: [
+        { value: '5 × 5 = 25', how: 'the fact you own' },
+        { value: '25 + 5 = 30', how: 'one more group of five', result: true },
+      ] } },
+  ],
   multFact: [
     { layout: 'walk', verb: 'again, new numbers',
       prompt: '6 × 9 — same move, harder family.',

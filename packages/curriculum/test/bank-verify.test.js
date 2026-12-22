@@ -152,6 +152,11 @@ const TEACH_VERIFY = {
   pythag: a => num(a) === Math.hypot(5, 12),
   approxRoot: a => Math.floor(Math.sqrt(30)) === 5 && /5/.test(a) && /6/.test(a),
   areaModel: a => num(a) === 3 * 9,
+  // the pilot-path foundations (plan §4), re-derived like every other panel
+  equalGroups: a => num(a) === 5 * 4,
+  mulAsRepeatedAdd: a => num(a) === 5 + 5 + 5,
+  divAsSharing: a => num(a) === 15 / 3,
+  familySequencedFacts: a => num(a) === 8 * 2,
   volumeBox: a => num(a) === 5 * 4 * 3,
 };
 

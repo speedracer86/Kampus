@@ -12,6 +12,27 @@
 
 export const TEACH = {
   // ---- elementary operations & place value ----
+  /* The four grade-3 foundations (pilot plan §4). AUTHORED BY THE ASSISTANT,
+     DEC 2026 — the rest of this bank is owner-authored and must only be verified,
+     but these skills had nothing to verify: that absence was the gap. Owner review
+     before the pilot. The numbers are small on purpose; the structure is the lesson
+     and the arithmetic is incidental. */
+  equalGroups: { bigIdea: 'Multiplication is equal groups — count the groups, not the ones.',
+    steps: [{ do: 'Say what ONE group holds', ex: '4 trays, 3 cups on each — one tray holds 3' },
+            { do: 'Count the groups, not the ones', ex: '4 groups of 3 is 4 × 3 = 12' }],
+    yourTurn: { q: '5 trays, 4 cups on each. How many cups?', a: '20' } },
+  mulAsRepeatedAdd: { bigIdea: 'Adding the same number again and again IS multiplying — × is the short way to write it.',
+    steps: [{ do: 'Count how many times it repeats', ex: '3 + 3 + 3 + 3 — that is four threes' },
+            { do: 'Write it the short way', ex: 'four threes is 4 × 3 = 12' }],
+    yourTurn: { q: '5 + 5 + 5 = ?', a: '15' } },
+  divAsSharing: { bigIdea: 'Dividing is sharing fairly — every share gets the same, and nothing is left over.',
+    steps: [{ do: 'Share them out one at a time', ex: '12 cups onto 3 trays: one each, round and round' },
+            { do: 'Check it with a times fact', ex: '4 × 3 = 12, so each tray gets 4' }],
+    yourTurn: { q: '15 cups shared onto 3 trays. How many on each?', a: '5' } },
+  familySequencedFacts: { bigIdea: 'One family at a time — and every new fact is built from one you already own.',
+    steps: [{ do: 'Stay in the family you are on', ex: 'the 2s: 2, 4, 6, 8 — count by twos' },
+            { do: 'Build the next fact from the last', ex: '6 × 2 = 12, so 7 × 2 is 12 + 2 = 14' }],
+    yourTurn: { q: '8 × 2 = ?', a: '16' } },
   multFact: { bigIdea: 'Multiplication is equal groups — skip-count the group, not the ones.',
     steps: [{ do: 'Say it as groups', ex: '7 × 6 means seven groups of 6' },
             { do: 'Build from a fact you own', ex: '7×6 = 7×5 + one more 7 = 35 + 7 = 42' }],
