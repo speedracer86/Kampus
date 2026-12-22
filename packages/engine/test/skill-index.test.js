@@ -47,7 +47,9 @@ describe('every skill the bank sequences resolves to a working generator', () =>
   });
 
   it('indexes every generator exactly once', () => {
-    expect(GENERATOR_INDEX.size).toBe(79);
+    /* 79 + the four pilot-path foundations (gaps.js, Dec 2026). The exact number is
+       a tripwire: it should only move when someone means to add a generator. */
+    expect(GENERATOR_INDEX.size).toBe(83);
     for (const [name, entry] of GENERATOR_INDEX) {
       expect(entry.fn.name).toBe(name);
       expect(entry.tiers.size).toBeGreaterThan(0);

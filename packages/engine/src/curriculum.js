@@ -3,6 +3,7 @@
    Extracted verbatim from the v1 single-file app — behavior-preserving. */
 import { ri, pick, shuffle, gcd, simp, frH, sfrH, fmt, numLineSVG, fracBar, vizRow, Q, dspN, dspP, pctSteps } from './util.js';
 import { GEN } from './generators.js';
+import { GAP_GENERATORS as G3 } from './gaps.js';   // pilot-path foundations (plan §4)
 
 /* named refs into the generator library above */
 const R = {
@@ -242,7 +243,11 @@ const GRADE_WORLDS = {
 };
 const CURRICULUM = {
   3:{int:{1:[addBigG(20,99), subBigG(20,99)], 2:[addBigG(100,999), subBigG(100,999)], 3:[addBigG(100,999), subBigG(100,999), multFactG(9)]},
-     ratio:{1:[multFactG(5), divFactG(5)], 2:[multFactG(9), divFactG(9)], 3:[R.unitRate, divFactG(9)]},
+     /* The grade-3 foundations sit at tier 1, below the fact drills: a kid who has
+        not yet seen multiplication as equal groups should meet THAT, not a random
+        fact from 2 to 5. G3.familySequencedFacts replaces nothing — it runs the
+        families in order where multFact draws at random (see gaps.js). */
+     ratio:{1:[G3.equalGroups, G3.mulAsRepeatedAdd, G3.divAsSharing, G3.familySequencedFacts, multFactG(5), divFactG(5)], 2:[multFactG(9), divFactG(9)], 3:[R.unitRate, divFactG(9)]},
      frac:{1:[unitFracCmp, fracOfSetG(true)], 2:[fracOfSetG(false), R.eqFrac], 3:[R.addSameDen, R.cmpFrac]},
      alg:{1:[boxAdd, patternNext], 2:[boxMul, patternNext], 3:[boxMul, boxAdd, patternNext]}},
   4:{int:{1:[addBigG(100,999), roundNumG], 2:[mulDigit, subBigG(100,999)], 3:[divRem, mulDigit]},

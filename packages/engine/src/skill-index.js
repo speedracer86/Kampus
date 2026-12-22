@@ -7,6 +7,7 @@
    whole mapping; everything else resolves by name. */
 import { CURRICULUM, R } from './curriculum.js';
 import { EXPANSION_GENERATORS } from './expansion.js';   // import also runs its registration
+import { GAP_GENERATORS } from './gaps.js';           // pilot-path gaps (plan §4)
 import { assembleProblem } from './adaptive.js';
 import { sourceFor } from './sources.js';
 
@@ -14,7 +15,7 @@ import { sourceFor } from './sources.js';
    The fn.name scan below remains for generators that live only in GEN's arrays —
    which is why the web build sets esbuild keepNames (see apps/web/vite.config.js);
    without it, fn.name is mangled and those generators vanish from production. */
-const NAMED = { ...R, ...EXPANSION_GENERATORS };
+const NAMED = { ...R, ...EXPANSION_GENERATORS, ...GAP_GENERATORS };
 
 /** name -> {fn, topic, tiers[]} for every generator the curriculum can serve. */
 export const GENERATOR_INDEX = (() => {

@@ -6,6 +6,16 @@
    spirals). Coverage gaps to build next live in docs/KAMPUS_CURRICULUM_PLAN.md. */
 
 export const SKILLS = {
+  /* ---- grade 3 foundations (pilot-path gaps, closed Dec 2026) ----
+     These four were tracked `gaps` in units.js — named, never faked with a weak
+     stand-in — until packages/engine/src/gaps.js gave them real generators. They
+     are the ideas the rest of grade 3 stands on, which is why they were worth a
+     dedicated generator rather than a reuse of multFact. */
+  equalGroups: { label: 'Equal groups', primary: '3.OA.A.1' },
+  mulAsRepeatedAdd: { label: 'Multiplication as repeated addition', primary: '3.OA.A.1' },
+  divAsSharing: { label: 'Division as sharing', primary: '3.OA.A.2' },
+  familySequencedFacts: { label: 'Fact families, in order', primary: '3.OA.C.7', also: ['3.OA.A.1'] },
+
   // ---- fractions & decimals ----
   eqFrac: { label: 'Equivalent fractions', primary: '4.NF.A.1', also: ['3.NF.A.3b'] },
   cmpFrac: { label: 'Comparing fractions', primary: '4.NF.A.2', also: ['3.NF.A.3d'] },

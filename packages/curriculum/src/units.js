@@ -9,6 +9,9 @@
      skills  taxonomy keys (skills.js) with existing generators — the runnable core
      gaps    ★ items from Part 4: content that needs a new generator before its
              lessons can exist. Tracked, never faked with a weak stand-in.
+             Units 3-1 and 3-2 closed theirs in Dec 2026 (pilot plan §4 — the units
+             the pilot kids reach in Jan-Feb); the generators are in
+             packages/engine/src/gaps.js. The rest stay open and stay listed.
      focus   one sentence, parent-facing, of what the unit is for
 
    The final unit of every grade is the review unit; its "quiz" is the grade test. */
@@ -16,12 +19,12 @@
 export const YEAR = {
   3: [
     { id: '3-1', name: 'Equal groups: meet × and ÷', world: 'The Market', weeks: [1, 4],
-      skills: ['multFact', 'divFact', 'boxMul', 'areaModel'],
-      gaps: ['equalGroups', 'mulAsRepeatedAdd', 'divAsSharing'],
+      skills: ['equalGroups', 'mulAsRepeatedAdd', 'divAsSharing', 'multFact', 'divFact', 'boxMul', 'areaModel'],
+      gaps: [],
       focus: 'Multiplication as equal groups you can see and count — the idea the whole year stands on.' },
     { id: '3-2', name: 'Fact fluency I (×2, 5, 10, 3, 4)', world: 'The Market', weeks: [5, 8],
-      skills: ['multFact', 'divFact', 'boxMul', 'boxAdd'],
-      gaps: ['familySequencedFacts'],
+      skills: ['familySequencedFacts', 'multFact', 'divFact', 'boxMul', 'boxAdd'],
+      gaps: [],
       focus: 'The friendly fact families first, until they are quick and calm.' },
     { id: '3-3', name: 'Place value & big add/sub', world: 'Number Mine', weeks: [9, 12],
       skills: ['addBig', 'subBig', 'roundNum', 'twoStepStory'],
