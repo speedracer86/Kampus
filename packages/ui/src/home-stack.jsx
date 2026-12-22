@@ -118,7 +118,49 @@ export function StatPair({ bank = 0, week = 0, view = 'today', onView, phone }) 
 }
 
 /** Today's lesson: the one row that stands out by scale, not fill (Brief v4). */
-export function TodaysLesson({ lesson, onStart, phone }) {
+/* HOW LONG TODAY IS (pilot plan §2): Quick / Regular / Keep going.
+
+   NOT A DIFFICULTY SETTING. Every option runs the same questions at the same tier;
+   what changes is how many of the five moves today's sitting contains, and the cut
+   falls on a move boundary, never mid-question. A kid who needs a short day needs
+   less of it, not an easier version of it — watering the maths down is how you end
+   up with a child who is behind and has been told she is fine.
+
+   Offered, never demanded. The one-button start still works untouched and means
+   Regular; this sits beside it for the day she already knows is a hard one.
+
+   The copy carries no apology. "Quick" is a real choice a real day calls for, so
+   nothing here says "only", "just" or "short version" — a kid reads that tone
+   instantly and learns that the honest answer about her own capacity is the one
+   that gets her judged. */
+const DAY_LENGTHS = [
+  { value: 'quick', label: 'Quick', sub: 'the teaching, then stop' },
+  { value: 'regular', label: 'Regular', sub: 'the whole lesson' },
+  { value: 'long', label: 'Keep going', sub: 'and more after' },
+];
+
+export function DayLength({ value = 'regular', onChange, phone }) {
+  return <div data-day-length style={{ ...hBase, marginTop: 14 }}>
+    <div style={{ fontSize: 12.5, fontWeight: 700, color: color.muted, marginBottom: 8 }}>
+      How much today?</div>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {DAY_LENGTHS.map(o => {
+        const on = o.value === value;
+        return <button key={o.value} data-length={o.value} onClick={() => onChange?.(o.value)}
+          aria-pressed={on}
+          style={{ ...hBase, cursor: 'pointer', textAlign: 'left', borderRadius: radius.full,
+            padding: phone ? '8px 14px' : '9px 18px', border: 'none',
+            background: on ? color.ink : color.fill, color: on ? '#fff' : color.ink,
+            boxShadow: 'none' }}>
+          <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>{o.label}</span>
+          <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, opacity: on ? .8 : .6 }}>{o.sub}</span>
+        </button>;
+      })}
+    </div>
+  </div>;
+}
+
+export function TodaysLesson({ lesson, onStart, phone, dayLength, onDayLength }) {
   if (!lesson) return null;
   return <div style={{ ...hBase, padding: phone ? '22px 20px' : '30px 32px', borderBottom: `1px solid ${color.rule}` }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -146,6 +188,11 @@ export function TodaysLesson({ lesson, onStart, phone }) {
         borderRadius: radius.full, background: color.ink, color: '#fff', border: 'none', cursor: 'pointer',
         fontSize: phone ? 13 : 15, fontWeight: 700 }}>Start</button>
     </div>
+    {/* Not on an inspection or the grade test: those are one sitting by definition,
+        and offering to do a third of a test would be offering something we cannot
+        honour. */}
+    {!lesson.isAssessment && onDayLength
+      && <DayLength value={dayLength} onChange={onDayLength} phone={phone} />}
   </div>;
 }
 
@@ -239,7 +286,8 @@ export function HomeStack({ data, onEvent = () => {} }) {
 
       <div style={{ background: color.surface, borderRadius: radius.sheet, overflow: 'hidden', boxShadow: shadow.sheet }}>
         {view === 'today' ? <>
-          <TodaysLesson lesson={d.lesson} phone={phone} onStart={() => onEvent('start_lesson', d.lesson)} />
+          <TodaysLesson lesson={d.lesson} phone={phone} onStart={() => onEvent('start_lesson', d.lesson)}
+            dayLength={d.dayLength} onDayLength={(v) => onEvent('day_length', v)} />
           <div style={{ padding: phone ? '16px 20px 6px' : '18px 32px 6px' }}><Kicker>Free practice</Kicker></div>
           {(d.practice || []).map((p, i) => <PracticeRow key={i} item={{ ...p, blitz: !!blitz[p.id] }} phone={phone}
             onPlay={(it) => onEvent('practice', it)}

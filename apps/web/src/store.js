@@ -104,6 +104,15 @@ export function freshState() {
     onboarded: false,
     placementQueued: false,
     openPaper: null,      // an assessment in progress, so a reload resumes it
+    /* A lesson in progress, so a break — or a closed lid — resumes it exactly
+       (pilot plan §2). Holds the BUILT lesson as well as her position, because the
+       questions are drawn at random and a rebuild would resume her in a different
+       one. Cleared when the lesson is finished or abandoned for another. */
+    openLesson: null,
+    /* How long today is: { day, length }. Per DAY, not a setting — a choice she
+       makes about this morning does not become a standing claim about her, and it
+       resets itself tomorrow so nobody has to remember to undo it. */
+    dayPlan: null,
     avatar: 'Thinker',
   };
 }

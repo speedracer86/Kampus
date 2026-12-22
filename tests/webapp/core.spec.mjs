@@ -141,9 +141,12 @@ export default async function run(check) {
     for (const [hash, name] of [['#lesson', 'lesson'], ['#quiz', 'inspection']]) {
       const page = await open({}, hash);
       await page.waitForTimeout(400);
+      /* The lesson's way out now says what happens to her work ("Take a break",
+         pilot plan §2); an inspection is one sitting and still says Exit. What this
+         check is about is unchanged: an immersive screen always has a way out. */
       const exit = await page.evaluate(() =>
-        [...document.querySelectorAll('button')].some(b => /^(Exit|✕)$/.test(b.textContent.trim())));
-      check(`${name} is immersive but keeps an Exit`, exit);
+        [...document.querySelectorAll('button')].some(b => /^(Exit|Take a break|✕)$/.test(b.textContent.trim())));
+      check(`${name} is immersive but keeps a way out`, exit);
       await page.close();
     }
     // A menu item that does nothing teaches the kid the menu lies.

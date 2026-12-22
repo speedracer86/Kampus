@@ -24,7 +24,7 @@ import { GrownUps } from '@kampus/ui/parents';
 import { BusinessScreen } from '@kampus/ui/business';
 import { businessData, ensureBiz, gatesFor, today as bizToday,
   dailyTick, buySupplies, customersForDay, openDay, closeDay } from './businessData.js';
-import { capabilities, lemonCount } from '@kampus/engine';
+import { capabilities, lemonCount, EVENTS } from '@kampus/engine';
 import { PinGate } from '@kampus/ui/pin-gate';
 import { ParentSetup, StudentFirstRun, Doorway } from '@kampus/ui/onboarding';
 import { PlacementIntro, PlacementRunner, PlacementResult } from '@kampus/ui/placement';
@@ -192,6 +192,9 @@ function homeStackData(state) {
   const curTier = state.tiers[tierKey(grade, state.lastTopic)] || 1;
   return {
     name: state.name || 'there',
+    // Yesterday's choice is not today's. A stale plan would quietly shorten a day
+    // she never asked to shorten.
+    dayLength: (state.dayPlan?.day === today && state.dayPlan?.length) || 'regular',
     bank: state.kredits,
     weekKredits: state.week.earned,
     // Grade states and the folded "earlier grades" card come from the engine, so the
@@ -438,19 +441,51 @@ export function App() {
   // rebuilding on a re-render would swap the questions mid-lesson.
   // The day the student is actually on. Rebuilt only when the pointer or her tier moves —
   // the questions are random, so rebuilding on a re-render would swap them mid-lesson.
-  const lesson = useMemo(() => buildDayLesson(state),
+  const built = useMemo(() => buildDayLesson(state),
     [state.grade, state.lessonPointer, state.tiers[tierKey(state.grade, topic)], roundNonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* A LESSON SHE WALKED AWAY FROM (pilot plan §2).
+
+     Decided ONCE PER VISIT to the lesson screen, during render so the runner has it
+     before it mounts. It cannot be read live: the runner rewrites `openLesson` on
+     every change, so a live read would see its own writing and hold up the "welcome
+     back" panel forever. It cannot be read once per app mount either, or a break and
+     a return inside one session — which never reloads the page — would silently drop
+     the offer for the exact kid who used the feature.
+
+     The SAVED lesson wins over a freshly built one. buildDayLesson draws random
+     questions, so a rebuild would restore her position inside a DIFFERENT lesson —
+     same unit, different numbers — and "your work is saved" would be a lie told
+     precisely to the kid who trusted it. */
+  const visit = useRef({ screen: null, resume: null });
+  if (visit.current.screen !== screen) {
+    visit.current = { screen, resume: screen === 'lesson' ? (state.openLesson || null) : null };
+  }
+  const resumeLesson = visit.current.resume;
+  const lesson = resumeLesson?.lesson || built;
+
+  /* Events the runner emits that are NOT lesson-scoped and must keep their own name.
+     The scoped names (`lesson_answer`, `lesson_snag_shown`, …) are deliberate and
+     report.js translates them back through ALIAS — that architecture stays. But
+     `break_resumed` has no ALIAS entry and is not a lesson-scoped act, so the blind
+     prefix would have filed it as `lesson_break_resumed`: a name nothing reads, for
+     a metric that would then report zero breaks resumed no matter how many were.
+     Its pair `break_taken` is appended bare from onBreak, so this also keeps the two
+     halves of one feature under one convention rather than two. */
+  const UNSCOPED = new Set([EVENTS.BREAK_RESUMED, EVENTS.SHORT_DAY_DONE]);
+
   const onLessonEvent = (type, payload) => {
-    // Prefix only when the event does not already name the lesson: the runner emits
-    // both `answer` (which wants the prefix, to tell it from a quiz answer) and
-    // `lesson_complete` (which does not). Prefixing blindly recorded
-    // `lesson_lesson_complete`, which is not in the metrics vocabulary, so the
-    // pilot report counted zero lessons for a kid who had finished every one.
-    append(studentId, { type: type.startsWith('lesson_') ? type : `lesson_${type}`, payload });
+    // `answer` wants the prefix, to tell it from a quiz answer; `lesson_complete`
+    // already names itself.
+    const name = (type.startsWith('lesson_') || UNSCOPED.has(type)) ? type : `lesson_${type}`;
+    append(studentId, { type: name, payload });
     if (type === 'answer' && payload.right) update(s => { s.kredits += payload.gain; s.week.earned += payload.gain; return s; });
     if (type === 'lesson_complete') update(s => {
       s.lessonDoneDay = new Date().toISOString().slice(0, 10);
+      /* Finished work is not work in progress. Left behind, the snapshot would put
+         the "welcome back" panel in front of a lesson she had already completed —
+         and, worse, offer to resume a lesson whose pay has already been banked. */
+      s.openLesson = null;
       // Prove-it finished: step the year forward and put the skill into the review ladder.
       const { day, seq } = currentDay(s);
       if (day?.skill) {
@@ -992,6 +1027,20 @@ export function App() {
         pricer={(a) => { const p = payout({ ...a, bonusPct: bonusPct(state.owned) });
           return { amount: p.total, pills: p.parts.map(label => ({ label, kind: /streak/.test(label) ? 'streak' : /first/.test(label) ? 'first' : /blitz/.test(label) ? 'blitz' : /token/.test(label) ? 'token' : 'help' })) }; }}
         onEvent={onLessonEvent}
+        resume={resumeLesson}
+        /* Quick stops after the guided move: the warm-up, the new idea and guided
+           practice all run at full difficulty, and prove-it waits for the next
+           sitting. Regular and Keep going are the whole lesson. */
+        stopAfterMove={(state.dayPlan?.day === new Date().toISOString().slice(0, 10)
+          && state.dayPlan?.length === 'quick') ? 'guided' : null}
+        /* Written on every change, not only on the button: a kid who closes the lid
+           mid-question did not decline the offer, she just never saw it. */
+        onSnapshot={(snap) => update(s => { s.openLesson = snap; return s; })}
+        onBreak={(snap) => {
+          update(s => { s.openLesson = snap; return s; });
+          append(studentId, { type: 'break_taken', payload: { move: snap.at, earned: snap.earned, assisted: snap.assisted } });
+          setScreen('home');
+        }}
         onExit={() => setScreen('home')}
         onDone={() => setScreen('home')}
       />
@@ -1025,6 +1074,17 @@ export function App() {
         if (type === 'start_lesson') {
           const { day } = currentDay(state);
           setScreen(day?.type === 'quiz' ? 'quiz' : day?.type === 'test' ? 'test' : 'lesson');
+        }
+        if (type === 'day_length') {
+          const today = new Date().toISOString().slice(0, 10);
+          update(s => { s.dayPlan = { day: today, length: payload }; return s; });
+          /* Carries the skill, because §2 asks whether short days lead to completion
+             or to AVOIDANCE OF SPECIFIC SKILLS — a question you cannot answer from a
+             count of short days alone, only from which lesson each one was sitting
+             in front of. Joined to lesson_complete by day, that read is available. */
+          const { day } = currentDay(state);
+          append(studentId, { type: 'day_length_chosen',
+            payload: { length: payload, skill: day?.skill || null, unit: day?.unit || null } });
         }
         if (type === 'practice') startRound(payload.id, { blitz: !!payload.blitz });
         if (type === 'stand') setScreen('business');

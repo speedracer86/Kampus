@@ -26,12 +26,8 @@ const NOT_YET_EMITTED = {
   // weeklyAssignment, buildFieldQuestion) and no screen whatsoever, so there is
   // nowhere honest to emit this from. Tracked in docs/PRODUCT_AUDIT.md.
   field_submitted: 'the field-assignment feature has no screen yet',
-  /* Pilot plan §2: take-a-break with exact state restore, and the Quick /
-     Regular / Keep going choice. Both land in sitting 2; the events are named
-     here so that work cannot ship without recording itself. */
-  break_taken: 'take-a-break lands in sitting 2 (pilot plan §2)',
-  break_resumed: 'take-a-break lands in sitting 2 (pilot plan §2)',
-  day_length_chosen: 'the short-day option lands in sitting 2 (pilot plan §2)',
+  /* break_taken, break_resumed and day_length_chosen graduated in sitting 2 —
+     take-a-break and the short-day option both ship. */
   /* Pilot plan §1: Karla's standing order, dismissible in one tap. Sitting 5.
      Worth measuring precisely because dismissal must stay cost-free — if
      dismissals cluster, the order is reading as pressure despite the words. */

@@ -301,7 +301,7 @@ export function SnagReveal({ sn, shown, onReveal, phone, sweep, mode = 'c', worl
    asking, b has the companion to tap, c reads the line. And like everything
    else in the voice path, it cannot gate — it renders above the move and
    touches nothing the move depends on. */
-function MoveHost({ intro, voice, mode = 'c', muted = false, worldColor, blobDir = '/blobs/', phone }) {
+function MoveHost({ intro, voice, mode = 'c', muted = false, autoNarrate = true, worldColor, blobDir = '/blobs/', phone }) {
   const src = intro && voice?.manifest
     ? (clipsFor(voice.manifest, intro.voiceSkill, intro.kind, intro.index, voice.base) || [])[0]
     : null;
@@ -316,9 +316,13 @@ function MoveHost({ intro, voice, mode = 'c', muted = false, worldColor, blobDir
   // by the clip when it turned up.
   const settled = !!voice?.manifest;
   React.useEffect(() => {
-    const cancel = (intro && settled && mode === 'a' && !muted) ? whenVoiceQuiet(() => play(undefined, { auto: true })) : null;
+    /* autoNarrate false = she came back from a break and chose to pick up rather
+       than hear it again (pilot plan §2). The line is still here and the replay
+       control still works; it just does not start talking at her unbidden. */
+    const cancel = (intro && settled && mode === 'a' && !muted && autoNarrate)
+      ? whenVoiceQuiet(() => play(undefined, { auto: true })) : null;
     return () => { cancel?.(); stop(); };
-  }, [intro?.say, settled, mode, muted]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [intro?.say, settled, mode, muted, autoNarrate]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!intro) return null;
 
   return <div data-move-host style={{ ...lBase, display: 'flex', alignItems: 'center', gap: 12,
@@ -506,8 +510,16 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
  * Stopping stays the primary action. "Run it again" is hers to choose, never the
  * ink pill, and nothing counts down or advances on its own.
  */
+/**
+ * @param {object} p
+ * @param {boolean} [p.partial] she chose a short day, so the DAY is done and the
+ *   LESSON is not. Nothing on this screen may claim otherwise: the moves she never
+ *   reached are not ticked, and no real reward is promised, because none was
+ *   awarded — `lesson_complete` is what pays, and it has not fired.
+ * @param {number} [p.through] how many moves she actually got through.
+ */
 export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, phone,
-  learned = null, order = null }) {
+  learned = null, order = null, partial = false, through = null }) {
   // An earning moment, so: the money counts up and a calm burst lands. No sound —
   // the one register in the product belongs to the books closing.
   const reduced = useReducedMotion();
@@ -515,11 +527,18 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
     <Confetti run reduced={reduced} />
     <div>
       <Kicker style={{ marginBottom: 14 }}>Today’s lesson</Kicker>
-      {moves.map(m => <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <span style={{ width: 24, height: 24, borderRadius: radius.full, background: color.green, color: '#fff',
-          display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800 }}>✓</span>
-        <span style={{ fontSize: 17, fontWeight: 600 }}>{MOVE_LABEL[m.id]}</span>
-      </div>)}
+      {moves.map((m, i) => {
+        // A tick she did not earn is a small lie she can check, and checking it is
+        // how a kid learns the screen does not really know what she did.
+        const did = through == null || i < through;
+        return <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+          <span style={{ width: 24, height: 24, borderRadius: radius.full,
+            background: did ? color.green : 'transparent', color: '#fff',
+            boxShadow: did ? 'none' : `inset 0 0 0 2px ${color.locked}`,
+            display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800 }}>{did ? '✓' : ''}</span>
+          <span style={{ fontSize: 17, fontWeight: 600, color: did ? color.ink : color.muted }}>{MOVE_LABEL[m.id]}</span>
+        </div>;
+      })}
     </div>
     <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 22 : 32, marginTop: phone ? 20 : 0 }}>
       <h2 style={{ fontSize: phone ? 28 : 40, fontWeight: 700, letterSpacing: '-.025em', margin: '0 0 10px' }}>
@@ -529,6 +548,13 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
         {learned ? <>{order ? 'learned ' : 'You learned '}{learned}.</> : null}
         {!order && !learned ? <>You finished everything today asked for.</> : null}
       </p>
+      {/* A short day is a day she finished, not a lesson she failed to. The rest is
+          described as waiting, never as owed, behind or left over — "nothing
+          accumulates as overdue" has to be true in the words too, or the feature
+          hands her the guilt it was built to remove. */}
+      {partial && <p style={{ fontSize: 16, lineHeight: 1.45, color: color.ink, margin: '0 0 6px' }}>
+        You chose a short one, and you did it. The rest of this lesson is waiting
+        for you — it is not late and it is not piling up.</p>}
       {/* The sentence the whole screen exists for. Stopping is safe: she does
           not have to hold her place in her head overnight. */}
       <p style={{ fontSize: 16, lineHeight: 1.45, color: color.muted, margin: '0 0 24px' }}>
@@ -539,11 +565,22 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
           <div style={{ ...numeral(56), color: color.greenDeep }}>
             <CountUp value={earned} from={0} format={(v) => `+$${v}`} reduced={reduced} /></div>
         </div>
-        <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
-          <Kicker style={{ marginBottom: 8 }}>Real reward</Kicker>
-          <div style={{ ...numeral(56) }}>{dollars(rewardCents)}</div>
-          <div style={{ fontSize: 13.5, color: color.muted, marginTop: 6 }}>Waiting on a grown-up</div>
-        </div>
+        {/* No lesson_complete means no award, so a figure here would be money she
+            has not got and nobody owes her. It names what is actually true instead:
+            the pay is still ahead of her, on the part she has not done. */}
+        {partial
+          ? <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+            <Kicker style={{ marginBottom: 8 }}>Real reward</Kicker>
+            <div style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35, marginTop: 4 }}>
+              Still to come</div>
+            <div style={{ fontSize: 13.5, color: color.muted, marginTop: 6 }}>
+              {dollars(rewardCents)} when you finish this lesson</div>
+          </div>
+          : <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+            <Kicker style={{ marginBottom: 8 }}>Real reward</Kicker>
+            <div style={{ ...numeral(56) }}>{dollars(rewardCents)}</div>
+            <div style={{ fontSize: 13.5, color: color.muted, marginTop: 6 }}>Waiting on a grown-up</div>
+          </div>}
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 26, flexWrap: 'wrap' }}>
         <Button variant="outline" onClick={onAgain}>Run it again</Button>
@@ -567,7 +604,8 @@ const phaseFor = (m) => (m?.snag ? 'snag' : (m?.teach && !m.questions) ? 'teach'
 export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rewardCents = 50,
   blobDir = '/blobs/', voiceManifest = null, voiceBase = '/voice/', voiceCacheUrl = null,
   voiceRate = null, onVoiceRate, muted = false, onMuted,
-  pricer = defaultPricer, onEvent = () => {}, onExit, onDone }) {
+  pricer = defaultPricer, onEvent = () => {}, onExit, onDone,
+  resume = null, onSnapshot, onBreak, stopAfterMove = null }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 860;
   // Opened at all. Paired with lesson_complete, this is the only way to see how
@@ -576,27 +614,76 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   React.useEffect(() => {
     if (announced.current) return;
     announced.current = true;
+    /* A RESUME IS NOT A START. Coming back from a break re-mounts this component,
+       and emitting lesson_start again would count one lesson as two — inflating
+       lessons-started while lesson_complete stayed put, so the completion rate on
+       a parent's weekly report would fall every time her kid took a break. The
+       break is the feature; it must not read as abandonment. App emits
+       break_resumed instead. */
+    if (resume) return;
     onEvent('lesson_start', { unit: lesson?.unit, title: lesson?.title });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const moves = lesson.moves || [];
 
-  const [at, setAt] = React.useState(0);          // move index
-  const [qi, setQi] = React.useState(0);          // question index inside the move
-  const [progress, setProgress] = React.useState({});
+  /* TAKE A BREAK (pilot plan §2). Every piece of state below is restored exactly,
+     because a kid who is told her work is saved and comes back to a reset lesson
+     has been lied to once, and will not believe the offer again. `lesson` itself
+     rides in the snapshot — buildDayLesson draws RANDOM questions, so restoring
+     only the indices would put her back on question three of a different lesson,
+     with different numbers, which is worse than losing it honestly. */
+  const [at, setAt] = React.useState(resume?.at ?? 0);          // move index
+  const [qi, setQi] = React.useState(resume?.qi ?? 0);          // question index inside the move
+  const [progress, setProgress] = React.useState(resume?.progress ?? {});
   // Questions actually ANSWERED per move. A lesson pays only if the teaching moves
   // really ran (AUDIT B4) — assembling them is not the same as doing them.
-  const [answered, setAnswered] = React.useState({});
-  const [earned, setEarned] = React.useState(0);
-  const [streak, setStreak] = React.useState(0);
-  const [tokensLeft, setTokensLeft] = React.useState(tokensPerRun);
-  const [ui, setUi] = React.useState({ feedback: null, picked: null, help: null, teachConfirm: false, payout: null, teachUsed: false, tokenUsed: false, tries: 0 });
-  const [phase, setPhase] = React.useState('run'); // run | snag | teach | reteach | done
-  const [snagTried, setSnagTried] = React.useState(false);
-  const [fresh, setFresh] = React.useState(false); // in the post-reteach fresh pair
+  const [answered, setAnswered] = React.useState(resume?.answered ?? {});
+  const [earned, setEarned] = React.useState(resume?.earned ?? 0);
+  const [streak, setStreak] = React.useState(resume?.streak ?? 0);
+  const [tokensLeft, setTokensLeft] = React.useState(resume?.tokensLeft ?? tokensPerRun);
+  /* The partial answer, the open help, the teach strategy she is mid-way through
+     and the independent/assisted flags all live in `ui`, so restoring it whole is
+     what makes those four items on §2's list true rather than approximately true. */
+  const [ui, setUi] = React.useState(resume?.ui
+    ?? { feedback: null, picked: null, help: null, teachConfirm: false, payout: null, teachUsed: false, tokenUsed: false, tries: 0 });
+  /* A SNAPSHOT IS DATA, AND DATA GOES STALE. The pair (at, phase) is written on
+     every change, so a render where `at` has moved and `phase` has not yet caught
+     up can be persisted — and because a resume deliberately suppresses the effect
+     that would correct it, that pair would stay wrong for good. A snapshot from an
+     older build, or one whose lesson shape has changed underneath it, lands the
+     same way. So the phase is only honoured if the move it names can actually serve
+     it; otherwise the move decides, which is what the live code does anyway. */
+  const resumedPhase = (() => {
+    const want = resume?.phase;
+    if (!want || want === 'done') return null;
+    const m = (lesson.moves || [])[resume?.at ?? 0];
+    if (!m) return null;
+    if (want === 'snag' && !m.snag) return null;
+    if ((want === 'teach' || want === 'reteach') && !(m.teach || lesson.reteach)) return null;
+    return want;
+  })();
+  const [phase, setPhase] = React.useState(resumedPhase ?? (resume ? phaseFor((lesson.moves || [])[resume.at ?? 0]) : 'run')); // run | snag | teach | reteach | done
+  const [snagTried, setSnagTried] = React.useState(resume?.snagTried ?? false);
+  const [fresh, setFresh] = React.useState(resume?.fresh ?? false); // in the post-reteach fresh pair
+
+  /* Held until she chooses. §2: "never auto-restarts narration" — so while this is
+     true the move is not rendered at all, which is the only way to be sure nothing
+     speaks: MoveHost auto-plays from its own effect the moment it mounts. */
+  const [held, setHeld] = React.useState(!!resume);
+  /* Chose "pick up where I stopped": the step she is ON stays silent, but the NEXT
+     one speaks as usual. Muting the lesson would be a different, unasked-for change. */
+  const [quiet, setQuiet] = React.useState(false);
 
   const move = moves[at];
+  /* A resumed lesson is ALREADY at its move, so this effect must not run for it on
+     mount. Letting it would do two wrong things at once: overwrite the restored
+     phase with phaseFor(move) — dropping her out of a teach or reteach she was in
+     the middle of, which is precisely the "active teach strategy" §2 says to keep —
+     and re-fire snag_shown, counting one snag again on every single resume. */
+  const placed = React.useRef(!resume);
   // A move that teaches opens with its Snag (PLAY_SYSTEM §1) before the teach panel.
   React.useEffect(() => {
+    if (!placed.current) { placed.current = true; return; }
+    setQuiet(false);                 // a move she moved to herself speaks as usual
     setPhase(phaseFor(move));
     if (move?.snag) {
       setSnagTried(false);
@@ -606,14 +693,70 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
       onEvent('snag_shown', { move: move.id });
     }
   }, [at]);
+  // Moving on within a move also ends the quiet; only the step she returned to is silent.
+  React.useEffect(() => { if (qi > 0) setQuiet(false); }, [qi]);
+
+  /* The snapshot, kept current so a CLOSED LID restores as well as a pressed button.
+     A kid who walks away mid-question did not decline the offer — she just did not
+     see it, and "your work is saved" has to be true either way. */
+  const snapshot = () => ({ lesson, at, qi, progress, answered, earned, streak, tokensLeft,
+    ui, phase, snagTried, fresh, assisted: !!(ui.teachUsed || ui.tokenUsed), savedAt: Date.now() });
+  const snapRef = React.useRef(snapshot);
+  snapRef.current = snapshot;
+  /* There has to BE work before we promise it was kept. Opening a lesson and
+     closing it again is not work: a snapshot at move zero with nothing answered,
+     nothing earned and nothing typed would still put "your work is right where you
+     left it" in front of a kid who had done none, which is both noise and a small
+     untruth — and it would stand between her and the Start she just pressed.
+
+     A partial answer counts, and so does a used token: §2 asks for those kept, and
+     a kid who has reached for help has already invested something in this lesson. */
+  const worthKeeping = at > 0 || qi > 0 || earned > 0
+    || Object.keys(progress).length > 0 || Object.keys(answered).length > 0
+    || ui.picked != null || ui.tries > 0 || ui.teachUsed || ui.tokenUsed;
+
+  React.useEffect(() => {
+    // Not while the resume choice is still up: writing then would just rewrite what
+    // we are reading, and a done lesson is not work in progress.
+    if (held || phase === 'done' || !onSnapshot) return;
+    onSnapshot(worthKeeping ? snapRef.current() : null);
+  }, [at, qi, progress, answered, earned, streak, tokensLeft, ui, phase, snagTried, fresh, held]);
 
   const questions = fresh && move?.fresh ? move.fresh : (move?.questions || []);
   const q = questions[qi];
   const teachFree = !!move?.teachFree;
   const resetUi = () => setUi({ feedback: null, picked: null, help: null, teachConfirm: false, payout: null, teachUsed: false, tokenUsed: false, tries: 0 });
 
+  /* THE SHORT DAY'S CUT (pilot plan §2). An index, resolved from a move ID rather
+     than hard-coded: `moves` is filtered down to the moves that actually have
+     content, so position 2 is not reliably the guided move in every lesson.
+
+     Falls back to one move short of the end, so a lesson without the named move
+     still shortens rather than silently running full length — and never to zero,
+     because a "day" that contains no work at all is not a short day, it is a day
+     she was turned away from. */
+  const cutAt = (() => {
+    if (!stopAfterMove) return null;
+    const i = moves.findIndex(m => m.id === stopAfterMove);
+    const idx = i >= 0 ? i : moves.length - 2;
+    return Math.max(0, Math.min(idx, moves.length - 1));
+  })();
+  /* A cut that lands on the last move is not a short day at all — the lesson ends
+     there anyway — so it must not suppress the pay or the pointer. */
+  const cuts = cutAt !== null && cutAt < moves.length - 1;
+
   const finishMove = () => {
     onEvent('move_complete', { move: move.id });
+    /* Stopping for today, not finishing the lesson. No lesson_complete, so no real
+       money and no step forward through the year: the snapshot keeps the rest and
+       tomorrow resumes it. That is what makes "no duplicate pay" structural rather
+       than a rule someone has to remember — the award fires once, on the real
+       completion, whenever that happens to be. */
+    if (cuts && at >= cutAt) {
+      onEvent('short_day_done', { stoppedAfter: move.id, kredits: earned, of: moves.length, through: at + 1 });
+      setPhase('done');
+      return;
+    }
     if (at + 1 < moves.length) {
       // Set the phase HERE, not only in the effect on [at]. The effect runs after
       // render, so advancing alone left one render with `at` on the next move while
@@ -681,8 +824,15 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   const frame = (children) => <div ref={ref} style={{ ...lBase, background: color.ground, minHeight: '100%', padding: phone ? '18px 16px 40px' : '28px 48px 56px' }}>
     <div style={{ maxWidth: 1180, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 10 }}>
-        {onExit && <button onClick={onExit} style={{ ...lBase, border: 'none', cursor: 'pointer', background: color.surface,
-          borderRadius: radius.full, padding: '8px 16px', fontSize: 13, fontWeight: 700 }}>Exit</button>}
+        {/* "Exit" said nothing about what happened to her work, and in fact threw it
+            away. It now saves and says so — stopping is as easy as starting only if
+            the button that stops you is not a gamble. */}
+        {(onBreak || onExit) && <button data-break onClick={() => {
+          if (onBreak && phase !== 'done') onBreak(snapRef.current());
+          else onExit?.();
+        }} style={{ ...lBase, border: 'none', cursor: 'pointer', background: color.surface,
+          borderRadius: radius.full, padding: '8px 16px', fontSize: 13, fontWeight: 700 }}>
+          {onBreak && phase !== 'done' ? 'Take a break' : 'Exit'}</button>}
         <span style={{ fontSize: 13, fontWeight: 700, color: color.muted }}>{lesson.unit}</span>
       </div>
       {phase !== 'done' && <div style={{ marginBottom: phone ? 20 : 30 }}>
@@ -704,13 +854,47 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
       <Button variant="ink" onClick={onExit}>Back to Today</Button>
     </div>);
 
-  if (phase === 'done') return frame(<LessonDone earned={earned} rewardCents={rewardCents} moves={moves}
+  /* THE RETURN. §2: "continue where you stopped, or hear that step again?" — and
+     never an auto-restart of the narration. The move is not rendered behind this
+     panel, which is what actually guarantees the silence: MoveHost speaks from its
+     own mount effect, so a hidden-but-mounted move would still talk. */
+  if (held) return frame(
+    <div data-resume style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 24 : 36, maxWidth: 560 }}>
+      <Kicker style={{ marginBottom: 10 }}>Welcome back</Kicker>
+      <h2 style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 12px' }}>
+        Your work is right where you left it.</h2>
+      <p style={{ fontSize: 17, lineHeight: 1.5, color: color.muted, margin: '0 0 10px' }}>
+        You kept everything you earned{earned > 0 ? <> — {earned} Kredits so far</> : null}.
+      </p>
+      <p style={{ fontSize: 17, lineHeight: 1.5, color: color.muted, margin: '0 0 24px' }}>
+        Pick up where you stopped, or hear that step again?</p>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <Button variant="ink" data-resume-go onClick={() => {
+          onEvent('break_resumed', { how: 'continue', move: move?.id, earned });
+          setQuiet(true); setHeld(false);
+        }}>Pick up where I stopped</Button>
+        <Button variant="outline" data-resume-again onClick={() => {
+          onEvent('break_resumed', { how: 'again', move: move?.id, earned });
+          setQuiet(false); setHeld(false);
+        }}>Hear that step again</Button>
+      </div>
+    </div>);
+
+  if (phase === 'done') return frame(<LessonDone earned={earned} partial={cuts} through={cuts ? at + 1 : null} rewardCents={rewardCents} moves={moves}
     learned={lesson.unit || null}
     onAgain={() => { setAt(0); setQi(0); setEarned(0); setStreak(0); setTokensLeft(tokensPerRun); resetUi(); setPhase('run'); }}
     onDone={onDone || onExit} phone={phone} />);
 
   const host = (intro) => <MoveHost intro={intro} voice={{ manifest: voiceManifest, base: voiceBase, rate: voiceRate }}
-    mode={voiceMode(grade)} muted={muted} worldColor={lesson.world?.color} blobDir={blobDir} phone={phone} />;
+    mode={voiceMode(grade)} muted={muted} autoNarrate={!quiet}
+    worldColor={lesson.world?.color} blobDir={blobDir} phone={phone} />;
+
+  /* A phase its move cannot serve is not a state to render, it is a state to leave.
+     SnagScreen reads sn.scene and sn.answers, so a 'snag' phase on a move with no
+     snag threw and unmounted the whole app — the blank screen finishMove's comment
+     describes. The live code keeps the two in step; this is the backstop for when
+     something does not, and the honest fallback is the move's own phase. */
+  if (phase === 'snag' && !move?.snag) return frame(host(null));
 
   if (phase === 'snag') {
     const sn = move.snag;
@@ -719,7 +903,12 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
        scene and a reveal: think about it, then look. Four choices where one is
        "The 8-pack (43¢ vs 45¢)" and the rest are bare integers is not a question —
        she wins it by shape and learns nothing. */
-    const pickable = (sn.answers?.length || 0) > 1;
+    /* `sn?.` not `sn.` — the optional chain was on `.answers`, so a phase of 'snag'
+       pointing at a move with no snag threw here and unmounted the whole app, the
+       same blank screen finishMove's comment above describes. Reachable from a
+       restored snapshot, and from any future path that sets a phase its move cannot
+       serve, so it is guarded at the read rather than only at the writers. */
+    const pickable = (sn?.answers?.length || 0) > 1;
     return frame(<div>
       <SnagScreen sn={sn} intro={move.snagIntro} pickable={pickable} snagTried={snagTried} phone={phone} tokensLeft={tokensLeft}
         voice={{ cacheUrl: voiceCacheUrl, rate: voiceRate }} mode={voiceMode(grade)} blobDir={blobDir} muted={muted}

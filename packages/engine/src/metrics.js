@@ -51,6 +51,13 @@ export const EVENTS = {
   BREAK_TAKEN: 'break_taken',
   BREAK_RESUMED: 'break_resumed',
   DAY_LENGTH_CHOSEN: 'day_length_chosen',
+  /* She finished the short day she chose, with the lesson still open. Distinct from
+     DAY_CLOSED, which is the stand shutting, and from LESSON_COMPLETE, which is the
+     lesson actually done and the only thing that pays. The pilot's real question is
+     not how many short days were chosen but how many were SEEN THROUGH — a short day
+     abandoned halfway is a different signal from one completed as planned, and
+     without this they look identical. */
+  SHORT_DAY_DONE: 'short_day_done',
   ORDER_DISMISSED: 'order_dismissed',
   // the bridge
   FIELD_SUBMITTED: 'field_submitted',
