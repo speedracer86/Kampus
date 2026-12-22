@@ -18,7 +18,9 @@
 
 export const SECOND_EXAMPLES = {
   // ---- Grade 3 ----
-  /* Pilot-path foundations — assistant-authored Dec 2026, owner review pending. */
+  /* Pilot-path foundations — assistant-authored Dec 2026, OWNER-REVIEWED 22 Dec 2026.
+     Approved as authored, no changes required. From here the normal bank rule applies
+     again: verify, never re-author. */
   equalGroups: [
     { layout: 'walk', verb: 'again, new numbers',
       prompt: '6 trays, 2 cups on each.',

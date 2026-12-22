@@ -14,9 +14,13 @@ export const TEACH = {
   // ---- elementary operations & place value ----
   /* The four grade-3 foundations (pilot plan §4). AUTHORED BY THE ASSISTANT,
      DEC 2026 — the rest of this bank is owner-authored and must only be verified,
-     but these skills had nothing to verify: that absence was the gap. Owner review
-     before the pilot. The numbers are small on purpose; the structure is the lesson
-     and the arithmetic is incidental. */
+     but these skills had nothing to verify: that absence was the gap.
+
+     OWNER-REVIEWED 22 Dec 2026 — read in full and approved as authored, no changes
+     required. So the normal rule applies to them from here: verify, never re-author.
+
+     The numbers are small on purpose; the structure is the lesson and the arithmetic
+     is incidental. */
   equalGroups: { bigIdea: 'Multiplication is equal groups — count the groups, not the ones.',
     steps: [{ do: 'Say what ONE group holds', ex: '4 trays, 3 cups on each — one tray holds 3' },
             { do: 'Count the groups, not the ones', ex: '4 groups of 3 is 4 × 3 = 12' }],

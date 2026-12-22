@@ -961,9 +961,13 @@ export const SPEAK = {
   },
 
   // ================= Tranche 3 · Grade 3 =================
-  /* Pilot-path foundations (plan §4) — assistant-authored Dec 2026, owner review
-     pending. Every quantity spoken here matches the row it cues; the release
-     blocker test re-derives that from the words, not from a promise. */
+  /* Pilot-path foundations (plan §4) — assistant-authored Dec 2026, OWNER-REVIEWED
+     22 Dec 2026: approved as authored, no changes required. Verify, never re-author.
+
+     Every quantity spoken here matches the row it cues, and the blocker re-derives
+     that from the words rather than taking this comment's word for it. Two lines
+     carry signed-off idiom exemptions — see IDIOM_EXEMPTIONS in
+     packages/engine/src/spoken-numbers.js. */
   equalGroups: {
     steps: [
       { lines: [

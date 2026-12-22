@@ -28,56 +28,11 @@ import { SPEAK } from '../src/speak.js';
 import { AUTHORED_STEPS } from '../src/teach-steps-bank.js';
 import { SECOND_EXAMPLES } from '../src/teach-depth.js';
 import { PILOT_GAPS } from '../../engine/src/gaps.js';
+import { spokenQuantities, shownQuantities as shownIn, isIdiom } from '../../engine/src/spoken-numbers.js';
 
-const ONES = {
-  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
-  nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
-  sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
-};
-const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-
-/**
- * Quantities a listener hears in a spoken line.
- *
- * Handles "twenty-five" and "twenty five" as one number, which matters: read
- * naively, "twenty-five" is the pair 20 and 5 and would match a row showing either.
- * That is the loose reading that lets a real mismatch pass.
- */
-export function spokenQuantities(say) {
-  const words = String(say).toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/[\s-]+/).filter(Boolean);
-  const out = [];
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    if (TENS[w] != null) {
-      const next = words[i + 1];
-      if (ONES[next] != null && ONES[next] > 0 && ONES[next] < 10) { out.push(TENS[w] + ONES[next]); i++; }
-      else out.push(TENS[w]);
-    } else if (ONES[w] != null) {
-      out.push(ONES[w]);
-    }
-  }
-  return out;
-}
-
-/**
- * Quantities a reader sees on a row — IN DIGITS AND IN WORDS.
- *
- * Reading only digits was my first version and it was wrong in both directions.
- * Rows legitimately spell numbers out ("four threes", "each tray gets 4"), so a
- * digit-only read reported Hope saying "four" over a row reading `four threes` as a
- * mismatch. And English uses "one" as a determiner — "one at a time", "what one
- * group holds" — which a digit-only display side can never match, so every such
- * line failed for being ordinary prose.
- *
- * Reading both sides the same way fixes both without loosening anything: a line
- * claiming nine over a row holding four and three still has nowhere to hide,
- * because nine appears in neither the digits nor the words. The mutation below
- * proves that rather than asserting it.
- */
-const shownIn = (text) => [
-  ...(String(text).match(/\d+/g) || []).map(Number),
-  ...spokenQuantities(text),
-];
+/* One reader, shared with scripts/audit-voice-numbers.mjs. A second copy here would
+   mean the audit could clear a bank this gate then rejects, with nothing to say
+   which was lying. */
 
 describe('spokenQuantities reads numbers the way a listener hears them', () => {
   it('keeps compound numbers whole', () => {
@@ -120,6 +75,7 @@ describe('the release blocker: every spoken quantity is on the screen', () => {
                legitimately restate the question while pointing at the first row. */
             const visible = [...shownIn(row.value), ...shownIn(row.how), ...shownIn(step.prompt)];
             for (const heard of spokenQuantities(line.say)) {
+              if (isIdiom(`${skill}.${section}[${i}] ${line.cue}`, heard)) continue;
               expect(visible, `${skill}.${section}[${i}] ${line.cue}: Hope says ${heard}, `
                 + `screen shows ${visible.join(', ') || 'nothing'} — "${line.say}" over "${row.value}"`)
                 .toContain(heard);
@@ -130,19 +86,24 @@ describe('the release blocker: every spoken quantity is on the screen', () => {
     }
 
     it(`${skill} · reteach`, () => {
-      /* The re-teach narrates the panel it re-opens, so its quantities must come
-         from somewhere in that panel rather than a row it happens to cue. */
+      /* The re-teach does NOT re-open the first teach panel. apps/web/src/year.js
+         builds it from PLAN_B || SECOND_EXAMPLES — a different example on purpose.
+         This originally compared against AUTHORED_STEPS[0] and passed only because
+         these four reteach scripts happen to name no quantities; the audit script
+         hit the same bug and condemned a dozen correct owner-authored lines for it. */
       const lines = SPEAK[skill]?.reteach?.lines || [];
       expect(lines.length, `${skill} has no reteach script`).toBeGreaterThan(0);
-      const panel = (AUTHORED_STEPS[skill] || [])[0];
+      const panel = (SECOND_EXAMPLES[skill] || [])[0];
       const visible = [
         ...shownIn(panel?.prompt), ...shownIn(panel?.takeaway), ...shownIn(panel?.hint),
         ...(panel?.walk?.rows || []).flatMap(r => [...shownIn(r.value), ...shownIn(r.how)]),
       ];
       for (const line of lines)
-        for (const heard of spokenQuantities(line.say))
+        for (const heard of spokenQuantities(line.say)) {
+          if (isIdiom(`${skill}.reteach[0] ${line.cue}`, heard)) continue;
           expect(visible, `${skill} reteach: Hope says ${heard}, panel shows ${visible.join(', ')} — "${line.say}"`)
             .toContain(heard);
+        }
     });
   }
 });

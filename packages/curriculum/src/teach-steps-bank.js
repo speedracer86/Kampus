@@ -15,7 +15,9 @@
 
 export const AUTHORED_STEPS = {
   // ================= Grade 3 =================
-  /* Pilot-path foundations — assistant-authored Dec 2026, owner review pending. */
+  /* Pilot-path foundations — assistant-authored Dec 2026, OWNER-REVIEWED 22 Dec 2026.
+     Approved as authored, no changes required. From here the normal bank rule applies
+     again: verify, never re-author. */
   equalGroups: [
     { layout: 'walk', verb: 'see it',
       prompt: '4 trays, 3 cups on each. How many cups?',
