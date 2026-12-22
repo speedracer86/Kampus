@@ -170,9 +170,31 @@ export function cuedText(step, cue) {
    here is held to the rule.
 
    Shape: `${skill}.${section}[${index}] ${cue}` -> [numbers exempted, why]. */
+/* Allowlisted after the Dec 2026 bank-wide audit — owner-triaged, each entry
+   carrying the reason it is not drift. These are number WORDS doing grammatical
+   work: determiners, ordinals, idioms and the names of positions. A reader clever
+   enough to tell "one more" from "one lemon" by itself would also start waving real
+   drift through, so the judgement is recorded here instead of guessed at there.
+
+   The rule for adding one: the word must not be reporting a quantity the kid is
+   meant to read off the screen. If it is, the screen is wrong or the voice is —
+   fix one of them. subFrac.steps[0] was exactly that case and was fixed in the
+   panel, which is why it is not on this list. */
 export const IDIOM_EXEMPTIONS = {
   'equalGroups.reteach[0] row.2': [[1], '"what one group hold" — determiner, not a count'],
   'divAsSharing.reteach[0] row.1': [[1], '"one at a time" — idiom for sharing, not a quantity'],
+
+  'eqFrac.more[0] bar.shade': [[1], '"One more, backwards this time" — another go, not a quantity'],
+  'unitRate.steps[0] prompt': [[2], '"Two bags of lemons" — names the two cards in front of her'],
+  'addInt.steps[2] pick': [[0], '"Start below zero" — names a position on the line, not a value to read'],
+  'addInt.reteach[0] row.1': [[1], '"One more, starting below zero" — another go'],
+  'twoStep.steps[0] row.4': [[1], '"One multiply left" — one step remaining, not the number 1'],
+  'twoStep.more[0] row.1': [[1], '"One more, with a minus in it" — another go'],
+  'twoStep.reteach[0] row.1': [[1], '"on one pan" — names a side of the scale'],
+  'cmpInt.steps[0] pick': [[1], '"Tap the warmer one" — pronoun for a choice already on screen'],
+  'meanMedian.steps[0] row.1': [[1], '"that one wild forty" — intensifier; the forty IS on screen'],
+  'doubleSub.steps[0] line.start': [[2], '"Two dips" — counts the two hops the line draws, not a term'],
+  'decNotation.steps[1] pick': [[1], '"one hundredth of a dollar" — names the place, which is the lesson'],
 };
 
 /** Is this spoken number exempt on this line? */

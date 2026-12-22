@@ -59,7 +59,37 @@ export const EVENTS = {
      without this they look identical. */
   SHORT_DAY_DONE: 'short_day_done',
   ORDER_DISMISSED: 'order_dismissed',
-  // the bridge
+  /* Her company (pilot plan §1). Both of these were emitted as bare strings when
+     the setup flow landed, which the emitter guard CANNOT catch — it checks that
+     every declared name has an emitter, not that every emitted name is declared.
+     So they would have been written to storage and read by nothing: report.js only
+     knows the vocabulary. An undeclared event is not a small miss; it is a metric
+     that reads zero forever while looking like it was measured.
+     SKIPPED matters as much as DONE: the plan's cap is that she is never asked
+     twice, so the number worth knowing in January is how many kids declined — a
+     high skip rate means the offer is landing as a chore, not as ownership. */
+  BUSINESS_SETUP_DONE: 'business_setup_done',
+  BUSINESS_SETUP_SKIPPED: 'business_setup_skipped',
+  /* The placement check. Stored since it shipped and named here only in Dec 2026 —
+     found by the reverse guard in event-emitters.test.js, which asks whether every
+     event the app WRITES is one the vocabulary knows. These three were not, so
+     report.js could not read a single placement in the pilot's first week. */
+  PLACEMENT_START: 'placement_start',
+  PLACEMENT_EXIT: 'placement_exit',
+  PLACEMENT_DONE: 'placement_done',
+  /* A business moment inside a lesson — the stand reaching into the maths. */
+  BUSINESS_MOMENT: 'business_moment',
+  // the bridge — the IRL challenge (pilot plan §5)
+  /* FIELD_SUBMITTED was declared unemitted on the grounds that the feature had no
+     screen. It has one: App.jsx routes screen === 'field' and writes all three of
+     the names below. What it does not have is a SUBMISSION — field_done is the kid
+     finishing on the device, not a grown-up confirming she did the thing in the
+     world, which is what the pilot actually wants to count and what sitting 5's
+     manual entry is for. So the name stays declared-unemitted, with the honest
+     reason rather than the stale one. */
+  FIELD_START: 'field_start',
+  FIELD_SKIP: 'field_skip',
+  FIELD_DONE: 'field_done',
   FIELD_SUBMITTED: 'field_submitted',
 };
 

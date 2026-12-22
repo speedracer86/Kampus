@@ -1149,7 +1149,7 @@ export const SPEAK = {
       { lines: [
         { say: 'One forty-eight plus two thirty-six. Stack them up, start on the right.', cue: 'row.1' },
         { say: 'Eight plus six is fourteen — write the four, carry the ten.', cue: 'row.2' },
-        { say: 'Tens next, and don\u2019t forget the one you carried.', cue: 'row.3' },
+        { say: 'Tens next, and the one you carried comes too.', cue: 'row.3' },
         { say: 'Three hundred eighty-four. Read it right off.', cue: 'row.4' },
       ] },
       { lines: [

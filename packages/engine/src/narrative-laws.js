@@ -153,9 +153,9 @@ export function pressureInBank(value, path = '') {
  *
  * Each entry is a bank path and the reason it is still here. Deleting a line from
  * this list is the whole fix. */
-export const KNOWN_VIOLATIONS = {
-  'SPEAK.addBig.steps.0.lines.2.say':
-    '"Tens next, and don\u2019t forget the one you carried." Hope says don\u2019t-forget to a kid '
-    + 'mid-carry — the pattern the law names, in the voice it most matters in. Owner-authored, '
-    + 'so flagged rather than reworded. "and the one you carried comes too" keeps the beat.',
-};
+/* Empty, and it should stay that way. addBig's "don't forget the one you carried"
+   was the one entry: the owner approved the reword on 22 Dec 2026 and the line now
+   reads "and the one you carried comes too", which keeps the beat and the law. A
+   test asserts nothing sits in here that is already clean, so a stale entry cannot
+   quietly re-permit a pattern long after the line was fixed. */
+export const KNOWN_VIOLATIONS = {};

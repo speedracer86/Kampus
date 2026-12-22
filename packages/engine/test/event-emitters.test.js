@@ -22,10 +22,13 @@ const SOURCES = ['apps/web/src', 'packages/ui/src'];
  * point; adding to it requires saying why in the same breath.
  */
 const NOT_YET_EMITTED = {
-  // The field-assignment feature has an engine (field.js: ASSIGNMENTS,
-  // weeklyAssignment, buildFieldQuestion) and no screen whatsoever, so there is
-  // nowhere honest to emit this from. Tracked in docs/PRODUCT_AUDIT.md.
-  field_submitted: 'the field-assignment feature has no screen yet',
+  /* STALE REASON CORRECTED, Dec 2026. The old one said the feature had no screen;
+     it has had one for a while (App.jsx, screen === 'field') and writes field_start,
+     field_skip and field_done. What is genuinely missing is the SUBMISSION: a
+     grown-up confirming she did the thing in the world. field_done is her tapping
+     through on the device, which is not the same claim and must not be counted as
+     one. Sitting 5's manual entry is where this gets an emitter. */
+  field_submitted: 'needs a grown-up confirmation path — sitting 5 manual entry',
   /* break_taken, break_resumed and day_length_chosen graduated in sitting 2 —
      take-a-break and the short-day option both ship. */
   /* Pilot plan §1: Karla's standing order, dismissible in one tap. Sitting 5.
@@ -54,8 +57,15 @@ describe('the event vocabulary is a promise to record', () => {
   it('emits every event it claims to measure', () => {
     const missing = Object.values(EVENTS).filter(name => {
       if (NOT_YET_EMITTED[name]) return false;
-      // Emitted either as a stored type or through a component's onEvent.
-      return !new RegExp(`['\`]${name}['\`]`).test(source);
+      /* Emitted as a stored type, through a component's onEvent, or by reference
+         to the vocabulary itself. The constant form was invisible here until Dec
+         2026, which quietly pushed authors toward the weaker one: a typo in
+         'busines_setup_done' is silent and reads zero forever, while a typo in
+         EVENTS.BUSINES_SETUP_DONE is undefined at the call site. A guard should not
+         penalise the safer spelling. */
+      const CONST = Object.keys(EVENTS).find(k => EVENTS[k] === name);
+      return !new RegExp(`['\`]${name}['\`]`).test(source)
+        && !new RegExp(`EVENTS\\.${CONST}\\b`).test(source);
     });
     expect(missing, `no emitter for: ${missing.join(', ')}`).toEqual([]);
   });
@@ -65,6 +75,25 @@ describe('the event vocabulary is a promise to record', () => {
       expect(Object.values(EVENTS), `${name} is declared unemitted but is not in EVENTS`).toContain(name);
       expect(why.length, `${name} needs a reason`).toBeGreaterThan(10);
     }
+  });
+
+  /* THE REVERSE DIRECTION, and the one that actually bit. Everything above checks
+     that each DECLARED name has an emitter. Nothing checked that each EMITTED name
+     is declared — so sitting 4 shipped onEvent('business_setup_done') as a bare
+     literal, which stored fine, read as nothing, and passed every test here. An
+     undeclared event is worse than a missing one: it looks measured. */
+  it('emits no event the vocabulary has never heard of', () => {
+    /* Scoped to what reaches STORAGE, not to onEvent generally. A component's
+       onEvent is also how it hands actions to its host — onEvent('price', 9) asks
+       the app to change a price and is never written anywhere — so checking every
+       onEvent name flagged 49 UI callbacks and buried the 7 real ones. The event
+       log is the thing with a vocabulary; append() is its only door. */
+    const known = new Set(Object.values(EVENTS));
+    const undeclared = new Set();
+    for (const m of source.matchAll(/append\([^;]{0,200}?type:\s*['`]([a-z][a-z0-9_]*)['`]/g))
+      if (!known.has(m[1])) undeclared.add(m[1]);
+    expect([...undeclared], `emitted but not in EVENTS — report.js will never read `
+      + `these: ${[...undeclared].join(', ')}`).toEqual([]);
   });
 
   it('does not let a name sit in the unemitted list once it IS emitted', () => {

@@ -5408,7 +5408,54 @@
         },
         {
           "file": "addBig/t0-2.mp3",
-          "sha": "8ebe80651a5be2ec"
+          "sha": "caf7562abc21d1bb",
+          "words": [
+            {
+              "word": "Tens",
+              "start": 0,
+              "end": 0.267
+            },
+            {
+              "word": "next,",
+              "start": 0.325,
+              "end": 0.65
+            },
+            {
+              "word": "and",
+              "start": 0.685,
+              "end": 0.789
+            },
+            {
+              "word": "the",
+              "start": 0.824,
+              "end": 0.894
+            },
+            {
+              "word": "one",
+              "start": 0.952,
+              "end": 1.103
+            },
+            {
+              "word": "you",
+              "start": 1.138,
+              "end": 1.219
+            },
+            {
+              "word": "carried",
+              "start": 1.266,
+              "end": 1.544
+            },
+            {
+              "word": "comes",
+              "start": 1.579,
+              "end": 1.788
+            },
+            {
+              "word": "too.",
+              "start": 1.835,
+              "end": 2.322
+            }
+          ]
         },
         {
           "file": "addBig/t0-3.mp3",

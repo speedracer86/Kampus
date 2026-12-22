@@ -1,5 +1,21 @@
 # Spoken-quantity audit — 22 Dec 2026
 
+> **CLOSED, and now a gate.** The owner triaged all twelve hits on 22 Dec 2026 and
+> ruled: subFrac was real drift but the defect was in the **panel**, not the voice —
+> its bar context ended in the future tense ("You'll remove four of them") and the
+> layout never enacted the removal, so the worked example never finished its own
+> problem on screen and Hope alone carried the answer. Fixed by appending
+> "Five twelfths left." to the bar context; the voice is unchanged and no clip was
+> regenerated. The other eleven are allowlisted as grammar in `IDIOM_EXEMPTIONS`,
+> each with its reason. The bank now reports **0 hard hits**, and the check is a
+> blocker in `npm test` over all 697 lines, not just the four assistant-authored
+> skills. The drift class is closed before a pilot kid could hear it.
+>
+> Separately, the one declared narrative-law violation was also closed: addBig's
+> "don't forget the one you carried" now reads "and the one you carried comes too"
+> (owner-approved reword), its single clip was regenerated for 45 credits, and
+> `KNOWN_VIOLATIONS` is empty.
+
 The §4 release blocker run across the whole spoken bank, as a one-off report rather
 than a gate (owner's ruling: *"real drift gets fixed, legitimate idiom gets
 allowlisted"*). Reproduce with:

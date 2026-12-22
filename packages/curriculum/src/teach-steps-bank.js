@@ -528,7 +528,12 @@ export const AUTHORED_STEPS = {
       prompt: '3/4 − 1/3 — shade 3/4 as twelfths.',
       hint: 'Twelfths fit quarters and thirds.',
       takeaway: 'Common bottom first, then subtract tops.',
-      bar: { parts: 12, target: 9, context: 'Three quarters is nine twelfths. You’ll remove four of them.' } },
+      /* "Five twelfths left" was the one real drift the Dec 2026 audit found, and the
+         owner's reading placed the defect here rather than in the voice: the context
+         ended in the future tense, the bar layout never enacts the removal, so the
+         worked example never completed its own problem on screen and Hope alone
+         carried the answer. The screen now finishes what it started. Voice unchanged. */
+      bar: { parts: 12, target: 9, context: 'Three quarters is nine twelfths. You’ll remove four of them. Five twelfths left.' } },
     { layout: 'walk', verb: 'try it',
       prompt: '5/6 − 1/2 = ?', hint: 'Halves in sixths: 3/6.',
       takeaway: '5/6 − 3/6 = 2/6 = 1/3.', tryIt: true,

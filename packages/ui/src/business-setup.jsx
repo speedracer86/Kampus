@@ -23,7 +23,7 @@
 import { color, type, radius, font, shadow } from './tokens.js';
 import { Button, Card, Kicker } from './primitives.jsx';
 import {
-  LOGOS, PALETTES, GOAL_OBJECTS, nameSuggestions, logoById, paletteById,
+  LOGOS, PALETTES, GOAL_OBJECTS, nameSuggestions, logoById, paletteById, EVENTS,
 } from '@kampus/engine';
 
 const base = { fontFamily: font.family, boxSizing: 'border-box' };
@@ -107,7 +107,9 @@ export function BusinessSetup({ biz, firstName = '', type = { label: 'Stand', un
 
   const suggestions = nameSuggestions(firstName, type);
   const finish = (skipped) => {
-    onEvent(skipped ? 'business_setup_skipped' : 'business_setup_done',
+    /* The vocabulary's names, never string literals: report.js reads EVENTS, so a
+       literal here is an event written to storage that nothing will ever read. */
+    onEvent(skipped ? EVENTS.BUSINESS_SETUP_SKIPPED : EVENTS.BUSINESS_SETUP_DONE,
       { step, named: !!name, logo, palette, goal: !!what });
     onDone(skipped ? null : { name: name.trim() || suggestions[0], logo, palette, goal: what ? { what } : null });
   };

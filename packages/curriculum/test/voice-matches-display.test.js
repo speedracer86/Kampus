@@ -18,17 +18,28 @@
    She has no way to discover she was right. That is the whole reason the plan calls
    it a release blocker rather than a bug.
 
-   SCOPE: the four pilot-path skills whose lines are assistant-authored (Dec 2026).
-   The owner-authored bank is deliberately not swept — this test exists to hold NEW
-   lines to the rule, and a sweep of 702 existing lines would be re-authoring by
-   assertion, which the bank's own rule forbids. Widening it is an owner call. */
+   SCOPE: THE WHOLE BANK, as of 22 Dec 2026. It started at the four assistant-
+   authored skills, because a 702-line assertion dropped on owner-authored content
+   would have become re-authoring by test — the owner's call was an audit first, a
+   gate second. That ran (scripts/audit-voice-numbers.mjs), the owner triaged the
+   twelve hits it found, and the ruling closed the question: one real drift fixed in
+   the PANEL rather than the voice (subFrac's bar never enacted its own removal, so
+   Hope alone carried "five twelfths left"), eleven number-words allowlisted as
+   grammar with their reasons, and the gate promoted. The drift class is now closed
+   before a pilot kid can hear it.
+
+   The four-skill section below stays as it was. It reads `walk` rows directly and
+   is narrower than the bank-wide scan, which is the point: if the shared scanner
+   ever regresses to vacuous truth, this hand-written one still has teeth. A gate
+   with no independent check behind it is a gate that can pass by being broken. */
 
 import { describe, it, expect } from 'vitest';
 import { SPEAK } from '../src/speak.js';
 import { AUTHORED_STEPS } from '../src/teach-steps-bank.js';
 import { SECOND_EXAMPLES } from '../src/teach-depth.js';
 import { PILOT_GAPS } from '../../engine/src/gaps.js';
-import { spokenQuantities, shownQuantities as shownIn, isIdiom } from '../../engine/src/spoken-numbers.js';
+import { spokenQuantities, shownQuantities as shownIn, isIdiom, IDIOM_EXEMPTIONS } from '../../engine/src/spoken-numbers.js';
+import { scanSpokenNumbers } from '../../../scripts/voice-scan.mjs';
 
 /* One reader, shared with scripts/audit-voice-numbers.mjs. A second copy here would
    mean the audit could clear a bank this gate then rejects, with nothing to say
@@ -106,4 +117,49 @@ describe('the release blocker: every spoken quantity is on the screen', () => {
         }
     });
   }
+});
+
+
+/* ---- THE GATE, bank-wide (owner ruling, 22 Dec 2026) ---------------------------
+   The four-skill section above checks the pilot-path lines by hand. This checks all
+   697 of them through the same scanner the audit report prints, so the two can never
+   disagree about whether the bank is clean. */
+describe('the release blocker, over the whole spoken bank', () => {
+  const { hard, soft, exempt, lines, skills } = scanSpokenNumbers();
+
+  it('Hope never says a number that is nowhere on the step', () => {
+    const show = (h) => `${h.skill}.${h.section}[${h.index}] ${h.cue}: says ${h.n}, `
+      + `screen has ${h.visible.join(', ') || 'nothing'} — "${h.say}"`;
+    expect(hard.map(show), `${hard.length} hard hit(s). Either the voice is wrong or the `
+      + 'screen is incomplete — fix one of them. An entry in IDIOM_EXEMPTIONS is only for a '
+      + 'number WORD doing grammatical work ("one more", "below zero"), never for a quantity '
+      + 'she is meant to read off the screen.').toEqual([]);
+  });
+
+  it('actually read the bank — a scan of nothing would pass the check above', () => {
+    /* The failure this whole exercise exists to catch. An empty scan satisfies
+       toEqual([]) perfectly, and so does a scanner whose field names are wrong: the
+       first version of visibleOn invented `bar.total` and `line.from`, and would
+       have reported a spotless bank about text it never looked at. */
+    expect(skills).toBeGreaterThanOrEqual(80);
+    expect(lines).toBeGreaterThanOrEqual(690);
+    expect(soft.length + exempt.length, 'the scanner found nothing at all, which means '
+      + 'it is reading the wrong fields, not that the bank is perfect').toBeGreaterThan(0);
+  });
+
+  it('declares no exemption for a line that is already clean', () => {
+    /* A stale exemption is worse than none: it reads as a known problem long after
+       the line was fixed, and quietly re-permits the pattern if it ever returns. */
+    const claimed = new Set(exempt.map(h => h.key));
+    for (const key of Object.keys(IDIOM_EXEMPTIONS))
+      expect(claimed, `IDIOM_EXEMPTIONS["${key}"] fires on nothing — delete it`).toContain(key);
+  });
+
+  it('every exemption carries its reason', () => {
+    for (const [key, [nums, why]] of Object.entries(IDIOM_EXEMPTIONS)) {
+      expect(nums.length, `${key} exempts no number`).toBeGreaterThan(0);
+      expect((why || '').length, `${key} has no reason — the next person cannot judge it`)
+        .toBeGreaterThan(20);
+    }
+  });
 });
