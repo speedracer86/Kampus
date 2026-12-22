@@ -202,6 +202,54 @@ describe('the manifest never promises a clip that is not there', () => {
     expect('words' in m.a.steps[0][0]).toBe(false);
   });
 
+  /* THE FILTERED-RUN STALE SHA — the bug this round-trip exists to prevent.
+
+     A filtered run over an EDITED bank used to stamp the bank's current sha on
+     every clip on disk, including the lines it deliberately deferred. The clip
+     still said the old words; the manifest swore it said the new ones. stale()
+     then skipped that line on every future run and the completeness guard read
+     the kind as finished — so the fix is only meaningful as a ROUND TRIP, which
+     is what this asserts: generate, edit, run filtered, and the deferred line
+     must still come back as work to do. Asserting the sha alone would pass on a
+     manifest that nothing ever acts upon. */
+  describe('a filtered run over an edited bank', () => {
+    const v1 = { a: { steps: [step('a one')] }, b: { steps: [step('b one')] } };
+    const v2 = { a: { steps: [step('a one')] }, b: { steps: [step('b one, edited')] } };
+    const all = () => true;
+
+    // Run 1: everything generated, so every row's sha describes its own clip.
+    const first = plan(v1).map(r => ({ ...r, generated: true }));
+    const m1 = buildManifest(first, { exists: all });
+
+    // Run 2: the bank has moved on, and only `a` is in scope.
+    const rows = plan(v2);
+    const { take } = select(rows, { only: ['a'] });
+    for (const r of rows) if (take.includes(r)) r.generated = true;
+    const m2 = buildManifest(rows, { exists: all, prior: m1 });
+
+    it('leaves the edited skill out of the run, as asked', () => {
+      // `only` narrows the pool; `deferred` is the budget's word, not the
+      // filter's — so what matters is simply that b is not in `take`.
+      expect(take.map(r => r.skill)).toEqual(['a']);
+      expect(take.some(r => r.skill === 'b')).toBe(false);
+    });
+
+    it('does not stamp the new sha on the clip it never made', () => {
+      expect(m2.b.steps[0][0].sha).toBe(m1.b.steps[0][0].sha);
+      expect(m2.b.steps[0][0].sha).not.toBe(sha('b one, edited'));
+    });
+
+    it('so the next run still sees that line as work to do', () => {
+      const next = stale(plan(v2), m2, { exists: all });
+      expect(next.map(r => r.skill)).toEqual(['b']);
+    });
+
+    it('and the line it DID generate is recorded as current', () => {
+      expect(m2.a.steps[0][0].sha).toBe(sha('a one'));
+      expect(stale(plan(v2), m2, { exists: all }).some(r => r.skill === 'a')).toBe(false);
+    });
+  });
+
   it('writes one file per line across the real bank', () => {
     const files = plan(SPEAK).map(r => r.file);
     expect(new Set(files).size).toBe(files.length);

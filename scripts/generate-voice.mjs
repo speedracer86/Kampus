@@ -199,7 +199,10 @@ for (const [i, row] of todo.entries()) {
   process.stdout.write(`  [${i + 1}/${todo.length}] ${row.file} … `);
   const { bytes: n, words } = await speak(row, { key, voice, model });
   bytes += n;
-  // Onto the row, because that is what buildManifest reads.
+  /* Onto the row, because that is what buildManifest reads. `generated` is what
+     tells it this row's sha describes the file that is now on disk — without it
+     a filtered run stamps the bank's current sha onto clips it never made. */
+  row.generated = true;
   row.words = words;
   if (words) timed += 1;
   spent += row.say.length;

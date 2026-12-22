@@ -216,11 +216,17 @@ Two things to get right when writing it:
   earlier run paid for. It takes `prior` (the manifest as the run found it) for
   exactly this. Same shape as the cached-row bug that blanked 321 enriched
   listings: a key left off a row is not "unchanged", it is "deleted".
-- **Known gap, pre-existing:** a FILTERED run (`--only` / `--budget`) writes the
-  bank's CURRENT sha for every clip on disk, including lines whose text changed
-  but whose regeneration was deferred. The completeness guard compares manifest
-  sha to bank text, so it reads as complete while that clip's audio is stale.
-  Unfiltered runs are honest; the 18 Dec run was unfiltered.
+- **The sha describes the CLIP, not the bank** (fixed 20 Dec 2026; was a real gap
+  until then). A filtered run (`--only` / `--budget`) used to write the bank's
+  current sha for every clip on disk, deferred lines included — so an edited line
+  that was deliberately skipped got stamped as current, `stale()` skipped it on
+  every future run, and the completeness guard read the kind as finished while
+  the mp3 still said the old words. `buildManifest` now takes this run's sha only
+  for rows marked `generated`, and otherwise keeps whatever the manifest already
+  said. A deferred-and-edited line therefore stays stale and regenerates next
+  run, and the guard fails it meanwhile — loud, not silent. Pinned as a round
+  trip (generate → edit → filtered run → still stale), because asserting the sha
+  alone would pass on a manifest nothing ever acts upon.
 
 This was deliberately NOT written ahead of the run. The last piece of
 unexercised ElevenLabs code in this repo sent `output_format` in the body, where
