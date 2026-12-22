@@ -489,8 +489,25 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
   </div>;
 }
 
-/** Done: what today paid, in Kredits and in real money. */
-export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, phone }) {
+/**
+ * Done: a GENUINE FINISH, then what today paid.
+ *
+ * "Lesson done." was a label, not an ending. The pilot plan §2 asks for a real
+ * one — she is told she is finished, what she actually did, and that her work is
+ * kept — because for a kid who has learned that stopping means losing her place,
+ * the fear is not of the work but of leaving it.
+ *
+ * NOTHING HERE CLAIMS WHAT DID NOT HAPPEN. `learned` and `order` are rendered
+ * only when the caller actually has them: a finish screen that congratulates her
+ * on an order she never filled teaches her the app does not watch, which costs
+ * more than the sentence gains. Both are optional and the screen reads correctly
+ * with neither.
+ *
+ * Stopping stays the primary action. "Run it again" is hers to choose, never the
+ * ink pill, and nothing counts down or advances on its own.
+ */
+export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, phone,
+  learned = null, order = null }) {
   // An earning moment, so: the money counts up and a calm burst lands. No sound —
   // the one register in the product belongs to the books closing.
   const reduced = useReducedMotion();
@@ -505,7 +522,17 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
       </div>)}
     </div>
     <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 22 : 32, marginTop: phone ? 20 : 0 }}>
-      <h2 style={{ fontSize: phone ? 28 : 40, fontWeight: 700, letterSpacing: '-.025em', margin: '0 0 24px' }}>Lesson done.</h2>
+      <h2 style={{ fontSize: phone ? 28 : 40, fontWeight: 700, letterSpacing: '-.025em', margin: '0 0 10px' }}>
+        You&rsquo;re done for today.</h2>
+      <p style={{ fontSize: 16, lineHeight: 1.45, color: color.ink, margin: '0 0 6px' }}>
+        {order ? <>You filled {order}{learned ? ' and ' : '.'}</> : null}
+        {learned ? <>{order ? 'learned ' : 'You learned '}{learned}.</> : null}
+        {!order && !learned ? <>You finished everything today asked for.</> : null}
+      </p>
+      {/* The sentence the whole screen exists for. Stopping is safe: she does
+          not have to hold her place in her head overnight. */}
+      <p style={{ fontSize: 16, lineHeight: 1.45, color: color.muted, margin: '0 0 24px' }}>
+        Your work is saved.</p>
       <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : '1fr 1fr', gap: 14 }}>
         <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
           <Kicker style={{ marginBottom: 8 }}>Kredits today</Kicker>
@@ -678,6 +705,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
     </div>);
 
   if (phase === 'done') return frame(<LessonDone earned={earned} rewardCents={rewardCents} moves={moves}
+    learned={lesson.unit || null}
     onAgain={() => { setAt(0); setQi(0); setEarned(0); setStreak(0); setTokensLeft(tokensPerRun); resetUi(); setPhase('run'); }}
     onDone={onDone || onExit} phone={phone} />);
 
