@@ -131,7 +131,7 @@ export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
     ? (state.why === 'no-code'
       ? 'This email did not include a code. Use the link instead — we will fix the template.'
       : state.why === 'short' ? 'Six digits, from the email.'
-        : 'That code did not work. Codes expire — send a fresh email and try the new one.')
+        : 'That code did not work. A fresh email carries a new one — send it and try again.')
     : null;
 
   return <div data-code-entry style={{ marginTop: 16 }}>

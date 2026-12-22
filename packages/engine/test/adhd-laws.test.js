@@ -125,3 +125,127 @@ describe('the retired world names never reach a screen', () => {
     expect(hits).toEqual([]);
   });
 });
+
+/* ---------------------------------------------------------------------------
+   THE NARRATIVE LAWS (pilot plan §1): "The software already can't punish her;
+   now the words can't either."
+
+   Everything above this line proves the MECHANICS are safe. That has been true for
+   a while, and it is not enough: a product can keep every one of those promises and
+   still make a kid feel behind, because the feeling does not come from the mechanic,
+   it comes from the sentence. "Your stand has been waiting for you" punishes nobody
+   and is still the voice of a thing she has let down — a voice a kid with ADHD has
+   heard from software her whole life.
+   --------------------------------------------------------------------------- */
+import { PRESSURE, KNOWN_VIOLATIONS, pressureHits, pressureInBank, readableStrings }
+  from '../src/narrative-laws.js';
+import { SPEAK, MOVE_INTROS } from '../../curriculum/src/speak.js';
+import { TEACH } from '../../curriculum/src/teach.js';
+import { AUTHORED_STEPS } from '../../curriculum/src/teach-steps-bank.js';
+import { SECOND_EXAMPLES, PLAN_B } from '../../curriculum/src/teach-depth.js';
+import { SNAGS } from '../../curriculum/src/snags.js';
+
+describe('the narrative laws — the words cannot punish her either', () => {
+  it('reads copy and ignores the code around it', () => {
+    /* The instrument first, because this lint lives or dies on telling a sentence
+       from a value. An apostrophe in prose used to open a phantom string that ran on
+       through the surrounding code, which produced six imaginary `streak` hits in
+       quiz.jsx and not one of them was copy. */
+    const src = `const s = { status: 'pending', streak: 0 };\n`
+      + `const copy = "Don't forget your lemons.";\n`
+      + `// don't forget is banned, and this comment must not count as a hit\n`
+      + `const el = <p>she's fine</p>;\n`;
+    const texts = readableStrings(src).map(t => t.text);
+    expect(texts).toContain("Don't forget your lemons.");
+    expect(texts).not.toContain('pending');               // a value, not a sentence
+    expect(texts.some(t => /const|=>|\{/.test(t))).toBe(false);  // never captured code
+    expect(pressureHits(src).map(h => h.text)).toEqual(["Don't forget your lemons."]);
+  });
+
+  it('does not flag the law being kept', () => {
+    /* "nothing is behind you" is the promise, and the first version of the `behind`
+       pattern reported the reassurance for containing the word. */
+    expect(pressureHits(`const c = "Grade 3 is where Kampus begins, so nothing is behind you.";`)).toEqual([]);
+    expect(pressureHits(`const c = "$0.50 waiting on a grown-up";`)).toEqual([]);
+  });
+
+  it('catches every pattern it claims to', () => {
+    for (const [re] of PRESSURE) {
+      /* Each pattern must be able to fire, or it is decoration in a list that looks
+         like protection. Built from the pattern itself so a new entry cannot be
+         added without a case that trips it. */
+      const sample = {
+        'waiting for you': 'Your stand is waiting for you now.',
+        "don't forget": 'Hey, don\u2019t forget to practice.',
+        'needs you': 'Your stand needs you today.',
+        'has been closed': 'Your stand has been closed since Tuesday.',
+        'you missed': 'Looks like you missed yesterday.',
+        'missed a day': 'You missed a day of practice.',
+        'come back soon': 'Come back soon, we will be here.',
+        'we missed you': 'We missed you this week.',
+        'still waiting': 'Karla is still waiting on that order.',
+        behind: 'You are a little behind now.',
+        'catch up': 'Two lessons today and you can catch up.',
+        streak: 'Your streak is at four.',
+        'keep it going': 'Nice work, keep it going.',
+        'days in a row': 'Three days in a row so far.',
+        'are you there': 'Hello, are you still there?',
+        pending: 'You have one pending order.',
+        overdue: 'That lesson is overdue.',
+        'last chance': 'Last chance to finish today.',
+        expire: 'This order expires tonight.',
+        hurry: 'Better hurry up.',
+        'running out of time': 'You are running out of time.',
+        disappointed: 'Karla was disappointed.',
+        'sorry to see you go': 'Sorry to see you go.',
+        'are you sure': 'Are you sure? You will give up your progress.',
+      };
+      const hit = Object.values(sample).find(s => re.test(s));
+      expect(hit, `no sample trips ${re} — add one, or drop the pattern`).toBeTruthy();
+      expect(pressureHits(`const c = ${JSON.stringify(hit)};`).length,
+        `${re} does not fire through the scanner on: ${hit}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('finds no pressure in anything a kid or a grown-up reads', async () => {
+    const { readdirSync, readFileSync, statSync, existsSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const root = new URL('../../../', import.meta.url).pathname;
+    const files = [];
+    const walk = (p) => {
+      if (!existsSync(p)) return;
+      if (!statSync(p).isDirectory()) return void files.push(p);
+      for (const e of readdirSync(p)) walk(join(p, e));
+    };
+    ['packages/ui/src', 'apps/web/src'].forEach(s => walk(join(root, s)));
+
+    const hits = [];
+    for (const f of files.filter(f => /\.(js|jsx)$/.test(f)))
+      for (const h of pressureHits(readFileSync(f, 'utf8')))
+        hits.push(`${f.replace(root, '')}:${h.line} "${h.text}" — ${h.why}`);
+    expect(hits).toEqual([]);
+  });
+
+  it('finds no pressure in the authored bank, beyond what is declared', () => {
+    const BANKS = { SPEAK, MOVE_INTROS, TEACH, AUTHORED_STEPS, SECOND_EXAMPLES, PLAN_B, SNAGS };
+    const hits = [];
+    for (const [name, bank] of Object.entries(BANKS))
+      for (const h of pressureInBank(bank)) {
+        const key = `${name}.${h.path}`;
+        if (KNOWN_VIOLATIONS[key]) continue;
+        hits.push(`${key} "${h.text}" — ${h.why}`);
+      }
+    expect(hits).toEqual([]);
+  });
+
+  it('declares nothing that is already clean', () => {
+    /* A stale exception is worse than none: it reads as a known problem long after
+       it is fixed, and it quietly re-permits the pattern on that line. */
+    const BANKS = { SPEAK, MOVE_INTROS, TEACH, AUTHORED_STEPS, SECOND_EXAMPLES, PLAN_B, SNAGS };
+    const live = new Set();
+    for (const [name, bank] of Object.entries(BANKS))
+      for (const h of pressureInBank(bank)) live.add(`${name}.${h.path}`);
+    for (const key of Object.keys(KNOWN_VIOLATIONS))
+      expect(live.has(key), `${key} is clean now — delete its KNOWN_VIOLATIONS entry`).toBe(true);
+  });
+});
