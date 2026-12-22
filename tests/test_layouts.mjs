@@ -488,6 +488,181 @@ try {
     await page.close();
   }
 
+  /* ---------- the genuine finish (pilot plan §2) ---------- */
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+    page.on('pageerror', e => errors.push(`finish: ${e.message.slice(0, 160)}`));
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
+
+    const read = (sel) => page.evaluate((s) => {
+      const el = document.querySelector(s);
+      if (!el) return null;
+      return {
+        text: el.innerText,
+        buttons: [...el.querySelectorAll('button')].map(b => b.innerText.trim()),
+        done: window.__finishDone,
+        again: window.__finishAgain,
+      };
+    }, sel);
+
+    const both = await read('section[data-finish="both"]');
+    const learned = await read('section[data-finish="learned-only"]');
+    const bare = await read('section[data-finish="bare"]');
+
+    /* The sentence the screen exists for. A kid who has learned that stopping
+       means losing her place needs telling, in words, that it does not. */
+    check('every finish says she is done for today, and that her work is kept',
+      [both, learned, bare].every(f => /done for today/i.test(f?.text || '')
+        && /Your work is saved/i.test(f?.text || '')),
+      [both, learned, bare].map(f => (f?.text || '').split('\n')[0]).join(' | '));
+
+    check('a finish with both names the order and the skill',
+      /Karla/.test(both?.text || '') && /Equal groups/.test(both?.text || ''),
+      (both?.text || '').split('\n').slice(0, 4).join(' / '));
+
+    /* NOTHING IS CLAIMED THAT DID NOT HAPPEN. A lesson that touched no order
+       knows only what she learned, and congratulating her on an order she never
+       filled teaches her the app is not watching — which costs more than the
+       sentence gains. */
+    check('a finish with no order does not invent one',
+      /Equal groups/.test(learned?.text || '') && !/filled/i.test(learned?.text || '')
+      && !/order/i.test(learned?.text || ''),
+      (learned?.text || '').split('\n').slice(0, 4).join(' / '));
+
+    check('a finish with neither still reads as finished English',
+      /finished everything today asked for/i.test(bare?.text || '')
+      && !/order/i.test(bare?.text || '') && !/learned/i.test(bare?.text || ''),
+      (bare?.text || '').split('\n').slice(0, 4).join(' / '));
+
+    /* "Stopping is as easy as starting": the way out is present on every state,
+       and it is the ink pill — never behind the invitation to do more. */
+    check('the way out is offered on every finish',
+      [both, learned, bare].every(f => (f?.buttons || []).includes('Back to Today')),
+      JSON.stringify(both?.buttons));
+
+    check('and nothing has advanced or re-run on its own',
+      both?.done === 0 && both?.again === 0, `done ${both?.done} again ${both?.again}`);
+
+    // Stopping actually works, from the first tap, with nothing tapped before it.
+    await page.evaluate(() => [...document.querySelectorAll('section[data-finish="both"] button')]
+      .find(b => b.innerText.trim() === 'Back to Today')?.click());
+    await page.waitForTimeout(80);
+    const after = await read('section[data-finish="both"]');
+    check('one tap on the way out is enough', after?.done === 1 && after?.again === 0,
+      `done ${after?.done} again ${after?.again}`);
+    await page.close();
+  }
+
+  /* ---------- signing in from Grown-ups (pilot plan §6) ---------- */
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+    page.on('pageerror', e => errors.push(`signin: ${e.message.slice(0, 160)}`));
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(250);
+
+    const read = (sel) => page.evaluate((s) => {
+      const el = document.querySelector(s);
+      if (!el) return null;
+      return {
+        text: el.innerText,
+        buttons: [...el.querySelectorAll('button')].map(b => b.innerText.trim()),
+        panel: !!document.querySelector(`${s} [data-signin], ${s} + [data-signin]`),
+        signedOut: window.__signedOut,
+        linksSent: window.__linksSent,
+        codes: [...(window.__codesTried || [])],
+      };
+    }, sel);
+    const click = (sel, label) => page.evaluate(({ s, l }) => {
+      const b = [...document.querySelectorAll(`${s} button`)].find(x => x.innerText.trim() === l);
+      if (b) { b.click(); return true; } return false;
+    }, { s: sel, l: label });
+
+    const out = await read('section[data-account="out"]');
+    check('a parent who is not signed in is offered a way in',
+      (out?.buttons || []).includes('Sign in'), JSON.stringify(out?.buttons));
+
+    /* THE BUG, pinned. Sign in must not run sign-out. */
+    await click('section[data-account="out"]', 'Sign in');
+    await page.waitForTimeout(100);
+    const opened = await read('section[data-account="out"]');
+    check('tapping Sign in does not sign anyone out', opened?.signedOut === 0,
+      `signedOut ${opened?.signedOut}`);
+    check('and it opens somewhere to actually sign in',
+      /you@example.com|Email me a link/.test(opened?.text || ''),
+      (opened?.text || '').split('\n').slice(0, 5).join(' / '));
+
+    const inRow = await read('section[data-account="in"]');
+    check('a signed-in parent is named, and offered the way out',
+      /parent@example.com/.test(inRow?.text || '') && (inRow?.buttons || []).includes('Sign out'),
+      JSON.stringify(inRow?.buttons));
+    await click('section[data-account="in"]', 'Sign out');
+    await page.waitForTimeout(100);
+    check('and signing out is the only thing that signs out',
+      (await read('section[data-account="in"]'))?.signedOut === 1);
+
+    /* With sync off there is no link and no code, so the row must not offer a
+       sign-in that cannot happen — the mock this file's header used to describe. */
+    const local = await read('section[data-account="local"]');
+    check('sync off offers no sign-in it cannot honour',
+      !(local?.buttons || []).includes('Sign in') && /on its own/.test(local?.text || ''),
+      JSON.stringify(local?.buttons));
+
+    /* ---- the code itself ---- */
+    const codeSel = 'section[data-code="bare"]';
+    const before = await read(codeSel);
+    check('the code box is closed until asked for',
+      !(before?.text || '').includes('six digits') && /Have a code/.test(before?.text || ''),
+      (before?.text || '').slice(0, 80));
+
+    await page.evaluate((s) => document.querySelector(`${s} [data-code-open]`)?.click(), codeSel);
+    await page.waitForTimeout(80);
+
+    // A short code must not be sendable: six digits is the contract.
+    const typed = async (v) => page.evaluate(({ s, val }) => {
+      const i = document.querySelector(`${s} [data-code-input]`);
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(i, val);
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+    }, { s: codeSel, val: v });
+
+    await typed('123');
+    await page.waitForTimeout(60);
+    const short = await page.evaluate((s) => {
+      const b = [...document.querySelectorAll(`${s} button`)].find(x => /Sign in with code/.test(x.innerText));
+      return { disabled: b?.disabled, codes: [...(window.__codesTried || [])] };
+    }, codeSel);
+    check('three digits cannot be submitted', short?.disabled === true && short.codes.length === 0,
+      JSON.stringify(short));
+
+    // A wrong code explains and KEEPS the digits — retyping six to learn it
+    // expired is the kind of small cruelty this product does not do.
+    await typed('222222');
+    await page.waitForTimeout(60);
+    await click(codeSel, 'Sign in with code');
+    await page.waitForTimeout(150);
+    const wrong = await page.evaluate((s) => ({
+      why: document.querySelector(`${s} [data-code-why]`)?.innerText || '',
+      value: document.querySelector(`${s} [data-code-input]`)?.value,
+      codes: [...(window.__codesTried || [])],
+    }), codeSel);
+    check('a wrong code says what to do next', /expire|did not work/i.test(wrong?.why || ''), wrong?.why);
+    check('and does not wipe what was typed', wrong?.value === '222222', wrong?.value);
+    check('the code reached the verifier, not just the UI',
+      (wrong?.codes || []).includes('222222'), JSON.stringify(wrong?.codes));
+
+    await typed('111111');
+    await page.waitForTimeout(60);
+    await click(codeSel, 'Sign in with code');
+    await page.waitForTimeout(150);
+    const good = await page.evaluate((s) => ({
+      ok: document.querySelector(`${s} [data-code-ok]`)?.innerText || '',
+      why: document.querySelector(`${s} [data-code-why]`)?.innerText || '',
+    }), codeSel);
+    check('a good code signs this device in', /Signed in on this device/.test(good?.ok || ''), good?.ok);
+    check('and the earlier failure is gone', good?.why === '', good?.why);
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();

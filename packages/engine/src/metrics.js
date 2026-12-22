@@ -30,6 +30,28 @@ export const EVENTS = {
   EARN: 'earn',
   ASK: 'ask',
   APPROVE: 'approve',
+  /* The redemption: a grown-up has actually handed over the real thing she
+     asked for. `approve` is the earning being okayed; this is the reward
+     arriving, which is the event the pilot's 7-day post-redemption window is
+     measured from — does she come back after getting the thing, or was the
+     thing the only reason she came? Nothing recorded it. */
+  REDEEMED: 'redeemed',
+  // where the time actually went
+  /* Business-time vs lesson-time, as one event per screen she leaves rather
+     than a timer per screen: `{ screen, ms }`. The pilot asks whether she is
+     doing maths or running a shop, and a kid who spends forty minutes arranging
+     her stand and four on the lesson is a finding, not a failure — but only if
+     someone wrote the minutes down. */
+  SCREEN_TIME: 'screen_time',
+  /* Named now, emitted when their features land (pilot plan sittings 2 and 5).
+     They are in the vocabulary rather than waiting outside it because the
+     event-emitters guard then FORCES the question at every run: a feature can't
+     ship without either its emitter or a written reason it has none. Naming them
+     late is how six events sat unemitted for weeks reading zero. */
+  BREAK_TAKEN: 'break_taken',
+  BREAK_RESUMED: 'break_resumed',
+  DAY_LENGTH_CHOSEN: 'day_length_chosen',
+  ORDER_DISMISSED: 'order_dismissed',
   // the bridge
   FIELD_SUBMITTED: 'field_submitted',
 };

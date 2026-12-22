@@ -8,7 +8,9 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { REFERENCE_STEPS } from '@kampus/curriculum';
 import { TEACH_LAYOUTS, TeachStage } from '@kampus/ui/teach-layouts';
-import { ReteachView } from '@kampus/ui/lesson';
+import { ReteachView, LessonDone } from '@kampus/ui/lesson';
+import { AccountRow } from '@kampus/ui/parents';
+import { EmailCodeEntry } from '@kampus/ui/onboarding';
 import { rich, plainSpeech } from '@kampus/ui/question';
 import { sweepPlan, wordAt, rateFor, SLOWER_RATE } from '@kampus/ui/say-it-show-it';
 import { color } from '@kampus/ui/tokens';
@@ -236,6 +238,76 @@ function StagePanels({ phone }) {
   </>;
 }
 
+/* THE GENUINE FINISH, in all three states it can be handed.
+
+   The copy is the feature — "you're done for today", what she did, and that her
+   work is saved — so it is checked where every state can be shown at once,
+   rather than by driving five moves of a lesson to reach exactly one of them.
+
+   The three states exist because the screen must never claim what did not
+   happen: with an order and a skill, with a skill alone (what a lesson that
+   touched no order actually knows), and with neither, which is the fallback a
+   caller gets wrong by omission. All three have to read as finished English. */
+const FINISH_STATES = [
+  { key: 'both', learned: 'Equal groups', order: 'Karla\u2019s order' },
+  { key: 'learned-only', learned: 'Equal groups', order: null },
+  { key: 'bare', learned: null, order: null },
+];
+
+function FinishPanels({ phone }) {
+  /* Counted, not assumed: stopping must be reachable and must not depend on
+     anything else being tapped first. */
+  window.__finishDone = window.__finishDone || 0;
+  window.__finishAgain = window.__finishAgain || 0;
+  return <>
+    {FINISH_STATES.map(st => <section key={st.key} data-finish={st.key} style={{ marginBottom: 24 }}>
+      <LessonDone earned={6} rewardCents={50} phone={phone}
+        moves={[{ id: 'guided' }, { id: 'prove' }]}
+        learned={st.learned} order={st.order}
+        onDone={() => { window.__finishDone++; }}
+        onAgain={() => { window.__finishAgain++; }} />
+    </section>)}
+  </>;
+}
+
+/* THE SIGN-IN FIX (pilot plan §6).
+
+   The defect was one callback doing two jobs: "Sign in" and "Sign out" both
+   called onSignOut, so a parent who was not signed in tapped Sign in and ran
+   sign-OUT. Nothing threw, nothing moved, and the only route back into an
+   account from inside the app did nothing. The counters below are the check:
+   tapping Sign in must open a way in and must NOT touch sign-out. */
+function SignInPanels({ phone }) {
+  window.__signedOut = window.__signedOut || 0;
+  window.__linksSent = window.__linksSent || 0;
+  window.__codesTried = window.__codesTried || [];
+  const sendLink = () => { window.__linksSent++; return Promise.resolve({ ok: true }); };
+  const verify = (email, code) => {
+    window.__codesTried.push(code);
+    // 111111 is the good one; everything else exercises a failure path.
+    return Promise.resolve(code === '111111' ? { ok: true } : { ok: false, why: 'invalid' });
+  };
+  return <>
+    <section data-account="out">
+      <AccountRow account={null} phone={phone}
+        onSignOut={() => { window.__signedOut++; }}
+        onSendLink={sendLink} onVerifyCode={verify} />
+    </section>
+    <section data-account="in">
+      <AccountRow account={{ email: 'parent@example.com' }} phone={phone}
+        onSignOut={() => { window.__signedOut++; }}
+        onSendLink={sendLink} onVerifyCode={verify} />
+    </section>
+    {/* Sync off: no link, no code, and therefore no button promising either. */}
+    <section data-account="local">
+      <AccountRow account={null} phone={phone} onSignOut={() => { window.__signedOut++; }} />
+    </section>
+    <section data-code="bare">
+      <EmailCodeEntry email="parent@example.com" onVerify={verify} phone={phone} />
+    </section>
+  </>;
+}
+
 function Gallery() {
   const phone = window.innerWidth < 860;
   return <div style={{ background: color.ground, minHeight: '100vh', padding: phone ? 16 : 40,
@@ -245,6 +317,8 @@ function Gallery() {
       <ReteachPanels phone={phone} />
       <StagePanels phone={phone} />
       <PlacementPanels phone={phone} />
+      <FinishPanels phone={phone} />
+      <SignInPanels phone={phone} />
       <RichCases />
     </div>
   </div>;

@@ -34,7 +34,7 @@ import { pilotReport } from './report.js';
 import { unitById, lessonsFor, YEAR } from '@kampus/curriculum';
 import { load, save, append, events as storedEvents, DEFAULT_STUDENT_ID,
   loadFamily, saveFamily, createStudent, updateStudent, startSync } from './store.js';
-import { SYNC_ON, sendMagicLink, signOut, onAuth, currentUser } from './supabase.js';
+import { SYNC_ON, sendMagicLink, verifyEmailCode, signOut, onAuth, currentUser } from './supabase.js';
 import { WORLDS, TOPIC_ORDER } from './worlds.js';
 
 const ROUND_LENGTH = 12;
@@ -347,6 +347,37 @@ export function App() {
     // year. Exiting the check clears the flag, so this is an offer and not a trap.
     return load(loadFamily().students[0]?.id || DEFAULT_STUDENT_ID).placementQueued ? 'placement' : 'home';
   });
+  /* WHERE THE TIME WENT. One `screen_time` event per screen she LEAVES, rather
+     than a timer inside each screen: twenty-three places call setScreen, and a
+     stopwatch in each would be twenty-three chances to forget one.
+
+     Flushed on pagehide too, because the last screen of a session is the one she
+     quits from — without that flush every session silently loses its final
+     stretch, which is a systematic undercount of whatever she was doing when she
+     stopped, not a random one. `visibilitychange` is the pair that actually
+     fires on iPad: pagehide alone misses a tab simply being switched away from.
+
+     Nothing under a second is recorded. Passing through Home to reach the stand
+     is navigation, not time spent, and counting it would pad the screen that
+     happens to sit in the middle of every route. */
+  const screenAt = useRef({ screen, at: Date.now() });
+  useEffect(() => {
+    const flush = (next) => {
+      const { screen: was, at } = screenAt.current;
+      const ms = Date.now() - at;
+      screenAt.current = { screen: next, at: Date.now() };
+      if (was && ms >= 1000) append(studentId, { type: 'screen_time', payload: { screen: was, ms } });
+    };
+    if (screenAt.current.screen !== screen) flush(screen);
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(screen); };
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [screen, studentId]);
+
   const [paper, setPaper] = useState(null);     // graded quiz / test result
   // The assembled question sheet. Restored from the store when one is in progress:
   // an untimed twenty-question test is exactly the thing a kid walks away from, and
@@ -486,6 +517,7 @@ export function App() {
     return <ParentSetup blobDir={BLOB_DIR}
       // Absent with sync off, and the screen keeps its local-setup copy.
       onSendLink={SYNC_ON ? sendMagicLink : undefined}
+      onVerifyCode={SYNC_ON ? verifyEmailCode : undefined}
       onPickProfile={() => setGate('doorway')}
       onDone={({ name, pin, grade, settings, email }) => {
         const id = createStudent({ name, pin, grade, settings, parentEmail: email || null });
@@ -753,6 +785,8 @@ export function App() {
       onLock={() => setPinOk(false)}
       account={account ? { email: account.email } : null}
       onSignOut={SYNC_ON ? (() => { signOut().then(() => setAccount(null)); }) : undefined}
+      onSendLink={SYNC_ON ? sendMagicLink : undefined}
+      onVerifyCode={SYNC_ON ? verifyEmailCode : undefined}
       blobDir={BLOB_DIR}
       data={{
         // The weekly artifact a pilot family receives. Folded in report.js out of
@@ -786,7 +820,18 @@ export function App() {
         if (type === 'hold_earning') update(s => { s.ledger = deferEarning(s.ledger, payload.id); return s; });
         if (type === 'undo_earning') update(s => { s.ledger = undoEarning(s.ledger, payload.id); return s; });
         if (type === 'approve_all') update(s => { s.ledger = approveAllEarned(s.ledger, { week: weekKey(), cap }).rows; return s; });
-        if (type === 'approve_ask') update(s => { s.ledger = approveAsk(s.ledger, payload.id); return s; });
+        if (type === 'approve_ask') update(s => {
+          const before = s.ledger;
+          s.ledger = approveAsk(s.ledger, payload.id);
+          /* Only when the ledger actually moved. approve() refuses a row that is
+             already approved, and recording a redemption that did not happen
+             would put a reward in the dashboard twice — the same guard
+             approve_earning already uses one block up. */
+          if (s.ledger !== before) {
+            append(studentId, { type: 'redeemed', payload: { cents: payload.cents, label: payload.label } });
+          }
+          return s;
+        });
         if (type === 'decline_ask') update(s => { s.ledger = cancelAsk(s.ledger, payload.id); return s; });
         if (type === 'set_cap') setS('cap', payload);
         if (type === 'set_lesson_length') setS('lessonLength', payload);

@@ -1,10 +1,11 @@
 /* Onboarding (§0a): parent setup 13a–13r, student first run 14a–14h, doorways 15a–15f.
 
-   Scope per ROUND3: no real auth. The magic link is a local mock — "check your email"
-   then continue — because wiring Supabase is Phase 2 and a fake that pretends
-   otherwise would be worse than an honest placeholder. Everything else is real: the
-   PINs work, the profile is written through the student-keyed store, and the doorways
-   actually route.
+   ~~Scope per ROUND3: no real auth. The magic link is a local mock.~~
+   **SUPERSEDED (21 Dec 2026):** the link is real whenever sync is on, and a
+   six-digit code from the same email now signs in too — `EmailCodeEntry` below.
+   With sync off both are absent and the screen keeps its honest local-setup copy.
+   Everything else was always real: the PINs work, the profile is written through
+   the student-keyed store, and the doorways actually route.
 
    The COPPA line ships verbatim and is not a candidate for rewording: "We keep her
    first name. That's it." */
@@ -73,6 +74,72 @@ function BigInput({ value, onChange, placeholder, size = 'email', phone }) {
       boxShadow: focus ? `inset 0 0 0 2px ${color.ink}` : 'none' }} />;
 }
 
+/**
+ * "Have a code?" — the six digits from the same email as the link.
+ *
+ * THE LINK CANNOT CROSS THE ROOM. It signs in whichever device opened the mail,
+ * so a parent reading mail on their phone cannot use it to sign in the iPad the
+ * kid actually works on. The code can be carried; that is the whole point of it.
+ *
+ * Closed by default, because the link is the easier path when the mail is on
+ * this device and two routes offered at once is a decision nobody asked for.
+ *
+ * Every failure says what to do next and leaves the digits in place: clearing
+ * the field on a wrong code makes a parent retype six digits to find out the
+ * code had simply expired. `no-code` is OUR misconfiguration, not their typing,
+ * and says so — Supabase only sends a code when the Magic Link template carries
+ * `{{ .Token }}`.
+ */
+export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
+  const [open, setOpen] = React.useState(false);
+  const [code, setCode] = React.useState('');
+  const [state, setState] = React.useState(null);     // null | 'working' | {ok, why}
+  const digits = code.replace(/\D/g, '').slice(0, 6);
+  const working = state === 'working';
+
+  const submit = () => {
+    if (digits.length < 6 || working) return;
+    setState('working');
+    Promise.resolve(onVerify(email, digits))
+      .then((r) => { setState(r); if (r?.ok) onSignedIn?.(); })
+      .catch(() => setState({ ok: false }));
+  };
+
+  if (!open) return <div style={{ textAlign: 'center', marginTop: 14 }}>
+    <button data-code-open onClick={() => setOpen(true)}
+      style={{ ...oBase, border: 'none', background: 'transparent', cursor: 'pointer',
+        fontSize: 15, color: color.muted, textDecoration: 'underline', padding: 8 }}>
+      Reading this on another device? Have a code?</button>
+  </div>;
+
+  const why = state && state !== 'working' && !state.ok
+    ? (state.why === 'no-code'
+      ? 'This email did not include a code. Use the link instead — we will fix the template.'
+      : state.why === 'short' ? 'Six digits, from the email.'
+        : 'That code did not work. Codes expire — send a fresh email and try the new one.')
+    : null;
+
+  return <div data-code-entry style={{ marginTop: 16 }}>
+    <p style={{ fontSize: 15, color: color.muted, margin: '0 0 10px' }}>
+      Enter the six digits from that email. It signs in <em>this</em> device.</p>
+    <input data-code-input value={digits} inputMode="numeric" autoComplete="one-time-code"
+      onChange={e => { setCode(e.target.value); if (state && state !== 'working') setState(null); }}
+      onKeyDown={e => { if (e.key === 'Enter') submit(); }}
+      placeholder="123456" aria-label="Six-digit code"
+      style={{ ...oBase, width: '100%', height: phone ? 64 : 76, borderRadius: radius.full, border: 'none',
+        outline: 'none', background: color.fill, padding: `0 ${phone ? 22 : 30}px`,
+        fontSize: phone ? 28 : 34, letterSpacing: '.18em', color: color.ink, textAlign: 'center' }} />
+    <div style={{ display: 'flex', gap: 10, marginTop: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+      <Button variant="ink" onClick={submit} disabled={digits.length < 6 || working}>
+        {working ? 'Checking…' : 'Sign in with code'}</Button>
+    </div>
+    {state && state !== 'working' && state.ok
+      && <p data-code-ok style={{ fontSize: 15, color: color.greenDeep, marginTop: 12, textAlign: 'center' }}>
+        Signed in on this device.</p>}
+    {why && <p data-code-why style={{ fontSize: 15, color: color.muted, marginTop: 12, textAlign: 'center' }}>{why}</p>}
+  </div>;
+}
+
 const STEPS = ['Welcome', 'Your email', 'Her name', 'Her PIN', 'Where to start', 'Defaults', 'Hand it over'];
 
 /**
@@ -87,7 +154,7 @@ const STEPS = ['Welcome', 'Your email', 'Her name', 'Her PIN', 'Where to start',
  *   had. The design of the screen is unchanged either way — the email it
  *   already collects simply has somewhere to go now.
  */
-export function ParentSetup({ onDone, onPickProfile, onSendLink, blobDir = '/blobs/' }) {
+export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, blobDir = '/blobs/' }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 860;
   const [step, setStep] = React.useState(0);
@@ -149,6 +216,10 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, blobDir = '/blo
     children: <div style={{ textAlign: 'center', padding: '20px 0' }}>
       <Blob name="Emailing" size={120} dir={blobDir} />
       <p style={{ fontSize: 18, color: color.muted, marginTop: 18 }}>Open it on this device and you’ll land right back here.</p>
+      {/* Only when there is something to verify against. With sync off there is
+          no code to have, and offering the box would be the mock this file used
+          to be. */}
+      {onVerifyCode && <EmailCodeEntry email={email} onVerify={onVerifyCode} phone={phone} />}
     </div>,
   });
 

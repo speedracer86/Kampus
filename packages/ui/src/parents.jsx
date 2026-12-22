@@ -12,6 +12,7 @@ import { Button, Kicker, Chip, Toggle } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 import { PilotReport } from './report.jsx';
 import { VerdictPill } from './assessment.jsx';
+import { EmailCodeEntry } from './onboarding.jsx';
 
 const gBase = { fontFamily: font.family, boxSizing: 'border-box' };
 
@@ -37,6 +38,67 @@ function SettingRow({ label, sub, children }) {
     </div>
     {children}
   </div>;
+}
+
+/**
+ * Signing in from Grown-ups, which is the case the pilot actually hits.
+ *
+ * THE BUTTON USED TO SIGN YOU OUT. Both states called `onSignOut`, so a parent
+ * who was not signed in tapped "Sign in" and ran sign-OUT: nothing visible
+ * happened, and the one route back into their account from inside the app did
+ * nothing at all. Setup is the only other place an email is ever asked for, and
+ * a family that skipped it there — which setup explicitly invites, "carry on,
+ * you can sign in later from Grown-ups" — had no way in.
+ *
+ * So this is the promise setup makes, kept. Email, then either route: the link
+ * for the device reading the mail, the code for the one across the room.
+ */
+/* Exported for tests/fixtures/teach-gallery.jsx only. The whole defect was one
+   callback doing two jobs, which is invisible from outside GrownUps — and
+   GrownUps itself needs a full `data` tree to mount, so checking it there would
+   mean building a parent report to assert a button. */
+export function AccountRow({ account, onSignOut, onSendLink, onVerifyCode, phone }) {
+  const [open, setOpen] = React.useState(false);
+  const [email, setEmail] = React.useState('');
+  const [sent, setSent] = React.useState(null);
+  const canSignIn = !!(onSendLink || onVerifyCode);
+
+  if (account?.email) return <SettingRow label="Your account"
+    sub={`Signed in as ${account.email}. Her progress syncs to your devices.`}>
+    <Button variant="outline" size="sm" onClick={onSignOut}>Sign out</Button>
+  </SettingRow>;
+
+  return <>
+    <SettingRow label="Your account"
+      sub={canSignIn
+        ? 'Not signed in. Her progress stays on this device only.'
+        : 'This device keeps her progress on its own. Syncing is off.'}>
+      {canSignIn && <Button variant="outline" size="sm" data-signin-open
+        onClick={() => setOpen(o => !o)}>{open ? 'Not now' : 'Sign in'}</Button>}
+    </SettingRow>
+    {open && canSignIn && <div data-signin style={{ padding: '4px 0 22px' }}>
+      <input value={email} onChange={e => { setEmail(e.target.value); setSent(null); }}
+        placeholder="you@example.com" inputMode="email" autoComplete="email" aria-label="Your email"
+        style={{ ...gBase, width: '100%', maxWidth: 420, height: 56, borderRadius: radius.full,
+          border: 'none', outline: 'none', background: color.fill, padding: '0 22px',
+          fontSize: 17, color: color.ink }} />
+      <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+        {onSendLink && <Button variant="ink" size="sm" disabled={!email.includes('@') || sent === 'working'}
+          onClick={() => {
+            setSent('working');
+            Promise.resolve(onSendLink(email)).then(setSent).catch(() => setSent({ ok: false }));
+          }}>{sent === 'working' ? 'Sending…' : 'Email me a link and a code'}</Button>}
+      </div>
+      {sent && sent !== 'working' && <p style={{ fontSize: 14, color: color.muted, marginTop: 10 }}>
+        {sent.ok ? `Sent to ${email}. Open the link here, or type the code below.`
+          : 'That did not send. Check the address and try again.'}</p>}
+      {/* Offered whether or not the send succeeded: a parent may already be
+          holding a code from an earlier email, and hiding the box behind a
+          successful send would make them send another one to use it. */}
+      {onVerifyCode && email.includes('@')
+        && <EmailCodeEntry email={email} onVerify={onVerifyCode} phone={phone} />}
+    </div>}
+  </>;
 }
 
 /** One pending earning, with the §0 button pair and the "Over limit" state. */
@@ -75,7 +137,8 @@ function EarnedRow({ row, overLimit, onApprove, onHold, onUndo, phone }) {
  * @param {() => void} [p.onSignOut] absent with sync off, and then nothing about
  *   this screen changes — there is no account to sign out of.
  */
-export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, account, onSignOut, onLock }) {
+export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, account, onSignOut,
+  onSendLink, onVerifyCode, onLock }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 900;
   const [tab, setTab] = React.useState('report');
@@ -218,12 +281,8 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
         {tab === 'settings' && sheet(<div style={{ padding: phone ? '8px 20px 20px' : '10px 32px 26px' }}>
           {/* The account, where a grown-up would look for it. The kid's PIN is a
               different boundary and is not touched by signing out. */}
-          {onSignOut && <SettingRow label="Your account"
-            sub={account?.email ? `Signed in as ${account.email}. Her progress syncs to your devices.`
-              : 'Not signed in. Her progress stays on this device only.'}>
-            <Button variant="outline" size="sm" onClick={onSignOut}>
-              {account?.email ? 'Sign out' : 'Sign in'}</Button>
-          </SettingRow>}
+          <AccountRow account={account} onSignOut={onSignOut} onSendLink={onSendLink}
+            onVerifyCode={onVerifyCode} phone={phone} />
           <SettingRow label="Weekly limit" sub="The most real money that can be approved in a week.">
             <PillGroup value={cap} onChange={v => onEvent('set_cap', v)}
               options={[{ value: 300, label: '$3' }, { value: 500, label: '$5' }, { value: 800, label: '$8' }]} />

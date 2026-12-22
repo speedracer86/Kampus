@@ -52,6 +52,36 @@ export async function sendMagicLink(email) {
   return error ? { ok: false, why: error.message } : { ok: true };
 }
 
+/**
+ * Sign in with the six-digit code from the same email as the link.
+ *
+ * WHY A CODE AND NOT JUST THE LINK: the link opens on whatever device reads the
+ * mail. A parent reading mail on their phone cannot use it to sign in the iPad
+ * the kid actually works on — tapping it signs in the phone and leaves the iPad
+ * exactly where it was. A code can be carried across the room.
+ *
+ * Supabase sends both from one `signInWithOtp` call, but only if the Magic Link
+ * email template includes `{{ .Token }}`. Without that the mail has a link and
+ * no code, this returns `no-code`, and the caller says so rather than blaming
+ * the parent's typing.
+ *
+ * @returns {Promise<{ok: boolean, why?: string}>} never throws
+ */
+export async function verifyEmailCode(email, token) {
+  const sb = client();
+  if (!sb) return { ok: false, why: 'sync-off' };
+  const code = String(token || '').replace(/\D/g, '');
+  if (code.length < 6) return { ok: false, why: 'short' };
+  try {
+    // `type: 'email'` is the one that matches signInWithOtp for an existing or
+    // new email sign-in; 'magiclink' only verifies a token minted for a link.
+    const { error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
+    return error ? { ok: false, why: error.message } : { ok: true };
+  } catch (e) {
+    return { ok: false, why: e?.message || 'failed' };
+  }
+}
+
 /** The signed-in parent, or null. Never throws. */
 export async function currentUser() {
   const sb = client();
