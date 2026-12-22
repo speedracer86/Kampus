@@ -3239,6 +3239,1990 @@
       ]
     ]
   },
+  "equalGroups": {
+    "steps": [
+      [
+        {
+          "file": "equalGroups/t0-0.mp3",
+          "sha": "ab92602b9a9c24c1",
+          "words": [
+            {
+              "word": "Four",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "trays.",
+              "start": 0.29,
+              "end": 0.755
+            },
+            {
+              "word": "Do",
+              "start": 0.964,
+              "end": 1.08
+            },
+            {
+              "word": "not",
+              "start": 1.127,
+              "end": 1.243
+            },
+            {
+              "word": "count",
+              "start": 1.301,
+              "end": 1.521
+            },
+            {
+              "word": "every",
+              "start": 1.637,
+              "end": 1.858
+            },
+            {
+              "word": "single",
+              "start": 1.904,
+              "end": 2.171
+            },
+            {
+              "word": "cup",
+              "start": 2.206,
+              "end": 2.427
+            },
+            {
+              "word": "—",
+              "start": 2.543,
+              "end": 2.671
+            },
+            {
+              "word": "look",
+              "start": 2.729,
+              "end": 2.903
+            },
+            {
+              "word": "at",
+              "start": 2.938,
+              "end": 2.984
+            },
+            {
+              "word": "the",
+              "start": 3.019,
+              "end": 3.089
+            },
+            {
+              "word": "trays",
+              "start": 3.123,
+              "end": 3.344
+            },
+            {
+              "word": "first.",
+              "start": 3.402,
+              "end": 3.994
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/t0-1.mp3",
+          "sha": "5ee0d8dae05e09ac",
+          "words": [
+            {
+              "word": "Each",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "tray",
+              "start": 0.279,
+              "end": 0.488
+            },
+            {
+              "word": "holds",
+              "start": 0.557,
+              "end": 0.813
+            },
+            {
+              "word": "three.",
+              "start": 0.882,
+              "end": 1.288
+            },
+            {
+              "word": "That",
+              "start": 1.463,
+              "end": 1.672
+            },
+            {
+              "word": "is",
+              "start": 1.718,
+              "end": 1.788
+            },
+            {
+              "word": "what",
+              "start": 1.823,
+              "end": 1.962
+            },
+            {
+              "word": "one",
+              "start": 2.032,
+              "end": 2.194
+            },
+            {
+              "word": "group",
+              "start": 2.229,
+              "end": 2.426
+            },
+            {
+              "word": "holds.",
+              "start": 2.484,
+              "end": 3.065
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/t0-2.mp3",
+          "sha": "0bc376e1dbb3b7ea",
+          "words": [
+            {
+              "word": "Four",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "groups",
+              "start": 0.267,
+              "end": 0.511
+            },
+            {
+              "word": "of",
+              "start": 0.546,
+              "end": 0.604
+            },
+            {
+              "word": "three.",
+              "start": 0.662,
+              "end": 1.068
+            },
+            {
+              "word": "Four",
+              "start": 1.277,
+              "end": 1.486
+            },
+            {
+              "word": "times",
+              "start": 1.544,
+              "end": 1.835
+            },
+            {
+              "word": "three",
+              "start": 1.893,
+              "end": 2.102
+            },
+            {
+              "word": "is",
+              "start": 2.136,
+              "end": 2.206
+            },
+            {
+              "word": "twelve.",
+              "start": 2.264,
+              "end": 2.787
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "file": "equalGroups/t1-0.mp3",
+          "sha": "51bd6646490d7a33",
+          "words": [
+            {
+              "word": "Five",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "trays,",
+              "start": 0.267,
+              "end": 0.639
+            },
+            {
+              "word": "four",
+              "start": 0.685,
+              "end": 0.859
+            },
+            {
+              "word": "cups",
+              "start": 0.917,
+              "end": 1.126
+            },
+            {
+              "word": "on",
+              "start": 1.161,
+              "end": 1.231
+            },
+            {
+              "word": "each.",
+              "start": 1.277,
+              "end": 1.625
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/t1-1.mp3",
+          "sha": "93c3035007ada69f",
+          "words": [
+            {
+              "word": "Say",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "it",
+              "start": 0.279,
+              "end": 0.348
+            },
+            {
+              "word": "as",
+              "start": 0.406,
+              "end": 0.522
+            },
+            {
+              "word": "groups",
+              "start": 0.58,
+              "end": 0.836
+            },
+            {
+              "word": "first.",
+              "start": 0.906,
+              "end": 1.312
+            },
+            {
+              "word": "Five",
+              "start": 1.347,
+              "end": 1.614
+            },
+            {
+              "word": "groups",
+              "start": 1.649,
+              "end": 1.881
+            },
+            {
+              "word": "of",
+              "start": 1.916,
+              "end": 1.974
+            },
+            {
+              "word": "four.",
+              "start": 2.032,
+              "end": 2.462
+            }
+          ]
+        }
+      ]
+    ],
+    "more": [
+      [
+        {
+          "file": "equalGroups/m0-0.mp3",
+          "sha": "50a085c02c08100e",
+          "words": [
+            {
+              "word": "Six",
+              "start": 0,
+              "end": 0.244
+            },
+            {
+              "word": "trays",
+              "start": 0.313,
+              "end": 0.58
+            },
+            {
+              "word": "this",
+              "start": 0.615,
+              "end": 0.755
+            },
+            {
+              "word": "time,",
+              "start": 0.801,
+              "end": 1.068
+            },
+            {
+              "word": "two",
+              "start": 1.114,
+              "end": 1.253
+            },
+            {
+              "word": "cups",
+              "start": 1.3,
+              "end": 1.497
+            },
+            {
+              "word": "on",
+              "start": 1.544,
+              "end": 1.625
+            },
+            {
+              "word": "each.",
+              "start": 1.671,
+              "end": 2.043
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/m0-1.mp3",
+          "sha": "f654a7f10471ba70",
+          "words": [
+            {
+              "word": "Six",
+              "start": 0,
+              "end": 0.244
+            },
+            {
+              "word": "groups",
+              "start": 0.313,
+              "end": 0.557
+            },
+            {
+              "word": "of",
+              "start": 0.592,
+              "end": 0.662
+            },
+            {
+              "word": "two.",
+              "start": 0.72,
+              "end": 1.022
+            },
+            {
+              "word": "Six",
+              "start": 1.173,
+              "end": 1.405
+            },
+            {
+              "word": "times",
+              "start": 1.452,
+              "end": 1.719
+            },
+            {
+              "word": "two",
+              "start": 1.765,
+              "end": 1.893
+            },
+            {
+              "word": "is",
+              "start": 1.951,
+              "end": 2.02
+            },
+            {
+              "word": "twelve.",
+              "start": 2.067,
+              "end": 2.555
+            }
+          ]
+        }
+      ]
+    ],
+    "reteach": [
+      [
+        {
+          "file": "equalGroups/r0-0.mp3",
+          "sha": "dd693d85e8496c9b",
+          "words": [
+            {
+              "word": "Equal",
+              "start": 0,
+              "end": 0.267
+            },
+            {
+              "word": "groups.",
+              "start": 0.313,
+              "end": 0.731
+            },
+            {
+              "word": "Count",
+              "start": 0.906,
+              "end": 1.114
+            },
+            {
+              "word": "the",
+              "start": 1.149,
+              "end": 1.254
+            },
+            {
+              "word": "groups,",
+              "start": 1.289,
+              "end": 1.614
+            },
+            {
+              "word": "not",
+              "start": 1.672,
+              "end": 1.846
+            },
+            {
+              "word": "the",
+              "start": 1.881,
+              "end": 1.95
+            },
+            {
+              "word": "ones.",
+              "start": 2.02,
+              "end": 2.508
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/r0-1.mp3",
+          "sha": "5af0187851ec6e9d",
+          "words": [
+            {
+              "word": "How",
+              "start": 0,
+              "end": 0.151
+            },
+            {
+              "word": "many",
+              "start": 0.186,
+              "end": 0.337
+            },
+            {
+              "word": "groups",
+              "start": 0.372,
+              "end": 0.615
+            },
+            {
+              "word": "are",
+              "start": 0.65,
+              "end": 0.778
+            },
+            {
+              "word": "there?",
+              "start": 0.813,
+              "end": 1.254
+            }
+          ]
+        },
+        {
+          "file": "equalGroups/r0-2.mp3",
+          "sha": "f244e2618b816bd3",
+          "words": [
+            {
+              "word": "And",
+              "start": 0,
+              "end": 0.139
+            },
+            {
+              "word": "what",
+              "start": 0.186,
+              "end": 0.337
+            },
+            {
+              "word": "does",
+              "start": 0.372,
+              "end": 0.522
+            },
+            {
+              "word": "one",
+              "start": 0.604,
+              "end": 0.778
+            },
+            {
+              "word": "group",
+              "start": 0.813,
+              "end": 1.01
+            },
+            {
+              "word": "hold?",
+              "start": 1.068,
+              "end": 1.579
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "mulAsRepeatedAdd": {
+    "steps": [
+      [
+        {
+          "file": "mulAsRepeatedAdd/t0-0.mp3",
+          "sha": "81fbafa0ae59d38f",
+          "words": [
+            {
+              "word": "Three",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "plus",
+              "start": 0.279,
+              "end": 0.488
+            },
+            {
+              "word": "three",
+              "start": 0.546,
+              "end": 0.743
+            },
+            {
+              "word": "plus",
+              "start": 0.789,
+              "end": 1.022
+            },
+            {
+              "word": "three",
+              "start": 1.092,
+              "end": 1.277
+            },
+            {
+              "word": "plus",
+              "start": 1.324,
+              "end": 1.533
+            },
+            {
+              "word": "three.",
+              "start": 1.602,
+              "end": 1.939
+            },
+            {
+              "word": "That",
+              "start": 2.113,
+              "end": 2.299
+            },
+            {
+              "word": "is",
+              "start": 2.334,
+              "end": 2.404
+            },
+            {
+              "word": "a",
+              "start": 2.45,
+              "end": 2.473
+            },
+            {
+              "word": "lot",
+              "start": 2.52,
+              "end": 2.671
+            },
+            {
+              "word": "of",
+              "start": 2.705,
+              "end": 2.752
+            },
+            {
+              "word": "writing.",
+              "start": 2.787,
+              "end": 3.298
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/t0-1.mp3",
+          "sha": "fa887be483a35a6b",
+          "words": [
+            {
+              "word": "Count",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "how",
+              "start": 0.267,
+              "end": 0.372
+            },
+            {
+              "word": "many",
+              "start": 0.406,
+              "end": 0.557
+            },
+            {
+              "word": "threes",
+              "start": 0.592,
+              "end": 0.882
+            },
+            {
+              "word": "there",
+              "start": 0.917,
+              "end": 1.079
+            },
+            {
+              "word": "are.",
+              "start": 1.114,
+              "end": 1.358
+            },
+            {
+              "word": "Four",
+              "start": 1.532,
+              "end": 1.788
+            },
+            {
+              "word": "of",
+              "start": 1.834,
+              "end": 1.904
+            },
+            {
+              "word": "them.",
+              "start": 1.95,
+              "end": 2.368
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/t0-2.mp3",
+          "sha": "a87c8d1550fc5721",
+          "words": [
+            {
+              "word": "Four",
+              "start": 0,
+              "end": 0.209
+            },
+            {
+              "word": "times",
+              "start": 0.255,
+              "end": 0.511
+            },
+            {
+              "word": "three",
+              "start": 0.557,
+              "end": 0.778
+            },
+            {
+              "word": "is",
+              "start": 0.813,
+              "end": 0.882
+            },
+            {
+              "word": "twelve.",
+              "start": 0.94,
+              "end": 1.335
+            },
+            {
+              "word": "Same",
+              "start": 1.382,
+              "end": 1.614
+            },
+            {
+              "word": "answer,",
+              "start": 1.649,
+              "end": 2.079
+            },
+            {
+              "word": "far",
+              "start": 2.113,
+              "end": 2.287
+            },
+            {
+              "word": "less",
+              "start": 2.357,
+              "end": 2.52
+            },
+            {
+              "word": "writing.",
+              "start": 2.555,
+              "end": 3.065
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "file": "mulAsRepeatedAdd/t1-0.mp3",
+          "sha": "c3f086b4a9408e85",
+          "words": [
+            {
+              "word": "Five",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "plus",
+              "start": 0.267,
+              "end": 0.464
+            },
+            {
+              "word": "five",
+              "start": 0.534,
+              "end": 0.801
+            },
+            {
+              "word": "plus",
+              "start": 0.836,
+              "end": 1.022
+            },
+            {
+              "word": "five.",
+              "start": 1.103,
+              "end": 1.579
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/t1-1.mp3",
+          "sha": "08286f0ce8878d7a",
+          "words": [
+            {
+              "word": "How",
+              "start": 0,
+              "end": 0.128
+            },
+            {
+              "word": "many",
+              "start": 0.163,
+              "end": 0.29
+            },
+            {
+              "word": "fives",
+              "start": 0.325,
+              "end": 0.546
+            },
+            {
+              "word": "is",
+              "start": 0.58,
+              "end": 0.662
+            },
+            {
+              "word": "that?",
+              "start": 0.697,
+              "end": 1.3
+            }
+          ]
+        }
+      ]
+    ],
+    "more": [
+      [
+        {
+          "file": "mulAsRepeatedAdd/m0-0.mp3",
+          "sha": "fa879406de53bdc1",
+          "words": [
+            {
+              "word": "Five",
+              "start": 0,
+              "end": 0.244
+            },
+            {
+              "word": "fours",
+              "start": 0.279,
+              "end": 0.522
+            },
+            {
+              "word": "this",
+              "start": 0.557,
+              "end": 0.697
+            },
+            {
+              "word": "time.",
+              "start": 0.743,
+              "end": 1.254
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/m0-1.mp3",
+          "sha": "972957f98f93178b",
+          "words": [
+            {
+              "word": "Five",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "times",
+              "start": 0.255,
+              "end": 0.464
+            },
+            {
+              "word": "four",
+              "start": 0.511,
+              "end": 0.697
+            },
+            {
+              "word": "is",
+              "start": 0.731,
+              "end": 0.801
+            },
+            {
+              "word": "twenty.",
+              "start": 0.859,
+              "end": 1.347
+            }
+          ]
+        }
+      ]
+    ],
+    "reteach": [
+      [
+        {
+          "file": "mulAsRepeatedAdd/r0-0.mp3",
+          "sha": "551925bfd5046f6a",
+          "words": [
+            {
+              "word": "The",
+              "start": 0,
+              "end": 0.128
+            },
+            {
+              "word": "times",
+              "start": 0.174,
+              "end": 0.464
+            },
+            {
+              "word": "sign",
+              "start": 0.488,
+              "end": 0.72
+            },
+            {
+              "word": "is",
+              "start": 0.766,
+              "end": 0.848
+            },
+            {
+              "word": "just",
+              "start": 0.906,
+              "end": 1.103
+            },
+            {
+              "word": "a",
+              "start": 1.149,
+              "end": 1.184
+            },
+            {
+              "word": "shortcut",
+              "start": 1.242,
+              "end": 1.753
+            },
+            {
+              "word": "for",
+              "start": 1.811,
+              "end": 1.916
+            },
+            {
+              "word": "adding",
+              "start": 1.985,
+              "end": 2.229
+            },
+            {
+              "word": "the",
+              "start": 2.264,
+              "end": 2.334
+            },
+            {
+              "word": "same",
+              "start": 2.38,
+              "end": 2.589
+            },
+            {
+              "word": "number",
+              "start": 2.635,
+              "end": 2.914
+            },
+            {
+              "word": "again",
+              "start": 3.03,
+              "end": 3.402
+            },
+            {
+              "word": "and",
+              "start": 3.483,
+              "end": 3.634
+            },
+            {
+              "word": "again.",
+              "start": 3.68,
+              "end": 4.226
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/r0-1.mp3",
+          "sha": "470ff1a93dd5d784",
+          "words": [
+            {
+              "word": "Count",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "how",
+              "start": 0.267,
+              "end": 0.348
+            },
+            {
+              "word": "many",
+              "start": 0.383,
+              "end": 0.534
+            },
+            {
+              "word": "times",
+              "start": 0.58,
+              "end": 0.824
+            },
+            {
+              "word": "it",
+              "start": 0.882,
+              "end": 0.94
+            },
+            {
+              "word": "repeats…",
+              "start": 0.998,
+              "end": 1.718
+            }
+          ]
+        },
+        {
+          "file": "mulAsRepeatedAdd/r0-2.mp3",
+          "sha": "16d9cd0feaf0d314",
+          "words": [
+            {
+              "word": "…and",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "that",
+              "start": 0.279,
+              "end": 0.43
+            },
+            {
+              "word": "is",
+              "start": 0.476,
+              "end": 0.546
+            },
+            {
+              "word": "the",
+              "start": 0.592,
+              "end": 0.662
+            },
+            {
+              "word": "number",
+              "start": 0.72,
+              "end": 0.987
+            },
+            {
+              "word": "in",
+              "start": 1.045,
+              "end": 1.103
+            },
+            {
+              "word": "front",
+              "start": 1.161,
+              "end": 1.335
+            },
+            {
+              "word": "of",
+              "start": 1.37,
+              "end": 1.416
+            },
+            {
+              "word": "the",
+              "start": 1.451,
+              "end": 1.521
+            },
+            {
+              "word": "times",
+              "start": 1.556,
+              "end": 1.869
+            },
+            {
+              "word": "sign.",
+              "start": 1.893,
+              "end": 2.508
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "divAsSharing": {
+    "steps": [
+      [
+        {
+          "file": "divAsSharing/t0-0.mp3",
+          "sha": "70d705cc468f0d2e",
+          "words": [
+            {
+              "word": "Twelve",
+              "start": 0,
+              "end": 0.325
+            },
+            {
+              "word": "cups,",
+              "start": 0.372,
+              "end": 0.72
+            },
+            {
+              "word": "three",
+              "start": 0.755,
+              "end": 0.987
+            },
+            {
+              "word": "trays.",
+              "start": 1.022,
+              "end": 1.521
+            },
+            {
+              "word": "Deal",
+              "start": 1.672,
+              "end": 1.893
+            },
+            {
+              "word": "them",
+              "start": 1.939,
+              "end": 2.055
+            },
+            {
+              "word": "out",
+              "start": 2.102,
+              "end": 2.218
+            },
+            {
+              "word": "one",
+              "start": 2.276,
+              "end": 2.45
+            },
+            {
+              "word": "at",
+              "start": 2.473,
+              "end": 2.543
+            },
+            {
+              "word": "a",
+              "start": 2.589,
+              "end": 2.613
+            },
+            {
+              "word": "time,",
+              "start": 2.671,
+              "end": 3.031
+            },
+            {
+              "word": "like",
+              "start": 3.123,
+              "end": 3.309
+            },
+            {
+              "word": "cards.",
+              "start": 3.344,
+              "end": 3.994
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/t0-1.mp3",
+          "sha": "808bf1ce95ef7932",
+          "words": [
+            {
+              "word": "Keep",
+              "start": 0,
+              "end": 0.186
+            },
+            {
+              "word": "going",
+              "start": 0.244,
+              "end": 0.476
+            },
+            {
+              "word": "until",
+              "start": 0.522,
+              "end": 0.72
+            },
+            {
+              "word": "none",
+              "start": 0.778,
+              "end": 0.929
+            },
+            {
+              "word": "are",
+              "start": 0.952,
+              "end": 1.057
+            },
+            {
+              "word": "left.",
+              "start": 1.092,
+              "end": 1.463
+            },
+            {
+              "word": "Each",
+              "start": 1.614,
+              "end": 1.811
+            },
+            {
+              "word": "tray",
+              "start": 1.858,
+              "end": 2.044
+            },
+            {
+              "word": "ends",
+              "start": 2.113,
+              "end": 2.276
+            },
+            {
+              "word": "up",
+              "start": 2.311,
+              "end": 2.38
+            },
+            {
+              "word": "with",
+              "start": 2.427,
+              "end": 2.554
+            },
+            {
+              "word": "four.",
+              "start": 2.589,
+              "end": 3.112
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/t0-2.mp3",
+          "sha": "b9b7db586b2f0a37",
+          "words": [
+            {
+              "word": "And",
+              "start": 0,
+              "end": 0.151
+            },
+            {
+              "word": "four",
+              "start": 0.232,
+              "end": 0.43
+            },
+            {
+              "word": "times",
+              "start": 0.476,
+              "end": 0.755
+            },
+            {
+              "word": "three",
+              "start": 0.801,
+              "end": 1.01
+            },
+            {
+              "word": "is",
+              "start": 1.068,
+              "end": 1.138
+            },
+            {
+              "word": "twelve.",
+              "start": 1.207,
+              "end": 1.579
+            },
+            {
+              "word": "That",
+              "start": 1.602,
+              "end": 1.753
+            },
+            {
+              "word": "proves",
+              "start": 1.799,
+              "end": 2.055
+            },
+            {
+              "word": "it.",
+              "start": 2.101,
+              "end": 2.368
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "file": "divAsSharing/t1-0.mp3",
+          "sha": "7cdd2fb313071861",
+          "words": [
+            {
+              "word": "Fifteen",
+              "start": 0,
+              "end": 0.337
+            },
+            {
+              "word": "cups",
+              "start": 0.383,
+              "end": 0.592
+            },
+            {
+              "word": "onto",
+              "start": 0.627,
+              "end": 0.789
+            },
+            {
+              "word": "three",
+              "start": 0.836,
+              "end": 1.022
+            },
+            {
+              "word": "trays.",
+              "start": 1.057,
+              "end": 1.625
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/t1-1.mp3",
+          "sha": "eb5b9aee8e2a7286",
+          "words": [
+            {
+              "word": "Three",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "times",
+              "start": 0.279,
+              "end": 0.58
+            },
+            {
+              "word": "what",
+              "start": 0.615,
+              "end": 0.731
+            },
+            {
+              "word": "makes",
+              "start": 0.778,
+              "end": 0.952
+            },
+            {
+              "word": "fifteen?",
+              "start": 0.999,
+              "end": 1.533
+            }
+          ]
+        }
+      ]
+    ],
+    "more": [
+      [
+        {
+          "file": "divAsSharing/m0-0.mp3",
+          "sha": "508bc59efdae518f",
+          "words": [
+            {
+              "word": "Eighteen",
+              "start": 0,
+              "end": 0.383
+            },
+            {
+              "word": "cups,",
+              "start": 0.453,
+              "end": 0.743
+            },
+            {
+              "word": "six",
+              "start": 0.766,
+              "end": 0.964
+            },
+            {
+              "word": "trays.",
+              "start": 1.045,
+              "end": 1.625
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/m0-1.mp3",
+          "sha": "582ac16d2d19ca3d",
+          "words": [
+            {
+              "word": "Six",
+              "start": 0,
+              "end": 0.244
+            },
+            {
+              "word": "times",
+              "start": 0.313,
+              "end": 0.569
+            },
+            {
+              "word": "three",
+              "start": 0.627,
+              "end": 0.894
+            },
+            {
+              "word": "is",
+              "start": 0.94,
+              "end": 1.033
+            },
+            {
+              "word": "eighteen,",
+              "start": 1.126,
+              "end": 1.66
+            },
+            {
+              "word": "so",
+              "start": 1.695,
+              "end": 1.834
+            },
+            {
+              "word": "each",
+              "start": 1.915,
+              "end": 2.113
+            },
+            {
+              "word": "tray",
+              "start": 2.159,
+              "end": 2.322
+            },
+            {
+              "word": "gets",
+              "start": 2.368,
+              "end": 2.542
+            },
+            {
+              "word": "three.",
+              "start": 2.589,
+              "end": 3.018
+            }
+          ]
+        }
+      ]
+    ],
+    "reteach": [
+      [
+        {
+          "file": "divAsSharing/r0-0.mp3",
+          "sha": "176211d0cda386b2",
+          "words": [
+            {
+              "word": "Dividing",
+              "start": 0,
+              "end": 0.418
+            },
+            {
+              "word": "is",
+              "start": 0.464,
+              "end": 0.534
+            },
+            {
+              "word": "sharing",
+              "start": 0.569,
+              "end": 0.882
+            },
+            {
+              "word": "fairly.",
+              "start": 0.94,
+              "end": 1.37
+            },
+            {
+              "word": "Everyone",
+              "start": 1.544,
+              "end": 1.904
+            },
+            {
+              "word": "gets",
+              "start": 1.927,
+              "end": 2.101
+            },
+            {
+              "word": "the",
+              "start": 2.148,
+              "end": 2.217
+            },
+            {
+              "word": "same.",
+              "start": 2.252,
+              "end": 2.74
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/r0-1.mp3",
+          "sha": "d762076df57db7a3",
+          "words": [
+            {
+              "word": "Share",
+              "start": 0,
+              "end": 0.232
+            },
+            {
+              "word": "them",
+              "start": 0.267,
+              "end": 0.383
+            },
+            {
+              "word": "out",
+              "start": 0.418,
+              "end": 0.522
+            },
+            {
+              "word": "one",
+              "start": 0.58,
+              "end": 0.708
+            },
+            {
+              "word": "at",
+              "start": 0.731,
+              "end": 0.836
+            },
+            {
+              "word": "a",
+              "start": 0.882,
+              "end": 0.917
+            },
+            {
+              "word": "time…",
+              "start": 0.964,
+              "end": 1.533
+            }
+          ]
+        },
+        {
+          "file": "divAsSharing/r0-2.mp3",
+          "sha": "0b42ba19854685d6",
+          "words": [
+            {
+              "word": "…then",
+              "start": 0,
+              "end": 0.255
+            },
+            {
+              "word": "check",
+              "start": 0.313,
+              "end": 0.499
+            },
+            {
+              "word": "it",
+              "start": 0.546,
+              "end": 0.592
+            },
+            {
+              "word": "with",
+              "start": 0.615,
+              "end": 0.743
+            },
+            {
+              "word": "a",
+              "start": 0.778,
+              "end": 0.801
+            },
+            {
+              "word": "times-problem",
+              "start": 0.847,
+              "end": 1.521
+            },
+            {
+              "word": "you",
+              "start": 1.567,
+              "end": 1.637
+            },
+            {
+              "word": "know.",
+              "start": 1.683,
+              "end": 2.136
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "familySequencedFacts": {
+    "steps": [
+      [
+        {
+          "file": "familySequencedFacts/t0-0.mp3",
+          "sha": "c593a203987e9a27",
+          "words": [
+            {
+              "word": "The",
+              "start": 0,
+              "end": 0.116
+            },
+            {
+              "word": "twos.",
+              "start": 0.163,
+              "end": 0.546
+            },
+            {
+              "word": "You",
+              "start": 0.662,
+              "end": 0.778
+            },
+            {
+              "word": "already",
+              "start": 0.871,
+              "end": 1.161
+            },
+            {
+              "word": "own",
+              "start": 1.207,
+              "end": 1.335
+            },
+            {
+              "word": "six",
+              "start": 1.381,
+              "end": 1.544
+            },
+            {
+              "word": "times",
+              "start": 1.602,
+              "end": 1.822
+            },
+            {
+              "word": "two",
+              "start": 1.869,
+              "end": 2.043
+            },
+            {
+              "word": "—",
+              "start": 2.159,
+              "end": 2.229
+            },
+            {
+              "word": "that",
+              "start": 2.275,
+              "end": 2.438
+            },
+            {
+              "word": "is",
+              "start": 2.484,
+              "end": 2.554
+            },
+            {
+              "word": "twelve.",
+              "start": 2.6,
+              "end": 3.065
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/t0-1.mp3",
+          "sha": "ca46112f82abc9db",
+          "words": [
+            {
+              "word": "Go",
+              "start": 0,
+              "end": 0.128
+            },
+            {
+              "word": "one",
+              "start": 0.186,
+              "end": 0.302
+            },
+            {
+              "word": "more",
+              "start": 0.337,
+              "end": 0.476
+            },
+            {
+              "word": "group:",
+              "start": 0.511,
+              "end": 0.836
+            },
+            {
+              "word": "twelve",
+              "start": 1.01,
+              "end": 1.323
+            },
+            {
+              "word": "plus",
+              "start": 1.347,
+              "end": 1.544
+            },
+            {
+              "word": "two",
+              "start": 1.614,
+              "end": 1.846
+            },
+            {
+              "word": "is",
+              "start": 1.962,
+              "end": 2.09
+            },
+            {
+              "word": "fourteen.",
+              "start": 2.148,
+              "end": 2.647
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/t0-2.mp3",
+          "sha": "00228a934f35c1a1",
+          "words": [
+            {
+              "word": "So",
+              "start": 0,
+              "end": 0.151
+            },
+            {
+              "word": "seven",
+              "start": 0.221,
+              "end": 0.476
+            },
+            {
+              "word": "times",
+              "start": 0.522,
+              "end": 0.766
+            },
+            {
+              "word": "two",
+              "start": 0.836,
+              "end": 1.033
+            },
+            {
+              "word": "is",
+              "start": 1.149,
+              "end": 1.3
+            },
+            {
+              "word": "fourteen.",
+              "start": 1.381,
+              "end": 2.031
+            },
+            {
+              "word": "You",
+              "start": 2.205,
+              "end": 2.345
+            },
+            {
+              "word": "built",
+              "start": 2.426,
+              "end": 2.67
+            },
+            {
+              "word": "it.",
+              "start": 2.728,
+              "end": 2.89
+            },
+            {
+              "word": "You",
+              "start": 3.007,
+              "end": 3.123
+            },
+            {
+              "word": "did",
+              "start": 3.181,
+              "end": 3.297
+            },
+            {
+              "word": "not",
+              "start": 3.332,
+              "end": 3.448
+            },
+            {
+              "word": "have",
+              "start": 3.494,
+              "end": 3.622
+            },
+            {
+              "word": "to",
+              "start": 3.657,
+              "end": 3.703
+            },
+            {
+              "word": "remember",
+              "start": 3.773,
+              "end": 4.098
+            },
+            {
+              "word": "it.",
+              "start": 4.168,
+              "end": 4.504
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "file": "familySequencedFacts/t1-0.mp3",
+          "sha": "9e7a11f754fbd19f",
+          "words": [
+            {
+              "word": "Eight",
+              "start": 0,
+              "end": 0.221
+            },
+            {
+              "word": "times",
+              "start": 0.255,
+              "end": 0.534
+            },
+            {
+              "word": "two.",
+              "start": 0.604,
+              "end": 1.068
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/t1-1.mp3",
+          "sha": "ae3cdbe809463109",
+          "words": [
+            {
+              "word": "Seven",
+              "start": 0,
+              "end": 0.325
+            },
+            {
+              "word": "times",
+              "start": 0.372,
+              "end": 0.639
+            },
+            {
+              "word": "two",
+              "start": 0.685,
+              "end": 0.824
+            },
+            {
+              "word": "is",
+              "start": 0.871,
+              "end": 0.94
+            },
+            {
+              "word": "fourteen.",
+              "start": 0.987,
+              "end": 1.324
+            },
+            {
+              "word": "One",
+              "start": 1.359,
+              "end": 1.533
+            },
+            {
+              "word": "more",
+              "start": 1.568,
+              "end": 1.73
+            },
+            {
+              "word": "two.",
+              "start": 1.765,
+              "end": 2.229
+            }
+          ]
+        }
+      ]
+    ],
+    "more": [
+      [
+        {
+          "file": "familySequencedFacts/m0-0.mp3",
+          "sha": "e242096c37aaa817",
+          "words": [
+            {
+              "word": "Now",
+              "start": 0,
+              "end": 0.174
+            },
+            {
+              "word": "the",
+              "start": 0.221,
+              "end": 0.302
+            },
+            {
+              "word": "fives.",
+              "start": 0.372,
+              "end": 0.789
+            },
+            {
+              "word": "Five",
+              "start": 0.848,
+              "end": 1.079
+            },
+            {
+              "word": "times",
+              "start": 1.102,
+              "end": 1.335
+            },
+            {
+              "word": "five",
+              "start": 1.393,
+              "end": 1.613
+            },
+            {
+              "word": "is",
+              "start": 1.637,
+              "end": 1.706
+            },
+            {
+              "word": "twenty-five.",
+              "start": 1.764,
+              "end": 2.507
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/m0-1.mp3",
+          "sha": "02457a5c033fecea",
+          "words": [
+            {
+              "word": "One",
+              "start": 0,
+              "end": 0.174
+            },
+            {
+              "word": "more",
+              "start": 0.209,
+              "end": 0.372
+            },
+            {
+              "word": "five:",
+              "start": 0.418,
+              "end": 0.743
+            },
+            {
+              "word": "twenty-five",
+              "start": 0.778,
+              "end": 1.323
+            },
+            {
+              "word": "plus",
+              "start": 1.358,
+              "end": 1.544
+            },
+            {
+              "word": "five",
+              "start": 1.602,
+              "end": 1.834
+            },
+            {
+              "word": "is",
+              "start": 1.869,
+              "end": 1.95
+            },
+            {
+              "word": "thirty.",
+              "start": 1.997,
+              "end": 2.601
+            }
+          ]
+        }
+      ]
+    ],
+    "reteach": [
+      [
+        {
+          "file": "familySequencedFacts/r0-0.mp3",
+          "sha": "4e8f215338c9bbfc",
+          "words": [
+            {
+              "word": "You",
+              "start": 0,
+              "end": 0.128
+            },
+            {
+              "word": "never",
+              "start": 0.221,
+              "end": 0.453
+            },
+            {
+              "word": "have",
+              "start": 0.522,
+              "end": 0.72
+            },
+            {
+              "word": "to",
+              "start": 0.755,
+              "end": 0.801
+            },
+            {
+              "word": "remember",
+              "start": 0.871,
+              "end": 1.196
+            },
+            {
+              "word": "something",
+              "start": 1.254,
+              "end": 1.544
+            },
+            {
+              "word": "you",
+              "start": 1.591,
+              "end": 1.672
+            },
+            {
+              "word": "can",
+              "start": 1.707,
+              "end": 1.835
+            },
+            {
+              "word": "build.",
+              "start": 1.893,
+              "end": 2.462
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/r0-1.mp3",
+          "sha": "943767e7ec16eee1",
+          "words": [
+            {
+              "word": "Start",
+              "start": 0,
+              "end": 0.29
+            },
+            {
+              "word": "from",
+              "start": 0.337,
+              "end": 0.464
+            },
+            {
+              "word": "the",
+              "start": 0.511,
+              "end": 0.58
+            },
+            {
+              "word": "one",
+              "start": 0.662,
+              "end": 0.848
+            },
+            {
+              "word": "next",
+              "start": 0.894,
+              "end": 1.126
+            },
+            {
+              "word": "door",
+              "start": 1.161,
+              "end": 1.335
+            },
+            {
+              "word": "that",
+              "start": 1.382,
+              "end": 1.486
+            },
+            {
+              "word": "you",
+              "start": 1.521,
+              "end": 1.602
+            },
+            {
+              "word": "already",
+              "start": 1.684,
+              "end": 1.997
+            },
+            {
+              "word": "own…",
+              "start": 2.067,
+              "end": 2.601
+            }
+          ]
+        },
+        {
+          "file": "familySequencedFacts/r0-2.mp3",
+          "sha": "cdbeafd7281562e7",
+          "words": [
+            {
+              "word": "…then",
+              "start": 0,
+              "end": 0.29
+            },
+            {
+              "word": "add",
+              "start": 0.372,
+              "end": 0.546
+            },
+            {
+              "word": "one",
+              "start": 0.615,
+              "end": 0.755
+            },
+            {
+              "word": "more",
+              "start": 0.778,
+              "end": 0.94
+            },
+            {
+              "word": "group.",
+              "start": 0.975,
+              "end": 1.486
+            }
+          ]
+        }
+      ]
+    ]
+  },
   "multFact": {
     "steps": [
       [
