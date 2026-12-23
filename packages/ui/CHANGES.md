@@ -1458,3 +1458,104 @@ is a protection rather than a hole: the receipt must still be set in mono. Mutat
 run and caught: a 700 creeping back (1 fail), functional text reverting to the
 decorative grey (1), a border returning (1), the receipt losing its mono face (1), the
 scanner blinded so every file reads as empty (1).
+
+## Sitting 8 — the one-thing Home, structurally (23 Dec 2026)
+
+Behind `one_thing_home`, default off, per family. Built to
+`docs/design-reference/home-one-thing.html` — the owner-approved canvas v94 board,
+committed to the repo in `280c4cf` so "canvas v94" resolves to an artifact instead of
+a citation. Where the board and the prose brief disagreed, the board won, per its own
+README; each of those is noted at its site in `home-one.jsx` so a later reader does
+not assume the prose.
+
+**Home rendered seven things competing for one screen. It now renders one.** Where
+the other six went, which is the part worth auditing:
+
+| was | now |
+|---|---|
+| `TodaysLesson` | the featured card — the only primary action on the screen |
+| `StandBand` | step 2 of the path. No separate band anywhere |
+| `GradeStack` | one text line. The full stack belongs to License/Grown-ups |
+| `PracticeRow` | the "Free practice instead ›" link. The world grid is the screen that link *opens* |
+| `StatPair` | the Kredits pill — bank only. Week-shaped data is the parent report's |
+| `WeekView` | off Home entirely, same reason |
+| `DayLength` | inside the featured card, beside Start |
+
+### Where the board corrected the brief
+
+- **"Play" is drawn as a house, not a play triangle.** It names the section she is
+  in, not an action. The brief's triangle would have made Play look like a second
+  Start, two inches from the real one.
+- **"Hope" is a waveform**, which is what she is.
+- **Rail labels are muted (`#8A94A3`), not secondary** — a rail label names a place
+  rather than telling her something, so it is the one register where decorative is
+  correct.
+- **The path card is a plain `div`, not a button.** The brief had it expanding the
+  what's-next sheet on tap. The board does not make it tappable, and an invisible tap
+  target on a kid's primary screen is worse than a missing one. The sheet is reached
+  from the rail's overflow, which is its own board.
+- **"Free practice instead ›" is ink, not grey** — it is the one other thing she may
+  choose, so it is allowed to look choosable.
+
+### The one thing the board does not draw
+
+**Day length.** The board shows a single state with no Quick / Regular / Keep going
+control, but §2 ships it and the brief placed it "inside the featured card beside
+Start". Building the board literally would have *deleted a required control* rather
+than relocating it — a functional regression wearing a design decision's clothes. So
+it is under Start, in the board's own idiom: quiet pills, muted until chosen, never
+an ink fill, because there is one ink pill on this screen and it is Start.
+
+### Tokens added
+
+`air.chip` (`#EDF1F6`, the not-yet step circle) and `air.faint` (`#C3CBD6`, the arrow
+between steps) — both fills and marks, never text, which is why they sit below every
+contrast floor by design. `airShadow.inkCircle` and `airShadow.inkPill`: an ink pill
+casts its own ink-tinted shadow, because a solid dark fill with a blue whisper under
+it reads as printed on. All four exist because the gate forbids a hex in a surface,
+so a value from a board has to be named and explained here rather than typed at a
+call site.
+
+### The flag, and the rule that makes it safe
+
+`packages/engine/src/flags.js`. §0: "per-family feature flags gate anything that lands
+mid-pilot, and **controls never move for a family mid-stream.**" The second clause is
+the one with teeth and the one the obvious implementation breaks: reading
+`settings.flags` at render satisfies the gating and lets a dashboard toggle rearrange
+a screen under a kid who has just learned where Start lives.
+
+So the flags are **snapshot once**, when the session opens — `useMemo(..., [])` — and
+the snapshot is frozen. A dashboard change lands at her next start. Unknown keys are
+dropped, so a typo is not a flag; a flag deleted from the code stops firing even if
+stored settings still carry it; and `true` is required rather than truthy, because a
+form submits the string `"true"`.
+
+**Flag off is the shipped app, unchanged.** `home-stack.jsx` has an empty diff; the
+old branch keeps the same call, the same props and the same handler.
+
+### What has nowhere to land
+
+**Hope has no surface.** She is the voice inside a lesson. The board puts her in the
+rail, so the button is rendered as drawn and reports itself as a `rail_tap` rather
+than pretending to navigate — wiring it to a screen that does not exist would be a
+dead control on a kid's primary screen, and inventing a Hope screen is a design
+decision, not an implementation one. Flagged for the owner.
+
+### Checks
+
+24 layout checks (gallery 193/193) read against the board, and they assert **what is
+absent** as hard as what is present — the claim of the screen is that six of seven
+are gone, and absence is exactly what a check forgets to make. Plus the empty state
+the board never draws: a new family with no Kredits and no placed grade, where the
+grade line must read `Grade — · Unit — of —` and never `Grade 0`.
+
+One of those checks was wrong on first run and failed honestly: an unscoped count of
+ink-filled buttons found three and called Start a violation of "one primary CTA per
+screen". The rail spends ink on "where you are" and "you", neither of which is a call
+to action. Scoped to the content column, with the rail's two asserted separately.
+
+10 flag tests. Mutations caught: the flag defaulting on (3 fails); the snapshot
+becoming a bare live read; the dep list quietly gaining `state.settings`, which is a
+live read in a memo's clothes. That last pair is the whole point — **every other test
+in the file passes against a live read**, so the mid-stream rule had no guard at all
+until the mutation showed it.

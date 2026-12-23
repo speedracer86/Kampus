@@ -17,6 +17,7 @@ import { color } from '@kampus/ui/tokens';
 import { PlacementRunner, PlacementResult } from '@kampus/ui/placement';
 import { BusinessSetup, StandBadge, WaitingOrder, GoalSentence } from '@kampus/ui/business-setup';
 import { WeeklyEntry, FamilyRow, CohortView, RedemptionHeatmap } from '@kampus/ui/founder';
+import { OneThingHome } from '@kampus/ui/home-one';
 import { IrlConfirm } from '@kampus/ui/parents';
 import { freshWeek, normalizeWeek, cohort, redemptionWindows } from '@kampus/engine';
 import { waitingOrder, DISMISS_REPLY, freshIdentity, setIdentity } from '@kampus/engine';
@@ -386,6 +387,29 @@ function FounderPanels({ phone }) {
   </div>;
 }
 
+/* The one-thing Home (flag `one_thing_home`), built to
+   docs/design-reference/home-one-thing.html. Rendered at both widths because the
+   board is a 1280px artboard and the phone arrangement is ours, not its. */
+function OneThingPanels({ phone }) {
+  const lesson = { label: "Today's lesson · The Market", title: 'Multiplication facts',
+    steps: 5, stepsDone: 1, mins: 17 };
+  const base = { name: 'Talia', hour: 9, bank: 72, grade: 3, unit: { unit: 1, units: 7 },
+    dayLength: 'regular', lesson };
+  return <>
+    <section data-case="one-thing-home" style={{ marginTop: 28 }}>
+      <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home</h3>
+      <OneThingHome data={base} />
+    </section>
+    {/* Nothing earned yet, no grade placed: every number on the screen is absent at
+        once. The board never shows this state and it is the one a first-run family
+        actually sees. */}
+    <section data-case="one-thing-empty" style={{ marginTop: 28 }}>
+      <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home · nothing yet</h3>
+      <OneThingHome data={{ name: 'Sam', hour: 15, bank: 0, lesson: { title: 'Counting on' } }} />
+    </section>
+  </>;
+}
+
 function Gallery() {
   const phone = window.innerWidth < 860;
   return <div style={{ background: color.ground, minHeight: '100vh', padding: phone ? 16 : 40,
@@ -399,6 +423,7 @@ function Gallery() {
       <SignInPanels phone={phone} />
       <StandPanels phone={phone} />
       <FounderPanels phone={phone} />
+      <OneThingPanels phone={phone} />
       <RichCases />
     </div>
   </div>;

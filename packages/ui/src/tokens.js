@@ -146,12 +146,25 @@ export const air = {
   /* Decorative only, and only at 14px and up: labels and meta. It does not clear
      the contrast floor, so it must never carry a fact someone needs. */
   muted: '#8A94A3',
+  /* Added 23 Dec 2026 from the canvas v94 boards (docs/design-reference/). Both are
+     FILLS AND MARKS, never text: `chip` is the not-yet step circle on the path card,
+     `faint` is the arrow between steps. They sit below every contrast floor by
+     design — an arrow is not read, it is followed — and the gate in
+     presentation-laws.test.js forbids a hex in a surface precisely so values like
+     these have to be named and explained here rather than typed at a call site. */
+  chip: '#EDF1F6',
+  faint: '#C3CBD6',
 };
 
 /* No borders anywhere. Separation is light, not line. */
 export const airShadow = {
   card: '0 2px 6px rgba(40,60,90,.05), 0 10px 28px rgba(40,60,90,.05)',
   pill: '0 1px 4px rgba(40,60,90,.04), 0 6px 18px rgba(40,60,90,.04)',
+  /* An INK pill casts its own shadow, not the whisper: a solid dark fill with a
+     whisper under it reads as printed on, and the v94 boards lift both the active
+     rail circle and Start off the ground. Tinted with the ink, not with the blue. */
+  inkCircle: '0 8px 20px -6px rgba(18,18,20,.4)',
+  inkPill: '0 10px 26px -8px rgba(18,18,20,.4)',
   none: 'none',
 };
 

@@ -105,8 +105,17 @@ So the gauntlet can now be run the way production is built:
 ```bash
 npm run build:sync          # build as Pages builds, then assert the seam is in it
 npm run test:webapp:sync    # the webapp suite against that bundle
-npm run test:layouts:sync   # the gallery against that bundle
 ```
+
+There is deliberately no `test:layouts:sync`. One existed briefly and was wrong:
+`test:layouts` builds `tests/fixtures/teach-gallery.jsx` with esbuild and never
+touches `apps/web/dist`, so `--expect-sync` was reading whatever bundle happened to
+be sitting there. It passed on 23 Dec only because `test:webapp:sync` ran immediately
+before it and left a sync build behind — order-dependent, and reporting a property of
+an artifact the test does not load. The gallery imports `@kampus/ui` directly and
+never imports the sync seam at all, so there is no production configuration for it to
+be in. Removed rather than fixed: a check that can only pass by accident is worse than
+no check.
 
 `scripts/with-sync-env.mjs` maps the untracked `.env` to the `VITE_` names Pages
 sets; `scripts/check-bundle.mjs --expect-sync` fails the run if the vars did not

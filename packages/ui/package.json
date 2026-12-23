@@ -29,7 +29,8 @@
     "./audio-bus": "./src/audio-bus.jsx",
     "./say-it-show-it": "./src/say-it-show-it.jsx",
     "./business-setup": "./src/business-setup.jsx",
-    "./founder": "./src/founder.jsx"
+    "./founder": "./src/founder.jsx",
+    "./home-one": "./src/home-one.jsx"
   },
   "peerDependencies": {
     "react": ">=18"

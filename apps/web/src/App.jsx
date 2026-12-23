@@ -15,6 +15,7 @@ import { toQuizQuestion, recordAnswer, GRADE_WORLDS, bonusPct, payout,
 import { color } from '@kampus/ui/tokens';
 import { Shell } from '@kampus/ui/app';
 import { HomeStack } from '@kampus/ui/home-stack';
+import { OneThingHome } from '@kampus/ui/home-one';
 import { QuizRound } from '@kampus/ui/quiz';
 import { DailyLesson } from '@kampus/ui/lesson';
 import { AssessmentIntro, AssessmentRunner, UnitQuizResults, GradeTestResults } from '@kampus/ui/assessment';
@@ -24,7 +25,7 @@ import { GrownUps } from '@kampus/ui/parents';
 import { BusinessScreen } from '@kampus/ui/business';
 import { businessData, ensureBiz, gatesFor, today as bizToday,
   dailyTick, buySupplies, customersForDay, openDay, closeDay } from './businessData.js';
-import { capabilities, lemonCount, EVENTS } from '@kampus/engine';
+import { capabilities, lemonCount, EVENTS, flagsFor, flagOn } from '@kampus/engine';
 import { PinGate } from '@kampus/ui/pin-gate';
 import { ParentSetup, StudentFirstRun, Doorway } from '@kampus/ui/onboarding';
 import { PlacementIntro, PlacementRunner, PlacementResult } from '@kampus/ui/placement';
@@ -190,6 +191,39 @@ const DEMO_HOME_REWARDS = [
   { id: 'h1', name: 'Pick what we watch tonight', sub: 'One film, your call', cents: 200, icon: '📺' },
   { id: 'h2', name: '30 min extra screen time', sub: 'Any day this week', cents: 150, icon: '⏱' },
 ];
+
+/* The one-thing Home's data (flag `one_thing_home`).
+ *
+ * Deliberately NOT homeStackData with extra keys: the whole point of the screen is
+ * that six of the seven things are gone, and a shaper that still computed the week
+ * plan, the practice list and the folded grade stack would keep paying for them on
+ * every render and invite them back one key at a time.
+ *
+ * `hour` is passed in rather than read inside the component so the greeting is
+ * testable without faking a clock in the browser.
+ */
+function homeOneData(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  const yp = yearProgress(state);
+  return {
+    at: 'play',
+    name: state.name || 'there',
+    hour: new Date().getHours(),
+    bank: state.kredits,
+    grade: state.grade,
+    unit: { unit: yp.unit, units: yp.units },
+    dayLength: (state.dayPlan?.day === today && state.dayPlan?.length) || 'regular',
+    lesson: todayCard(state),
+    /* The path is the screen's only sequencing claim, so step 2 carries the same
+       gate the old StandBand did: the stand opens after the lesson, and saying so
+       here is the band's whole remaining job. */
+    path: [
+      { id: 'lesson', text: 'Finish the lesson', at: state.lessonDoneDay !== today },
+      { id: 'stand', text: 'Open your stand', at: state.lessonDoneDay === today },
+      { id: 'collect', text: `Collect ${state.kredits} Kredits` },
+    ],
+  };
+}
 
 function homeStackData(state) {
   const grade = state.grade;
@@ -412,6 +446,14 @@ export function App() {
   const voiceManifest = useVoiceManifest();
   const deepLink = useRef(typeof location !== 'undefined'
     && ['lesson', 'quiz', 'test', 'rewards', 'parents', 'business', 'placement'].includes(location.hash.slice(1)));
+  /* The per-family feature-flag SNAPSHOT. §0: "controls never move for a family
+     mid-stream." The empty dependency list is the whole mechanism — the flags are
+     read once, when this session opens, and a flag flipped in the dashboard while
+     she is playing cannot rearrange the screen under her hands. It lands at her next
+     start, which is soon enough for a pilot and never disruptive. Do not add `state`
+     to these deps; that would reintroduce exactly what the rule forbids. */
+  const flags = useMemo(() => flagsFor(state.settings), []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [topic, setTopic] = useState(state.lastTopic);
   const [blitzOn, setBlitzOn] = useState(false);
 
@@ -1179,6 +1221,51 @@ export function App() {
       />
     </div>;
   }
+
+  /* §0: controls never move for a family mid-stream. `flags` is a snapshot taken
+     when the session opened (see the useMemo at the top of this component), not a
+     live read, so flipping the flag in the dashboard cannot rearrange the screen
+     under a kid who is already playing. It lands at her next start. */
+  /* NOT wrapped in <Shell>: the board has no top nav, and the rail replaces it.
+     Wrapping would render the NavBar above a screen whose whole premise is that
+     there is one thing on it. */
+  if (flagOn(flags, 'one_thing_home')) return <div style={{ minHeight: '100vh' }}>
+    <OneThingHome
+      data={homeOneData(state)}
+      onEvent={(type, payload) => {
+        if (type === 'start_lesson') {
+          const { day } = currentDay(state);
+          setScreen(day?.type === 'quiz' ? 'quiz' : day?.type === 'test' ? 'test' : 'lesson');
+        }
+        if (type === 'day_length') {
+          const today = new Date().toISOString().slice(0, 10);
+          update(s => { s.dayPlan = { day: today, length: payload }; return s; });
+          const { day } = currentDay(state);
+          append(studentId, { type: 'day_length_chosen',
+            payload: { length: payload, skill: day?.skill || null, unit: day?.unit || null } });
+        }
+        /* The rail is the only navigation on this screen, so it carries what the
+           top nav used to. 'me' is the avatar; Grown-ups is reached from there. */
+        /* The rail is the only navigation on this screen, so it carries what the
+           top nav used to. Three of the four have screens today. HOPE DOES NOT:
+           she is the voice inside a lesson and has no surface of her own, so the
+           button is rendered as the board draws it and reports itself rather than
+           pretending to navigate. Wiring it to a screen that does not exist would
+           have been a dead control on a kid's primary screen; inventing a Hope
+           screen is a design decision that is not mine to make. Flagged in the
+           report; it is the one piece of this board with nowhere to land. */
+        if (type === 'rail') {
+          if (payload.id === 'stand') setScreen('business');
+          if (payload.id === 'bank') setScreen('rewards');
+          if (payload.id === 'me') setScreen('parents');
+          append(studentId, { type: 'rail_tap', payload: { id: payload.id } });
+        }
+        /* The practice link opens the world grid, which is the `play` screen with no
+           topic chosen yet — it is a screen, never a row here. */
+        if (type === 'practice_grid') setScreen('play');
+      }}
+    />
+  </div>;
 
   return <Shell {...shellProps('home')}>
     <HomeStack

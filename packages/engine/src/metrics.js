@@ -70,6 +70,9 @@ export const EVENTS = {
      high skip rate means the offer is landing as a chore, not as ownership. */
   BUSINESS_SETUP_DONE: 'business_setup_done',
   BUSINESS_SETUP_SKIPPED: 'business_setup_skipped',
+  /* The one-thing Home's rail is the only navigation on that screen, so where she
+     goes from it is the only read on whether the rail works. */
+  RAIL_TAP: 'rail_tap',
   /* The placement check. Stored since it shipped and named here only in Dec 2026 —
      found by the reverse guard in event-emitters.test.js, which asks whether every
      event the app WRITES is one the vocabulary knows. These three were not, so

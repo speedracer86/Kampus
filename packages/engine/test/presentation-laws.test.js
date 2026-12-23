@@ -31,6 +31,7 @@ const BOUND = [
   'packages/ui/src/parents.jsx',
   'packages/ui/src/business.jsx',
   'packages/ui/src/onboarding.jsx',
+  'packages/ui/src/home-one.jsx',
 ];
 
 /* Paper is exempt by the spec: receipts, the License and tickets are OBJECTS, not

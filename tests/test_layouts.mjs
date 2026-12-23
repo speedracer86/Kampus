@@ -944,6 +944,144 @@ try {
     await page.close();
   }
 
+  /* ---- the one-thing Home (flag `one_thing_home`) ------------------------
+     Read against docs/design-reference/home-one-thing.html. These assert the
+     THINGS THAT ARE GONE as hard as the things that are there: the whole claim of
+     the screen is that six of seven are absent, and absence is exactly what a
+     check forgets to make. */
+  {
+    const page = await browser.newPage();
+    page.on('pageerror', e => errors.push(`one-thing: ${e.message}`));
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-case="one-thing-home"]');
+    const home = '[data-case="one-thing-home"] ';
+
+    const seen = await page.evaluate((sel) => {
+      const root = document.querySelector(sel);
+      const q = (s) => root.querySelector(s);
+      const txt = (s) => (q(s)?.textContent || '').trim();
+      const css = (s, prop) => { const e = q(s); return e ? getComputedStyle(e)[prop] : null; };
+      return {
+        greeting: txt('[data-greeting]'),
+        subline: txt('[data-subline]'),
+        kredits: txt('[data-kredits-pill]'),
+        label: txt('[data-featured-label]'),
+        title: txt('[data-featured-title]'),
+        caption: txt('[data-featured-caption]'),
+        startText: txt('[data-start-lesson]'),
+        startH: q('[data-start-lesson]')?.getBoundingClientRect().height,
+        startBg: css('[data-start-lesson]', 'backgroundColor'),
+        /* §0's "one primary CTA per screen" is about the CONTENT column. The rail
+           spends ink differently and on purpose: the active circle means "where you
+           are" and the avatar means "you", neither of which is a call to action. An
+           unscoped count found three and called Start a violation — the check was
+           wrong, not the screen. Scoped to main, and the rail's two are asserted
+           separately above by data-rail-active and data-rail-avatar. */
+        inkPills: [...root.querySelectorAll('main button')]
+          .filter(b => getComputedStyle(b).backgroundColor === 'rgb(18, 18, 20)').length,
+        inkInRail: [...root.querySelectorAll('[data-rail-column] button')]
+          .filter(b => getComputedStyle(b).backgroundColor === 'rgb(18, 18, 20)').length,
+        segments: root.querySelector('[data-segments]')?.dataset.segments,
+        done: root.querySelectorAll('[data-segment="done"]').length,
+        todo: root.querySelectorAll('[data-segment="todo"]').length,
+        hatched: /repeating-linear-gradient/.test(css('[data-segment="done"]', 'backgroundImage') || ''),
+        railLabels: [...root.querySelectorAll('[data-rail-label]')].map(e => e.textContent.trim()),
+        railActive: [...root.querySelectorAll('[data-rail]')]
+          .filter(e => e.dataset.railActive === '1').map(e => e.dataset.rail),
+        avatar: txt('[data-rail-avatar]'),
+        steps: [...root.querySelectorAll('[data-path-step]')].map(e => e.textContent.trim()),
+        stepNow: [...root.querySelectorAll('[data-path-step]')]
+          .filter(e => e.dataset.pathNow === '1').map(e => e.dataset.pathStep),
+        pathIsButton: q('[data-path-card]')?.tagName,
+        grade: txt('[data-grade-line]'),
+        practice: txt('[data-free-practice]'),
+        dayOptions: [...root.querySelectorAll('[data-day-option]')].map(e => e.textContent.trim()),
+        borders: [...root.querySelectorAll('*')].filter(e => {
+          const c = getComputedStyle(e);
+          return ['Top', 'Right', 'Bottom', 'Left'].some(side =>
+            parseFloat(c[`border${side}Width`]) > 0 && c[`border${side}Style`] !== 'none');
+        }).length,
+        overweight: [...root.querySelectorAll('*')]
+          .filter(e => Number(getComputedStyle(e).fontWeight) > 600).length,
+        uppercase: [...root.querySelectorAll('*')]
+          .filter(e => getComputedStyle(e).textTransform === 'uppercase').length,
+      };
+    }, home);
+
+    check('the greeting names her and the time of day', seen.greeting === 'Good morning, Talia.', seen.greeting);
+    check('the subline says what today is', /One lesson today/.test(seen.subline), seen.subline);
+    check('the bank shows one number, not a stat pair', seen.kredits === '72 Kredits waiting', seen.kredits);
+    check('the lesson is the featured card', seen.title === 'Multiplication facts', seen.title);
+    check('with its unit named above it', /Today.s lesson · The Market/.test(seen.label), seen.label);
+    check('and the step and minutes beneath', /step 2 of 5 · about 17 minutes/.test(seen.caption), seen.caption);
+
+    check('Start is the single ink pill in the content column', seen.inkPills === 1, `${seen.inkPills} ink pills`);
+    check('and the rail spends ink only on where-you-are and you', seen.inkInRail === 2, `${seen.inkInRail} in rail`);
+    check('Start clears the 56px touch floor', seen.startH >= 56, `${Math.round(seen.startH)}px`);
+    check('Start says Start', seen.startText === 'Start', seen.startText);
+
+    check('five segments, one done', seen.segments === '1/5' && seen.done === 1 && seen.todo === 4,
+      `${seen.segments} · ${seen.done} done / ${seen.todo} todo`);
+    check('a done segment is hatched ink, not a second colour', seen.hatched === true, String(seen.hatched));
+
+    check('the rail labels every circle, always visible', 
+      seen.railLabels.join(',') === 'Play,Stand,Bank,Hope', seen.railLabels.join(','));
+    check('exactly one rail circle is active', seen.railActive.join(',') === 'play', seen.railActive.join(','));
+    check('and the avatar carries her initial', seen.avatar === 'T', seen.avatar);
+
+    check('the path is three steps in order',
+      seen.steps.join(' | ') === '1Finish the lesson | 2Open your stand | 3Collect 72 Kredits',
+      seen.steps.join(' | '));
+    check('with only the current one in ink', seen.stepNow.join(',') === 'lesson', seen.stepNow.join(','));
+    /* The board draws the path card as a div. A tappable card with no affordance is
+       worse on a kid's primary screen than no tap at all. */
+    check('the path card is not a hidden tap target', seen.pathIsButton === 'DIV', seen.pathIsButton);
+
+    check('the grade stack is reduced to one line', /Grade 3 · Unit 1 of 7/.test(seen.grade), seen.grade);
+    check('and practice is a link, not a row of worlds', /Free practice instead/.test(seen.practice), seen.practice);
+    check('the day-length choice is in the card, beside Start',
+      seen.dayOptions.join(',') === 'Quick,Regular,Keep going', seen.dayOptions.join(','));
+
+    /* ---- what must NOT be here ---- */
+    const gone = await page.evaluate((sel) => {
+      const root = document.querySelector(sel);
+      const body = root.textContent;
+      return {
+        grid: root.querySelectorAll('[data-practice-row]').length,
+        week: root.querySelectorAll('[data-week-cell], [data-week-header]').length,
+        stack: root.querySelectorAll('[data-grade-card]').length,
+        band: root.querySelectorAll('[data-stand-band]').length,
+        nav: root.querySelectorAll('nav[data-nav], [data-navbar]').length,
+        weekWord: /this week|Kredits this week/i.test(body),
+      };
+    }, home);
+    check('no practice rows on Home', gone.grid === 0, String(gone.grid));
+    check('no week view on Home', gone.week === 0 && !gone.weekWord, `${gone.week} cells`);
+    check('no grade stack on Home', gone.stack === 0, String(gone.stack));
+    check('no separate stand band — the stand is step 2', gone.band === 0, String(gone.band));
+    check('no top nav', gone.nav === 0, String(gone.nav));
+
+    check('one-thing Home draws no borders', seen.borders === 0, `${seen.borders} bordered elements`);
+    check('one-thing Home spends no weight above 600', seen.overweight === 0, `${seen.overweight} elements`);
+    check('one-thing Home shouts nowhere', seen.uppercase === 0, `${seen.uppercase} elements`);
+
+    /* The empty state the board never draws. */
+    const empty = await page.evaluate(() => {
+      const root = document.querySelector('[data-case="one-thing-empty"]');
+      const txt = (s) => (root.querySelector(s)?.textContent || '').trim();
+      return { greeting: txt('[data-greeting]'), kredits: txt('[data-kredits-pill]'),
+        grade: txt('[data-grade-line]'), steps: [...root.querySelectorAll('[data-path-step]')]
+          .map(e => e.textContent.trim()) };
+    });
+    check('an afternoon greeting says afternoon', empty.greeting === 'Good afternoon, Sam.', empty.greeting);
+    check('a new family sees zero, not a blank', empty.kredits === '0 Kredits waiting', empty.kredits);
+    check('an unplaced grade reads as a dash, never as grade 0',
+      /Grade — · Unit — of —/.test(empty.grade), empty.grade);
+    check('and the path still names all three steps', empty.steps.length === 3, String(empty.steps.length));
+
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();
