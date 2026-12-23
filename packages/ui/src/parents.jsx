@@ -7,7 +7,8 @@
 
    Presentational: every total and every decision comes from @kampus/engine's
    earnings.js; this reports intent through onEvent. */
-import { color, radius, font, numeral, dollars } from './tokens.js';
+import { color, radius, font, numeral, dollars,
+  air, airShadow, airRadius, airType } from './tokens.js';
 import { Button, Kicker, Chip, Toggle } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 import { PilotReport } from './report.jsx';
@@ -23,19 +24,19 @@ export function PillGroup({ options, value, onChange }) {
     {options.map(o => {
       const sel = o.value === value;
       return <button key={String(o.value)} onClick={() => onChange && onChange(o.value)}
-        style={{ ...gBase, border: 'none', cursor: 'pointer', borderRadius: radius.full,
-          padding: '10px 18px', fontSize: 14, fontWeight: 700,
-          background: sel ? color.ink : color.fill, color: sel ? '#fff' : color.ink }}>{o.label}</button>;
+        style={{ ...gBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill,
+          padding: '10px 18px', fontSize: 14, fontWeight: 600,
+          background: sel ? air.ink : air.fill, color: sel ? '#fff' : air.ink }}>{o.label}</button>;
     })}
   </div>;
 }
 
 function SettingRow({ label, sub, children }) {
   return <div style={{ ...gBase, display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap',
-    padding: '20px 0', borderBottom: `1px solid ${color.rule}` }}>
+    padding: '20px 0' }}>
     <div style={{ flex: 1, minWidth: 180 }}>
       <div style={{ fontSize: 17, fontWeight: 600 }}>{label}</div>
-      {sub && <div style={{ fontSize: 13.5, color: color.muted, marginTop: 3 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 3 }}>{sub}</div>}
     </div>
     {children}
   </div>;
@@ -80,9 +81,9 @@ export function AccountRow({ account, onSignOut, onSendLink, onVerifyCode, phone
     {open && canSignIn && <div data-signin style={{ padding: '4px 0 22px' }}>
       <input value={email} onChange={e => { setEmail(e.target.value); setSent(null); }}
         placeholder="you@example.com" inputMode="email" autoComplete="email" aria-label="Your email"
-        style={{ ...gBase, width: '100%', maxWidth: 420, height: 56, borderRadius: radius.full,
-          border: 'none', outline: 'none', background: color.fill, padding: '0 22px',
-          fontSize: 17, color: color.ink }} />
+        style={{ ...gBase, width: '100%', maxWidth: 420, height: 56, borderRadius: airRadius.pill,
+          border: 'none', outline: 'none', background: air.fill, padding: '0 22px',
+          fontSize: 17, color: air.ink }} />
       <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
         {onSendLink && <Button variant="ink" size="sm" disabled={!email.includes('@') || sent === 'working'}
           onClick={() => {
@@ -90,7 +91,7 @@ export function AccountRow({ account, onSignOut, onSendLink, onVerifyCode, phone
             Promise.resolve(onSendLink(email)).then(setSent).catch(() => setSent({ ok: false }));
           }}>{sent === 'working' ? 'Sending…' : 'Email me a link and a code'}</Button>}
       </div>
-      {sent && sent !== 'working' && <p style={{ fontSize: 14, color: color.muted, marginTop: 10 }}>
+      {sent && sent !== 'working' && <p style={{ fontSize: 14, color: air.secondary, marginTop: 10 }}>
         {sent.ok ? `Sent to ${email}. Open the link here, or type the code below.`
           : 'That did not send. Check the address and try again.'}</p>}
       {/* Offered whether or not the send succeeded: a parent may already be
@@ -106,17 +107,17 @@ export function AccountRow({ account, onSignOut, onSendLink, onVerifyCode, phone
 function EarnedRow({ row, overLimit, onApprove, onHold, onUndo, phone }) {
   const closed = row.status !== 'pending';
   return <div style={{ ...gBase, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
-    padding: phone ? '16px 20px' : '18px 32px', borderBottom: `1px solid ${color.rule}` }}>
+    padding: phone ? '16px 20px' : '18px 32px' }}>
     <div style={{ flex: 1, minWidth: 170 }}>
       <div style={{ fontSize: 17, fontWeight: 600 }}>{row.label}</div>
-      <div style={{ fontSize: 13.5, color: color.muted, marginTop: 2 }}>{row.day}</div>
+      <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 2 }}>{row.day}</div>
     </div>
     <div style={{ ...numeral(32), color: color.greenDeep }}>{dollars(row.cents)}</div>
     {closed
       ? <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ ...gBase, background: row.status === 'approved' ? color.greenTint : color.track,
-          color: row.status === 'approved' ? color.greenDeep : color.mutedDeep, borderRadius: radius.full,
-          padding: '6px 13px', fontSize: 13, fontWeight: 700 }}>
+        <span style={{ ...gBase, background: row.status === 'approved' ? color.greenTint : air.track,
+          color: row.status === 'approved' ? color.greenDeep : air.secondaryDeep, borderRadius: airRadius.pill,
+          padding: '6px 13px', fontSize: 13, fontWeight: 600 }}>
           {row.status === 'approved' ? 'Approved' : 'On hold'}</span>
         <Button variant="ghost" size="sm" onClick={() => onUndo(row)}>Undo</Button>
       </div>
@@ -157,11 +158,10 @@ function EarnedRow({ row, overLimit, onApprove, onHold, onUndo, phone }) {
 export function IrlConfirm({ challenge, onPick, phone = false }) {
   const [picked, setPicked] = React.useState(null);
   if (!challenge) return null;
-  return <div data-irl-confirm style={{ padding: phone ? '18px 20px' : '22px 32px',
-    borderTop: `1px solid ${color.rule}` }}>
+  return <div data-irl-confirm style={{ padding: phone ? '18px 20px' : '22px 32px', }}>
     <Kicker style={{ marginBottom: 6 }}>This week's real-world challenge</Kicker>
     <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 4 }}>{challenge.title}</div>
-    <div style={{ fontSize: 15, color: color.muted, marginBottom: 14 }}>How did it go?</div>
+    <div style={{ fontSize: 15, color: air.secondary, marginBottom: 14 }}>How did it go?</div>
     {picked
       ? <div data-irl-picked style={{ fontSize: 15 }}>
           Logged: <strong>{IRL_BY_ID[picked]?.label}</strong>. Thanks — that's the part we can't see.
@@ -193,9 +193,9 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
     ['settings', 'Settings', 0],
   ];
 
-  const sheet = (children) => <div style={{ background: color.surface, borderRadius: radius.sheet, overflow: 'hidden' }}>{children}</div>;
+  const sheet = (children) => <div style={{ background: air.surface, borderRadius: airRadius.sheet, overflow: 'hidden' }}>{children}</div>;
 
-  return <div ref={ref} style={{ ...gBase, background: color.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '36px 48px 48px' }}>
+  return <div ref={ref} style={{ ...gBase, background: air.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '36px 48px 48px' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid',
       gridTemplateColumns: phone ? '1fr' : '340px 1fr', gap: 48, alignItems: 'start' }}>
 
@@ -206,10 +206,10 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
           {/* A way back behind the PIN without leaving the page — the grown-ups
               side should not stay open because nobody found the door. */}
           {onLock && <button onClick={onLock} style={{ ...gBase, border: 'none', cursor: 'pointer',
-            background: color.surface, borderRadius: radius.full, padding: '8px 14px',
-            fontSize: 13, fontWeight: 700, flex: 'none' }}>Lock</button>}
+            background: air.surface, borderRadius: airRadius.pill, padding: '8px 14px',
+            fontSize: 13, fontWeight: 600, flex: 'none' }}>Lock</button>}
         </div>
-        <div style={{ fontSize: 14, color: color.muted, fontWeight: 600 }}>
+        <div style={{ fontSize: 14, color: air.secondary, fontWeight: 600 }}>
           {/* Days played, not a streak: §4 bans the chain on the kid's side, and showing
               a parent one just moves the guilt. */}
           Grade {kid.grade} · day {kid.day}</div>
@@ -219,18 +219,18 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
             because four full-width rows push the week itself below the fold,
             and the week is the thing this screen now opens on. */}
         {phone
-          ? <div style={{ display: 'flex', background: color.surface, borderRadius: radius.full,
+          ? <div style={{ display: 'flex', background: air.surface, borderRadius: airRadius.pill,
             padding: 4, gap: 2, marginTop: 16 }}>
             {TABS.map(([id, label, count]) => <button key={id} onClick={() => setTab(id)}
               style={{ ...gBase, flex: 1, minWidth: 0, border: 'none', cursor: 'pointer',
-                borderRadius: radius.full, padding: '10px 4px', fontSize: 13, fontWeight: tab === id ? 800 : 600,
-                background: tab === id ? color.ink : 'transparent', color: tab === id ? '#fff' : color.ink,
+                borderRadius: airRadius.pill, padding: '10px 4px', fontSize: 13, fontWeight: tab === id ? 800 : 600,
+                background: tab === id ? air.ink : 'transparent', color: tab === id ? '#fff' : air.ink,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {label}
-              {count > 0 && <span style={{ background: tab === id ? 'rgba(255,255,255,.22)' : color.ink,
-                color: '#fff', borderRadius: radius.full, minWidth: 18, padding: '1px 5px',
-                fontSize: 11, fontWeight: 700 }}>{count}</span>}
+              {count > 0 && <span style={{ background: tab === id ? 'rgba(255,255,255,.22)' : air.ink,
+                color: '#fff', borderRadius: airRadius.pill, minWidth: 18, padding: '1px 5px',
+                fontSize: 11, fontWeight: 600 }}>{count}</span>}
             </button>)}
           </div>
           : <div style={{ marginTop: 22 }}>
@@ -239,21 +239,21 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
                 width: '100%', border: 'none', cursor: 'pointer', textAlign: 'left', marginBottom: 6,
                 borderRadius: 16, padding: '13px 16px', fontSize: 16,
                 fontWeight: tab === id ? 800 : 600,
-                background: tab === id ? color.surface : 'transparent', color: color.ink }}>
+                background: tab === id ? air.surface : 'transparent', color: air.ink }}>
               <span>{label}</span>
-              {count > 0 && <span style={{ background: color.ink, color: '#fff', borderRadius: radius.full,
-                minWidth: 22, padding: '2px 8px', fontSize: 12.5, fontWeight: 700, textAlign: 'center' }}>{count}</span>}
+              {count > 0 && <span style={{ background: air.ink, color: '#fff', borderRadius: airRadius.pill,
+                minWidth: 22, padding: '2px 8px', fontSize: 12.5, fontWeight: 600, textAlign: 'center' }}>{count}</span>}
             </button>)}
           </div>}
 
-        <div style={{ background: color.surface, borderRadius: 16, padding: 18, marginTop: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 700, marginBottom: 8 }}>
+        <div style={{ background: air.surface, borderRadius: 16, padding: 18, marginTop: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>
             <span>Weekly limit</span><span>{dollars(used)} of {dollars(cap)}</span>
           </div>
-          <div style={{ height: 8, borderRadius: 4, background: color.track, overflow: 'hidden' }}>
+          <div style={{ height: 8, borderRadius: 4, background: air.track, overflow: 'hidden' }}>
             <div style={{ width: `${cap ? Math.min(100, (used / cap) * 100) : 0}%`, height: '100%', background: color.greenDeep }} />
           </div>
-          <div style={{ fontSize: 13, color: color.muted, marginTop: 10 }}>Paid for effort. Never for scores.</div>
+          <div style={{ fontSize: 13, color: air.secondary, marginTop: 10 }}>Paid for effort. Never for scores.</div>
         </div>
       </div>
 
@@ -266,13 +266,13 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
               onApprove={r => onEvent('approve_earning', r)}
               onHold={r => onEvent('hold_earning', r)}
               onUndo={r => onEvent('undo_earning', r)} />)
-            : <div style={{ padding: phone ? '0 20px 18px' : '0 32px 22px', fontSize: 15, color: color.muted }}>
+            : <div style={{ padding: phone ? '0 20px 18px' : '0 32px 22px', fontSize: 15, color: air.secondary }}>
               Nothing waiting. New effort shows up here.</div>}
 
           <div style={{ padding: phone ? '16px 20px 6px' : '18px 32px 6px' }}><Kicker>Asks</Kicker></div>
           {(d.asks || []).length
             ? (d.asks || []).map(a => <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 16,
-              flexWrap: 'wrap', padding: phone ? '16px 20px' : '18px 32px', borderBottom: `1px solid ${color.rule}` }}>
+              flexWrap: 'wrap', padding: phone ? '16px 20px' : '18px 32px' }}>
               <div style={{ flex: 1, minWidth: 170, fontSize: 17, fontWeight: 600 }}>{a.label}</div>
               <div style={{ ...numeral(32) }}>{dollars(a.cents)}</div>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -280,7 +280,7 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
                 <Button variant="ink" size="sm" onClick={() => onEvent('approve_ask', a)}>Say yes</Button>
               </div>
             </div>)
-            : <div style={{ padding: phone ? '0 20px 18px' : '0 32px 22px', fontSize: 15, color: color.muted }}>
+            : <div style={{ padding: phone ? '0 20px 18px' : '0 32px 22px', fontSize: 15, color: air.secondary }}>
               No asks waiting.</div>}
 
           <div style={{ padding: phone ? '16px 20px' : '18px 32px' }}>
@@ -295,24 +295,24 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
             onShare={() => onEvent('share_week', { week: d.report?.week })} />
             <IrlConfirm challenge={d.challenge} onPick={(outcome) =>
               onEvent('field_submitted', { assignment: d.challenge?.id, outcome })} phone={phone} /></>
-          : sheet(<div style={{ padding: phone ? '20px' : '26px 32px', fontSize: 15, color: color.muted }}>
+          : sheet(<div style={{ padding: phone ? '20px' : '26px 32px', fontSize: 15, color: air.secondary }}>
             No week to show yet.</div>))}
 
         {tab === 'progress' && <>
           <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : 'repeat(3, 1fr)', gap: 14, marginBottom: 22 }}>
-            {(d.stats || []).map(st => <div key={st.label} style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+            {(d.stats || []).map(st => <div key={st.label} style={{ background: air.fill, borderRadius: airRadius.card, padding: 22 }}>
               <Kicker style={{ marginBottom: 8 }}>{st.label}</Kicker>
               <div style={{ ...numeral(40) }}>{st.value}</div>
             </div>)}
           </div>
           {sheet((d.progress || []).map(w => <div key={w.topic} style={{ display: 'flex', alignItems: 'center', gap: 16,
-            flexWrap: 'wrap', padding: phone ? '16px 20px' : '18px 32px', borderBottom: `1px solid ${color.rule}` }}>
-            <span style={{ width: 10, height: 10, borderRadius: radius.full, background: w.color, flex: 'none' }} />
+            flexWrap: 'wrap', padding: phone ? '16px 20px' : '18px 32px' }}>
+            <span style={{ width: 10, height: 10, borderRadius: airRadius.pill, background: w.color, flex: 'none' }} />
             <div style={{ flex: 1, minWidth: 170 }}>
               <div style={{ fontSize: 17, fontWeight: 600 }}>{w.name}</div>
-              <div style={{ fontSize: 13.5, color: color.muted, marginTop: 2 }}>unit {w.unit} of 7</div>
+              <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 2 }}>unit {w.unit} of 7</div>
             </div>
-            <span style={{ fontSize: 14, fontWeight: 700, color: color.muted }}>Grade {w.placement}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: air.secondary }}>Grade {w.placement}</span>
             <VerdictPill verdict={w.verdict} />
           </div>))}
         </>}

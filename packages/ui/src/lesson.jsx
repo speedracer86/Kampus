@@ -9,7 +9,8 @@
    teach content and pricing all arrive as props, and everything the backend
    needs leaves through onEvent (answer, teach_used, move_complete, reteach,
    lesson_complete). No timer appears anywhere — the lesson is untimed by rule. */
-import { color, type, radius, font, numeral, dollars } from './tokens.js';
+import { color, type, radius, font, numeral, dollars,
+  air, airShadow, airRadius, airType } from './tokens.js';
 import { Button, Kicker, Blob } from './primitives.jsx';
 import { useWidth, speak } from './util.jsx';
 import { Question, rich, richWords, plainSpeech } from './question.jsx';
@@ -62,26 +63,26 @@ export function LessonSpine({ moves, active, progress, earned, tokensLeft, onJum
         return <button key={m.id} onClick={() => onJump && onJump(mi)} style={{ ...lBase, border: 'none', background: 'none',
           padding: 0, textAlign: 'left', cursor: onJump ? 'pointer' : 'default' }}>
           {!phone && <>
-            <div style={{ fontSize: 13, fontWeight: 800, color: isCurrent ? color.ink : color.muted }}>{MOVE_LABEL[m.id]}</div>
-            <div style={{ fontSize: 11.5, color: color.muted, marginBottom: 7 }}>{m.meta || ''}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: isCurrent ? air.ink : air.secondary }}>{MOVE_LABEL[m.id]}</div>
+            <div style={{ fontSize: 11.5, color: air.secondary, marginBottom: 7 }}>{m.meta || ''}</div>
           </>}
           <div style={{ display: 'flex', gap: 3 }}>
             {Array.from({ length: segs }, (_, i) => <span key={i} style={{ flex: 1, height: 6, borderRadius: 3,
-              background: i < done ? color.green : isCurrent && i === done ? color.ink : color.todo }} />)}
+              background: i < done ? color.green : isCurrent && i === done ? air.ink : air.track }} />)}
           </div>
         </button>;
       })}
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ ...lBase, background: color.greenTint, color: color.greenDeep, borderRadius: radius.full,
-        padding: '7px 13px', fontSize: 13, fontWeight: 700 }}>+${earned} today</span>
-      <span style={{ ...lBase, display: 'inline-flex', alignItems: 'center', gap: 6, background: color.surface,
-        borderRadius: radius.full, padding: '7px 13px', fontSize: 13, fontWeight: 700 }}>
+      <span style={{ ...lBase, background: color.greenTint, color: color.greenDeep, borderRadius: airRadius.pill,
+        padding: '7px 13px', fontSize: 13, fontWeight: 600 }}>+${earned} today</span>
+      <span style={{ ...lBase, display: 'inline-flex', alignItems: 'center', gap: 6, background: air.surface,
+        borderRadius: airRadius.pill, padding: '7px 13px', fontSize: 13, fontWeight: 600 }}>
         Teach Tokens
-        {Array.from({ length: 3 }, (_, i) => <i key={i} style={{ width: 9, height: 9, borderRadius: radius.full,
-          background: i < tokensLeft ? color.gold : 'transparent', boxShadow: i < tokensLeft ? 'none' : `inset 0 0 0 1.5px ${color.ink}` }} />)}
+        {Array.from({ length: 3 }, (_, i) => <i key={i} style={{ width: 9, height: 9, borderRadius: airRadius.pill,
+          background: i < tokensLeft ? color.gold : 'transparent', boxShadow: i < tokensLeft ? 'none' : `inset 0 0 0 1.5px ${air.ink}` }} />)}
       </span>
-      <span style={{ ...lBase, background: color.surface, borderRadius: radius.full, padding: '7px 13px', fontSize: 13, fontWeight: 700 }}>Untimed</span>
+      <span style={{ ...lBase, background: air.surface, borderRadius: airRadius.pill, padding: '7px 13px', fontSize: 13, fontWeight: 600 }}>Untimed</span>
     </div>
   </div>;
 }
@@ -141,17 +142,17 @@ export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', 
       return <button key={i} onClick={() => i <= at && setAt(i)} style={{ ...lBase, display: 'flex', gap: 14, width: '100%',
         textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: i <= at ? 'pointer' : 'default' }}>
         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 'none' }}>
-          <span style={{ width: 24, height: 24, borderRadius: radius.full, display: 'grid', placeItems: 'center',
-            fontSize: 13, fontWeight: 800, color: isDone ? '#fff' : color.ink,
+          <span style={{ width: 24, height: 24, borderRadius: airRadius.pill, display: 'grid', placeItems: 'center',
+            fontSize: 13, fontWeight: 600, color: isDone ? '#fff' : air.ink,
             background: isDone ? color.green : 'transparent',
-            boxShadow: isDone ? 'none' : `inset 0 0 0 ${isNow ? 2 : 1.5}px ${isNow ? color.ink : 'rgba(35,37,43,.22)'}` }}>
+            boxShadow: isDone ? 'none' : `inset 0 0 0 ${isNow ? 2 : 1.5}px ${isNow ? air.ink : 'rgba(35,37,43,.22)'}` }}>
             {isDone ? '✓' : ''}</span>
           {i < steps.length - 1 && <span style={{ width: 1.5, flex: 1, minHeight: 26, background: 'rgba(35,37,43,.14)' }} />}
         </span>
         <span style={{ paddingBottom: 18 }}>
-          <span style={{ display: 'block', fontSize: 20, fontWeight: 700, color: isNow || isDone ? color.ink : color.muted }}>
+          <span style={{ display: 'block', fontSize: 20, fontWeight: 600, color: isNow || isDone ? air.ink : air.secondary }}>
             {s.title || s.verb || `Step ${i + 1}`}</span>
-          {isDone && s.takeaway && <span style={{ display: 'block', fontSize: 17, fontWeight: 400, color: color.muted, marginTop: 4 }}>{s.takeaway}</span>}
+          {isDone && s.takeaway && <span style={{ display: 'block', fontSize: 17, fontWeight: 400, color: air.secondary, marginTop: 4 }}>{s.takeaway}</span>}
         </span>
       </button>;
     })}
@@ -201,14 +202,14 @@ export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', 
   const sheetPad = phone ? '20px 16px' : '32px 40px';
   const voiced = useScript({
     lines: sayLines || [], clips, meta: clipMeta, muted, phone,
-    mode, worldColor: worldColor || color.ink, blobDir, voiceRate, onRate, onMuted,
+    mode, worldColor: worldColor || air.ink, blobDir, voiceRate, onRate, onMuted,
     speak, fallbackText: step?.speak || step?.prompt,
     onCue: (name, i) => {
       setCue(c => ({ name, nonce: c.nonce + 1 }));
       onEvent('speak_line', { cue: name, index: i, step: at });
     },
   });
-  const body = <div style={{ background: color.surface, borderRadius: radius.sheet, padding: 0, overflow: 'hidden' }}>
+  const body = <div style={{ background: air.surface, borderRadius: airRadius.sheet, padding: 0, overflow: 'hidden' }}>
     {voiced.bar}
     <div style={{ padding: sheetPad }}>
     {voiced.script}
@@ -218,9 +219,9 @@ export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', 
         draw the eye and change nothing. */}
     <h2 style={{ fontSize: headlineSize,
       fontWeight: 600, letterSpacing: '-.025em', lineHeight: 1.2, margin: '0 0 22px',
-      background: cue.name === 'prompt' ? (color.goldTint || '#FBF3E4') : 'transparent',
-      borderRadius: radius.sm, transition: 'background .3s',
-      boxShadow: cue.name === 'prompt' ? '0 0 0 8px ' + (color.goldTint || '#FBF3E4') : 'none' }}>{step?.prompt}</h2>
+      background: cue.name === 'prompt' ? color.goldTint : 'transparent',
+      borderRadius: airRadius.row, transition: 'background .3s',
+      boxShadow: cue.name === 'prompt' ? '0 0 0 8px ' + color.goldTint : 'none' }}>{step?.prompt}</h2>
     {/* THE WORKED ANIMATION (§0c). It illustrates the step's own number and sits
         between the prompt and the work, because it is what the prompt just said
         happening. Drawn only where the bank authored one: a step without `stage`
@@ -239,7 +240,7 @@ export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', 
     {/* The takeaway band only opens once the step is actually solved. */}
     {canNext && step?.takeaway && <TakeawayBand note={step.takeaway} written={notes.includes(step.takeaway)}
       lit={cue.name === 'takeaway'} onWrite={writeNote} phone={phone} />}
-    <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 28, paddingTop: 20, borderTop: `1px solid ${color.rule}` }}>
+    <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 28, paddingTop: 20 }}>
       <Button variant="outline" size="sm" disabled={at === 0} onClick={() => setAt(a => Math.max(0, a - 1))}>Back</Button>
       <Button variant="ink" size="sm" disabled={!canNext} onClick={() => {
         onEvent('teach_step', { index: at, id: step?.id });
@@ -262,8 +263,8 @@ export function SnagReveal({ sn, shown, onReveal, phone, sweep, mode = 'c', worl
   blobDir = '/blobs/', muted = false, onRate, onMuted }) {
   const [localQuiet, setLocalQuiet] = React.useState(false);
   const quiet = muted || localQuiet;
-  return <div style={{ ...lBase, background: color.surface, borderRadius: radius.sheet, padding: 0, overflow: 'hidden' }}>
-    <VoiceBar mode={mode} phone={phone} worldColor={worldColor || color.ink} blobDir={blobDir}
+  return <div style={{ ...lBase, background: air.surface, borderRadius: airRadius.sheet, padding: 0, overflow: 'hidden' }}>
+    <VoiceBar mode={mode} phone={phone} worldColor={worldColor || air.ink} blobDir={blobDir}
       speaking={!!sweep?.speaking} muted={quiet}
       onPlay={() => {
         if (quiet) { setLocalQuiet(false); onMuted?.(false); }
@@ -277,12 +278,12 @@ export function SnagReveal({ sn, shown, onReveal, phone, sweep, mode = 'c', worl
     <h2 style={{ fontSize: phone ? 24 : 34, fontWeight: 600, letterSpacing: '-.025em', lineHeight: 1.25, margin: 0 }}>
       {rich(sn.q, sweep && sweep.word >= 0 ? sweep : undefined)}</h2>
     {shown
-      ? <div style={{ marginTop: 22, background: color.greenTint, borderRadius: radius.dayCell, padding: phone ? '16px 18px' : '20px 24px' }}>
+      ? <div style={{ marginTop: 22, background: color.greenTint, borderRadius: airRadius.row, padding: phone ? '16px 18px' : '20px 24px' }}>
         <Kicker style={{ marginBottom: 6 }}>What it was</Kicker>
         <div style={{ fontSize: phone ? 26 : 34, fontWeight: 600, color: color.greenDeep }}>{sn.ans}</div>
       </div>
       : <>
-        <p style={{ fontSize: 17, color: color.muted, lineHeight: 1.5, marginTop: 16 }}>
+        <p style={{ fontSize: 17, color: air.secondary, lineHeight: 1.5, marginTop: 16 }}>
           Say it out loud or just think it. Then look — this one is not marked.</p>
         <Button variant="outline" style={{ marginTop: 18 }} onClick={onReveal}>Show me what it was</Button>
       </>}
@@ -328,13 +329,13 @@ function MoveHost({ intro, voice, mode = 'c', muted = false, autoNarrate = true,
   return <div data-move-host style={{ ...lBase, display: 'flex', alignItems: 'center', gap: 12,
     marginBottom: phone ? 14 : 18, flexWrap: 'wrap' }}>
     {mode !== 'c' && <button onClick={() => play()} aria-label="Hear it again" style={{ ...lBase, border: 'none',
-      padding: 0, cursor: 'pointer', width: 44, height: 44, flex: 'none', borderRadius: radius.full,
-      background: worldColor || color.ink, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+      padding: 0, cursor: 'pointer', width: 44, height: 44, flex: 'none', borderRadius: airRadius.pill,
+      background: worldColor || air.ink, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
       <Blob name="Singing" size={34} dir={blobDir} /></button>}
     <div style={{ fontSize: phone ? 15 : 16.5, fontWeight: 600, lineHeight: 1.4, flex: 1, minWidth: 220 }}>
       {line.speaking && line.word >= 0
         ? <SweptLine plan={line.plan} word={line.word} />
-        : <span style={{ color: line.speaking ? color.ink : color.muted }}>{intro.say}</span>}
+        : <span style={{ color: line.speaking ? air.ink : air.secondary }}>{intro.say}</span>}
     </div>
   </div>;
 }
@@ -400,9 +401,9 @@ function SnagScreen({ sn, intro, pickable, snagTried, onAttempt, onReveal, phone
 
   return <>
     {!!intro?.say && <div style={{ ...lBase, fontSize: phone ? 15 : 16.5, fontWeight: 600,
-      lineHeight: 1.4, marginBottom: 12, color: color.muted }}>
+      lineHeight: 1.4, marginBottom: 12, color: air.secondary }}>
       {rich(intro.say, on(0, introWords.length))}</div>}
-    <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 22 : 32, marginBottom: 18 }}>
+    <div style={{ background: air.surface, borderRadius: airRadius.sheet, padding: phone ? 22 : 32, marginBottom: 18 }}>
       <Kicker style={{ marginBottom: 10 }}>The snag</Kicker>
       <p style={{ fontSize: phone ? 18 : 22, lineHeight: 1.45, margin: 0 }}>
         {rich(sn.scene, on(introWords.length, leadWords))}</p>
@@ -454,10 +455,10 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
   // `row.3` means the third row, 1-based, as the bank's cue vocabulary has it.
   const litRow = /^row\.\d+$/.test(cue.name || '') ? Number(cue.name.slice(4)) - 1 : -1;
   const litTitle = cue.name === 'prompt';
-  const held = color.goldTint || '#FBF3E4';
+  const held = color.goldTint;
   const voiced = useScript({
     lines: lines || [], clips, meta: clipMeta, muted, phone, mode,
-    worldColor: worldColor || color.ink, blobDir, voiceRate, onRate, onMuted,
+    worldColor: worldColor || air.ink, blobDir, voiceRate, onRate, onMuted,
     speak, fallbackText: teach.speak || teach.title,
     onCue: (name, i) => {
       setCue(c => ({ name, nonce: c.nonce + 1 }));
@@ -466,26 +467,26 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
   });
 
   const pad = phone ? '22px 16px' : '36px 40px';
-  return <div style={{ ...lBase, background: color.surface, borderRadius: radius.sheet, padding: 0, overflow: 'hidden' }}>
+  return <div style={{ ...lBase, background: air.surface, borderRadius: airRadius.sheet, padding: 0, overflow: 'hidden' }}>
     {voiced.bar}
     <div style={{ padding: pad }}>
     <Kicker style={{ marginBottom: 10 }}>{teach.kicker || 'New idea'}</Kicker>
     <h2 data-reteach-title data-lit={litTitle ? 'yes' : 'no'}
       style={{ fontSize: phone ? 28 : 40, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 10px',
-        background: litTitle ? held : 'transparent', borderRadius: radius.sm, transition: 'background .3s',
+        background: litTitle ? held : 'transparent', borderRadius: airRadius.row, transition: 'background .3s',
         boxShadow: litTitle ? `0 0 0 8px ${held}` : 'none' }}>{teach.title}</h2>
-    {teach.lede && <p style={{ fontSize: 18, lineHeight: 1.5, color: color.muted, margin: '0 0 24px' }}>{teach.lede}</p>}
+    {teach.lede && <p style={{ fontSize: 18, lineHeight: 1.5, color: air.secondary, margin: '0 0 24px' }}>{teach.lede}</p>}
     {voiced.script}
     {/* Same stage, same rule: the bank authors it or there isn't one. */}
     {teach.stage && <TeachStage stage={teach.stage} index={0} phone={phone} />}
-    <div style={{ borderTop: `1px solid ${color.rule}` }}>
+    <div>
       {(teach.rows || []).map((r, i, all) => <div key={i} data-reteach-row={i + 1}
         data-lit={i === litRow ? 'yes' : 'no'} style={{ display: 'flex', alignItems: 'baseline', gap: 18,
-          justifyContent: 'space-between', padding: '16px 0', borderBottom: `1px solid ${color.rule}`,
+          justifyContent: 'space-between', padding: '16px 0',
           background: i === litRow ? held : 'transparent', transition: 'background .3s' }}>
         <span style={{ ...numeral(40), flex: 'none', minWidth: 90 }}>{r.lead}</span>
         <span style={{ fontSize: 17, fontWeight: 600, flex: 1 }}>{r.how}</span>
-        <span style={{ ...numeral(40), color: i === all.length - 1 ? color.greenDeep : color.ink }}>{r.value}</span>
+        <span style={{ ...numeral(40), color: i === all.length - 1 ? color.greenDeep : air.ink }}>{r.value}</span>
       </div>)}
     </div>
     <div style={{ marginTop: 26 }}><Button variant="ink" onClick={onContinue}>{label}</Button></div>
@@ -532,18 +533,18 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
         // how a kid learns the screen does not really know what she did.
         const did = through == null || i < through;
         return <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-          <span style={{ width: 24, height: 24, borderRadius: radius.full,
+          <span style={{ width: 24, height: 24, borderRadius: airRadius.pill,
             background: did ? color.green : 'transparent', color: '#fff',
-            boxShadow: did ? 'none' : `inset 0 0 0 2px ${color.locked}`,
-            display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800 }}>{did ? '✓' : ''}</span>
-          <span style={{ fontSize: 17, fontWeight: 600, color: did ? color.ink : color.muted }}>{MOVE_LABEL[m.id]}</span>
+            boxShadow: did ? 'none' : `inset 0 0 0 2px ${air.track}`,
+            display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 600 }}>{did ? '✓' : ''}</span>
+          <span style={{ fontSize: 17, fontWeight: 600, color: did ? air.ink : air.secondary }}>{MOVE_LABEL[m.id]}</span>
         </div>;
       })}
     </div>
-    <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 22 : 32, marginTop: phone ? 20 : 0 }}>
-      <h2 style={{ fontSize: phone ? 28 : 40, fontWeight: 700, letterSpacing: '-.025em', margin: '0 0 10px' }}>
+    <div style={{ background: air.surface, borderRadius: airRadius.sheet, padding: phone ? 22 : 32, marginTop: phone ? 20 : 0 }}>
+      <h2 style={{ fontSize: phone ? 28 : 40, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 10px' }}>
         You&rsquo;re done for today.</h2>
-      <p style={{ fontSize: 16, lineHeight: 1.45, color: color.ink, margin: '0 0 6px' }}>
+      <p style={{ fontSize: 16, lineHeight: 1.45, color: air.ink, margin: '0 0 6px' }}>
         {order ? <>You filled {order}{learned ? ' and ' : '.'}</> : null}
         {learned ? <>{order ? 'learned ' : 'You learned '}{learned}.</> : null}
         {!order && !learned ? <>You finished everything today asked for.</> : null}
@@ -552,15 +553,15 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
           described as waiting, never as owed, behind or left over — "nothing
           accumulates as overdue" has to be true in the words too, or the feature
           hands her the guilt it was built to remove. */}
-      {partial && <p style={{ fontSize: 16, lineHeight: 1.45, color: color.ink, margin: '0 0 6px' }}>
+      {partial && <p style={{ fontSize: 16, lineHeight: 1.45, color: air.ink, margin: '0 0 6px' }}>
         You chose a short one, and you did it. The rest of this lesson is waiting
         for you — it is not late and it is not piling up.</p>}
       {/* The sentence the whole screen exists for. Stopping is safe: she does
           not have to hold her place in her head overnight. */}
-      <p style={{ fontSize: 16, lineHeight: 1.45, color: color.muted, margin: '0 0 24px' }}>
+      <p style={{ fontSize: 16, lineHeight: 1.45, color: air.secondary, margin: '0 0 24px' }}>
         Your work is saved.</p>
       <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : '1fr 1fr', gap: 14 }}>
-        <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+        <div style={{ background: air.fill, borderRadius: airRadius.card, padding: 22 }}>
           <Kicker style={{ marginBottom: 8 }}>Kredits today</Kicker>
           <div style={{ ...numeral(56), color: color.greenDeep }}>
             <CountUp value={earned} from={0} format={(v) => `+$${v}`} reduced={reduced} /></div>
@@ -569,17 +570,17 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
             has not got and nobody owes her. It names what is actually true instead:
             the pay is still ahead of her, on the part she has not done. */}
         {partial
-          ? <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+          ? <div style={{ background: air.fill, borderRadius: airRadius.card, padding: 22 }}>
             <Kicker style={{ marginBottom: 8 }}>Real reward</Kicker>
             <div style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35, marginTop: 4 }}>
               Still to come</div>
-            <div style={{ fontSize: 13.5, color: color.muted, marginTop: 6 }}>
+            <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 6 }}>
               {dollars(rewardCents)} when you finish this lesson</div>
           </div>
-          : <div style={{ background: color.fill, borderRadius: radius.lg, padding: 22 }}>
+          : <div style={{ background: air.fill, borderRadius: airRadius.card, padding: 22 }}>
             <Kicker style={{ marginBottom: 8 }}>Real reward</Kicker>
             <div style={{ ...numeral(56) }}>{dollars(rewardCents)}</div>
-            <div style={{ fontSize: 13.5, color: color.muted, marginTop: 6 }}>Waiting on a grown-up</div>
+            <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 6 }}>Waiting on a grown-up</div>
           </div>}
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 26, flexWrap: 'wrap' }}>
@@ -821,7 +822,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
     if (!readiness.playable) onEvent('lesson_empty', { reason: 'assembled empty', missing: readiness.missing });
   }, [readiness.playable]);
 
-  const frame = (children) => <div ref={ref} style={{ ...lBase, background: color.ground, minHeight: '100%', padding: phone ? '18px 16px 40px' : '28px 48px 56px' }}>
+  const frame = (children) => <div ref={ref} style={{ ...lBase, background: air.ground, minHeight: '100%', padding: phone ? '18px 16px 40px' : '28px 48px 56px' }}>
     <div style={{ maxWidth: 1180, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 10 }}>
         {/* "Exit" said nothing about what happened to her work, and in fact threw it
@@ -830,10 +831,10 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
         {(onBreak || onExit) && <button data-break onClick={() => {
           if (onBreak && phase !== 'done') onBreak(snapRef.current());
           else onExit?.();
-        }} style={{ ...lBase, border: 'none', cursor: 'pointer', background: color.surface,
-          borderRadius: radius.full, padding: '8px 16px', fontSize: 13, fontWeight: 700 }}>
+        }} style={{ ...lBase, border: 'none', cursor: 'pointer', background: air.surface,
+          borderRadius: airRadius.pill, padding: '8px 16px', fontSize: 13, fontWeight: 600 }}>
           {onBreak && phase !== 'done' ? 'Take a break' : 'Exit'}</button>}
-        <span style={{ fontSize: 13, fontWeight: 700, color: color.muted }}>{lesson.unit}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: air.secondary }}>{lesson.unit}</span>
       </div>
       {phase !== 'done' && <div style={{ marginBottom: phone ? 20 : 30 }}>
         <LessonSpine moves={moves} active={at} progress={progress} earned={earned} tokensLeft={tokensLeft}
@@ -844,11 +845,11 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   </div>;
 
   if (!readiness.playable || phase === 'empty') return frame(
-    <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 24 : 36, maxWidth: 560 }}>
+    <div style={{ background: air.surface, borderRadius: airRadius.sheet, padding: phone ? 24 : 36, maxWidth: 560 }}>
       <Kicker style={{ marginBottom: 10 }}>Back in a moment</Kicker>
       <h2 style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 12px' }}>
         This lesson is being restocked.</h2>
-      <p style={{ fontSize: 17, lineHeight: 1.5, color: color.muted, margin: '0 0 24px' }}>
+      <p style={{ fontSize: 17, lineHeight: 1.5, color: air.secondary, margin: '0 0 24px' }}>
         Nothing you did wrong — today's questions didn't come through. Try free practice
         while we sort it, and this one will be here tomorrow.</p>
       <Button variant="ink" onClick={onExit}>Back to Today</Button>
@@ -859,14 +860,14 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
      panel, which is what actually guarantees the silence: MoveHost speaks from its
      own mount effect, so a hidden-but-mounted move would still talk. */
   if (held) return frame(
-    <div data-resume style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 24 : 36, maxWidth: 560 }}>
+    <div data-resume style={{ background: air.surface, borderRadius: airRadius.sheet, padding: phone ? 24 : 36, maxWidth: 560 }}>
       <Kicker style={{ marginBottom: 10 }}>Welcome back</Kicker>
       <h2 style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 12px' }}>
         Your work is right where you left it.</h2>
-      <p style={{ fontSize: 17, lineHeight: 1.5, color: color.muted, margin: '0 0 10px' }}>
+      <p style={{ fontSize: 17, lineHeight: 1.5, color: air.secondary, margin: '0 0 10px' }}>
         You kept everything you earned{earned > 0 ? <> — {earned} Kredits so far</> : null}.
       </p>
-      <p style={{ fontSize: 17, lineHeight: 1.5, color: color.muted, margin: '0 0 24px' }}>
+      <p style={{ fontSize: 17, lineHeight: 1.5, color: air.secondary, margin: '0 0 24px' }}>
         Pick up where you stopped, or hear that step again?</p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <Button variant="ink" data-resume-go onClick={() => {
@@ -916,7 +917,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
         onAttempt={() => { onEvent('snag_attempt', { move: move.id }); setSnagTried(true); }}
         onReveal={() => { onEvent('snag_attempt', { move: move.id, revealed: true }); setSnagTried(true); }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 20 }}>
-        <span style={{ fontSize: 16, color: color.muted, flex: 1, minWidth: 220 }}>
+        <span style={{ fontSize: 16, color: air.secondary, flex: 1, minWidth: 220 }}>
           {snagTried ? 'You don’t have the move for this one yet. Here it is.' : 'Have a go. It costs nothing either way.'}</span>
         <Button variant="ink" onClick={() => { onEvent('snag_done', { move: move.id }); setPhase('teach'); }}>
           {snagTried ? 'Show me the move →' : 'Skip to the move →'}</Button>
@@ -937,7 +938,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
     voice={{ manifest: voiceManifest, base: voiceBase, skill: lesson.skill }}
     onContinue={() => { setFresh(true); setQi(0); resetUi(); setPhase('run'); }} />);
 
-  if (!q) return frame(<div style={{ fontSize: 17, color: color.muted }}>Nothing to practise here.</div>);
+  if (!q) return frame(<div style={{ fontSize: 17, color: air.secondary }}>Nothing to practise here.</div>);
 
   return frame(<>
     {host(move.intro)}

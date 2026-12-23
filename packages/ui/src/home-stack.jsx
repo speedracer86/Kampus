@@ -6,7 +6,8 @@
 
    Stateless apart from the Today/Week switch; everything else arrives as data and
    leaves through onEvent. */
-import { color, type, radius, shadow, font, numeral, money, signed, purpleFor, graduation, earlierGrades } from './tokens.js';
+import { color, type, radius, shadow, font, numeral, money, signed, purpleFor, graduation, earlierGrades,
+  air, airShadow, airRadius, airType } from './tokens.js';
 import { Kicker, Chip, PillLabel, Blob } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 
@@ -26,21 +27,21 @@ export function GradeStack({ grades = [], earlier, onPick, phone }) {
   /* The folded card for grades she placed past. It is NOT the purple ramp: those are
      Licenses she earned, and showing five of them for work she skipped would be a
      lie about her record (Task 3). */
-  const earlierCard = earlier && <div style={{ ...hBase, background: earlierGrades, color: color.ink,
-    borderRadius: `${radius.gradeCard}px ${radius.gradeCard}px 0 0`, padding: '20px', marginBottom: -14,
+  const earlierCard = earlier && <div style={{ ...hBase, background: earlierGrades, color: air.ink,
+    borderRadius: `${airRadius.card}px ${airRadius.card}px 0 0`, padding: '20px', marginBottom: -14,
     position: 'relative', zIndex: grades.length + 1, boxShadow: shadow.stackTop, cursor: 'pointer' }}
     onClick={() => setFoldOpen(o => !o)}>
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
       <span style={{ ...numeral(phone ? 30 : 38) }}>{earlier.range}</span>
-      <span style={{ fontSize: 12.5, fontWeight: 700, opacity: .7 }}>{foldOpen ? 'Hide' : 'Review anytime'}</span>
+      <span style={{ fontSize: 12.5, fontWeight: 600, opacity: .7 }}>{foldOpen ? 'Hide' : 'Review anytime'}</span>
     </div>
     <div style={{ fontSize: 13.5, fontWeight: 600, opacity: .75, marginTop: 4 }}>Earlier grades</div>
     {foldOpen && <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {earlier.grades.map(g => <button key={g} onClick={(e) => { e.stopPropagation(); onPick && onPick({ grade: g, state: 'placed' }); }}
         style={{ ...hBase, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
           background: 'rgba(255,255,255,.75)', border: 'none', borderRadius: radius.md, padding: '10px 14px',
-          fontSize: 14.5, fontWeight: 700, cursor: 'pointer', color: color.ink }}>
-        <span>Grade {g}</span><span style={{ fontSize: 12.5, fontWeight: 700, opacity: .7 }}>Review</span>
+          fontSize: 14.5, fontWeight: 600, cursor: 'pointer', color: air.ink }}>
+        <span>Grade {g}</span><span style={{ fontSize: 12.5, fontWeight: 600, opacity: .7 }}>Review</span>
       </button>)}
     </div>}
   </div>;
@@ -56,16 +57,16 @@ export function GradeStack({ grades = [], earlier, onPick, phone }) {
       const last = i === grades.length - 1;
       const bg = graduated ? graduation
         : passed ? purpleFor(passedSoFar(i))
-          : current ? color.ink
-            : state === 'placed' ? earlierGrades : color.locked;
-      const fg = locked ? color.disabledText : state === 'placed' ? color.ink : '#fff';
+          : current ? air.ink
+            : state === 'placed' ? earlierGrades : air.track;
+      const fg = locked ? air.muted : state === 'placed' ? air.ink : '#fff';
       return <div key={g.grade}
         onMouseEnter={() => (passed || graduated) && setOpen(g.grade)}
         onMouseLeave={() => (passed || graduated) && setOpen(null)}
         onClick={() => { if (passed || graduated) setOpen(o => (o === g.grade ? null : g.grade)); onPick && onPick(g); }}
         style={{
           ...hBase, background: bg, color: fg, cursor: locked ? 'default' : 'pointer',
-          borderRadius: last ? radius.gradeCard : `${radius.gradeCard}px ${radius.gradeCard}px 0 0`,
+          borderRadius: last ? airRadius.card : `${airRadius.card}px ${airRadius.card}px 0 0`,
           padding: isOpen ? '30px 20px 28px' : '22px 20px 20px',
           marginTop: i === 0 && !earlier ? 0 : -14,
           transition: `padding .25s cubic-bezier(.32,.72,.33,1)`,
@@ -74,21 +75,21 @@ export function GradeStack({ grades = [], earlier, onPick, phone }) {
         }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
           <span style={{ ...numeral(phone ? 34 : 44), color: fg }}>{g.grade}</span>
-          <span style={{ fontSize: 12.5, fontWeight: 700, opacity: locked ? 1 : .72 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 600, opacity: locked ? 1 : .72 }}>
             {graduated ? 'Graduated' : state === 'graduation' ? 'Graduation'
               : passed ? 'License earned' : current ? `Unit ${g.unit} of ${g.units}` : 'Locked'}</span>
         </div>
         {/* Locked cards say what earns them, rather than only that they are shut. */}
         {g.sub && !current && <div style={{ fontSize: 12.5, fontWeight: 600, opacity: .72, marginTop: 4 }}>{g.sub}</div>}
         {current && <div style={{ display: 'flex', gap: 5, marginTop: 12 }}>
-          {Array.from({ length: g.units || 7 }, (_, u) => <span key={u} style={{ width: 9, height: 9, borderRadius: radius.full,
+          {Array.from({ length: g.units || 7 }, (_, u) => <span key={u} style={{ width: 9, height: 9, borderRadius: airRadius.pill,
             background: u < (g.unit || 0) ? color.lime : 'rgba(255,255,255,.22)' }} />)}
         </div>}
         {isOpen && <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
-          {g.test && <span style={{ ...hBase, background: 'rgba(255,255,255,.9)', color: color.ink, borderRadius: radius.full,
-            padding: '6px 12px', fontSize: 12.5, fontWeight: 700 }}>Test {g.test}</span>}
-          {typeof g.earned === 'number' && g.earned > 0 && <span style={{ ...hBase, background: color.ink, color: '#fff',
-            borderRadius: radius.full, padding: '6px 12px', fontSize: 12.5, fontWeight: 700 }}>{signed(g.earned)}</span>}
+          {g.test && <span style={{ ...hBase, background: 'rgba(255,255,255,.9)', color: air.ink, borderRadius: airRadius.pill,
+            padding: '6px 12px', fontSize: 12.5, fontWeight: 600 }}>Test {g.test}</span>}
+          {typeof g.earned === 'number' && g.earned > 0 && <span style={{ ...hBase, background: air.ink, color: '#fff',
+            borderRadius: airRadius.pill, padding: '6px 12px', fontSize: 12.5, fontWeight: 600 }}>{signed(g.earned)}</span>}
         </div>}
       </div>;
     })}
@@ -101,17 +102,16 @@ export function StatPair({ bank = 0, week = 0, view = 'today', onView, phone }) 
   return <div style={{ ...hBase, display: 'flex', alignItems: 'flex-start', gap: phone ? 20 : 32, flexWrap: 'wrap' }}>
     <div style={{ flex: 'none' }}>
       <PillLabel style={{ marginBottom: 10 }}>Bank</PillLabel>
-      <div style={{ ...numeral(44), color: color.ink }}>{money(bank)}</div>
+      <div style={{ ...numeral(44), color: air.ink }}>{money(bank)}</div>
     </div>
-    <div style={{ width: 1.5, alignSelf: 'stretch', background: color.vRule, flex: 'none' }} />
     <div style={{ flex: 1, minWidth: 140 }}>
       <PillLabel style={{ marginBottom: 10 }}>Kredits this week</PillLabel>
       <div style={{ ...numeral(44), color: up ? color.greenDeep : color.loss }}>{signed(week)}</div>
     </div>
-    {onView && <div style={{ display: 'flex', gap: 4, background: color.surface, borderRadius: radius.full, padding: 4, flex: 'none' }}>
+    {onView && <div style={{ display: 'flex', gap: 4, background: air.surface, borderRadius: airRadius.pill, padding: 4, flex: 'none' }}>
       {['today', 'week'].map(v => <button key={v} onClick={() => onView(v)} style={{ ...hBase, border: 'none', cursor: 'pointer',
-        borderRadius: radius.full, padding: '7px 14px', fontSize: 12.5, fontWeight: 700,
-        background: view === v ? color.ink : 'transparent', color: view === v ? '#fff' : color.ink }}>
+        borderRadius: airRadius.pill, padding: '7px 14px', fontSize: 12.5, fontWeight: 600,
+        background: view === v ? air.ink : 'transparent', color: view === v ? '#fff' : air.ink }}>
         {v === 'today' ? 'Today' : 'Week'}</button>)}
     </div>}
   </div>;
@@ -141,18 +141,18 @@ const DAY_LENGTHS = [
 
 export function DayLength({ value = 'regular', onChange, phone }) {
   return <div data-day-length style={{ ...hBase, marginTop: 14 }}>
-    <div style={{ fontSize: 12.5, fontWeight: 700, color: color.muted, marginBottom: 8 }}>
+    <div style={{ fontSize: 12.5, fontWeight: 600, color: air.secondary, marginBottom: 8 }}>
       How much today?</div>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {DAY_LENGTHS.map(o => {
         const on = o.value === value;
         return <button key={o.value} data-length={o.value} onClick={() => onChange?.(o.value)}
           aria-pressed={on}
-          style={{ ...hBase, cursor: 'pointer', textAlign: 'left', borderRadius: radius.full,
+          style={{ ...hBase, cursor: 'pointer', textAlign: 'left', borderRadius: airRadius.pill,
             padding: phone ? '8px 14px' : '9px 18px', border: 'none',
-            background: on ? color.ink : color.fill, color: on ? '#fff' : color.ink,
+            background: on ? air.ink : air.fill, color: on ? '#fff' : air.ink,
             boxShadow: 'none' }}>
-          <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>{o.label}</span>
+          <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600 }}>{o.label}</span>
           <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, opacity: on ? .8 : .6 }}>{o.sub}</span>
         </button>;
       })}
@@ -162,11 +162,11 @@ export function DayLength({ value = 'regular', onChange, phone }) {
 
 export function TodaysLesson({ lesson, onStart, phone, dayLength, onDayLength }) {
   if (!lesson) return null;
-  return <div style={{ ...hBase, padding: phone ? '22px 20px' : '30px 32px', borderBottom: `1px solid ${color.rule}` }}>
+  return <div style={{ ...hBase, padding: phone ? '22px 20px' : '30px 32px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
       <Kicker>{lesson.isAssessment ? (lesson.kind === 'test' ? 'Today’s test' : 'Today’s inspection') : 'Today’s lesson'}</Kicker>
-      <Chip dot={lesson.world?.color} style={{ background: color.fill }}>{lesson.world?.name}</Chip>
-      <span style={{ fontSize: 13, color: color.muted, fontWeight: 600 }}>~{lesson.mins || 20} min · no timer</span>
+      <Chip dot={lesson.world?.color} style={{ background: air.fill }}>{lesson.world?.name}</Chip>
+      <span style={{ fontSize: 13, color: air.secondary, fontWeight: 600 }}>~{lesson.mins || 20} min · no timer</span>
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: phone ? 16 : 28, flexWrap: phone ? 'wrap' : 'nowrap' }}>
       <div style={{ flex: 1, minWidth: 180 }}>
@@ -174,19 +174,19 @@ export function TodaysLesson({ lesson, onStart, phone, dayLength, onDayLength })
           {lesson.title}</h3>
         {/* An inspection or the grade test is not a five-move lesson — don't draw its spine. */}
         {lesson.isAssessment
-          ? <div style={{ fontSize: 14, fontWeight: 600, color: color.muted }}>
+          ? <div style={{ fontSize: 14, fontWeight: 600, color: air.secondary }}>
             {lesson.kind === 'test' ? 'The year’s test. Pass it and the district gets built.' : 'The stand stays shut this morning.'}</div>
           : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
             {MOVES.map((m, i) => <div key={m}>
               <span style={{ display: 'block', height: 6, borderRadius: 3,
-                background: i <= (lesson.moveIndex ?? 0) ? color.ink : color.locked }} />
-              {!phone && <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: color.muted, marginTop: 6 }}>{m}</span>}
+                background: i <= (lesson.moveIndex ?? 0) ? air.ink : air.track }} />
+              {!phone && <span style={{ display: 'block', fontSize: 11, fontWeight: 600, color: air.secondary, marginTop: 6 }}>{m}</span>}
             </div>)}
           </div>}
       </div>
       <button onClick={onStart} style={{ ...hBase, flex: 'none', width: phone ? 64 : 96, height: phone ? 64 : 96,
-        borderRadius: radius.full, background: color.ink, color: '#fff', border: 'none', cursor: 'pointer',
-        fontSize: phone ? 13 : 15, fontWeight: 700 }}>Start</button>
+        borderRadius: airRadius.pill, background: air.ink, color: '#fff', border: 'none', cursor: 'pointer',
+        fontSize: phone ? 13 : 15, fontWeight: 600 }}>Start</button>
     </div>
     {/* Not on an inspection or the grade test: those are one sitting by definition,
         and offering to do a third of a test would be offering something we cannot
@@ -199,21 +199,21 @@ export function TodaysLesson({ lesson, onStart, phone, dayLength, onDayLength })
 /** Free practice rows, each with an opt-in Blitz pill (never on by default). */
 export function PracticeRow({ item, onPlay, onBlitz, phone }) {
   return <div style={{ ...hBase, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
-    padding: phone ? '18px 20px' : '20px 32px', borderBottom: `1px solid ${color.rule}` }}>
+    padding: phone ? '18px 20px' : '20px 32px' }}>
     <div style={{ flex: 1, minWidth: 180 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-        <Chip dot={item.world?.color} style={{ background: color.fill }}>{item.world?.name}</Chip>
+        <Chip dot={item.world?.color} style={{ background: air.fill }}>{item.world?.name}</Chip>
       </div>
       <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.02em' }}>{item.title}</div>
-      <div style={{ fontSize: 13, color: color.muted, fontWeight: 600, marginTop: 4 }}>
+      <div style={{ fontSize: 13, color: air.secondary, fontWeight: 600, marginTop: 4 }}>
         {item.questions} questions · ~{item.kredits} Kredits{item.blitz ? ' · ×1.5 under 8s' : ''}</div>
     </div>
     <button onClick={() => onBlitz && onBlitz(item)} style={{ ...hBase, border: 'none', cursor: 'pointer', flex: 'none',
-      borderRadius: radius.full, padding: '9px 14px', fontSize: 12.5, fontWeight: 700,
-      background: item.blitz ? color.ink : color.fill, color: item.blitz ? '#fff' : color.ink }}>
+      borderRadius: airRadius.pill, padding: '9px 14px', fontSize: 12.5, fontWeight: 600,
+      background: item.blitz ? air.ink : air.fill, color: item.blitz ? '#fff' : air.ink }}>
       {item.blitz ? '⚡ Blitz on' : 'Blitz'}</button>
     <button onClick={() => onPlay && onPlay(item)} aria-label={`Play ${item.title}`} style={{ ...hBase, flex: 'none',
-      width: 52, height: 52, borderRadius: radius.full, background: color.ink, color: '#fff', border: 'none',
+      width: 52, height: 52, borderRadius: airRadius.pill, background: air.ink, color: '#fff', border: 'none',
       cursor: 'pointer', fontSize: 16 }}>▶</button>
   </div>;
 }
@@ -230,11 +230,11 @@ export function StandBand({ gated, onOpen, onStartLesson, stage, blobDir = '/blo
       {stage && <span style={{ display: 'block', fontSize: 13, fontWeight: 600, opacity: .75, marginTop: 2 }}>
         {stage.label} · {stage.index + 1} of {stage.total}</span>}</span>
     {gated
-      ? <button onClick={onStartLesson} style={{ ...hBase, border: 'none', cursor: 'pointer', borderRadius: radius.full,
-        padding: '11px 18px', fontSize: 13.5, fontWeight: 700, background: 'rgba(255,255,255,.55)', color: color.limeBody }}>
+      ? <button onClick={onStartLesson} style={{ ...hBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill,
+        padding: '11px 18px', fontSize: 13.5, fontWeight: 600, background: 'rgba(255,255,255,.55)', color: color.limeBody }}>
         Opens after the lesson</button>
-      : <button onClick={onOpen} style={{ ...hBase, border: 'none', cursor: 'pointer', borderRadius: radius.full,
-        padding: '11px 18px', fontSize: 13.5, fontWeight: 700, background: color.ink, color: '#fff' }}>
+      : <button onClick={onOpen} style={{ ...hBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill,
+        padding: '11px 18px', fontSize: 13.5, fontWeight: 600, background: air.ink, color: '#fff' }}>
         Open the stand →</button>}
   </div>;
 }
@@ -254,14 +254,14 @@ export function HomeStack({ data, onEvent = () => {} }) {
 
   // §0: numbers spelled out, ampersand, values in ink, the rest muted.
   const greeting = <>
-    <span style={{ color: color.muted }}>Hi {d.name}, </span>
-    <span style={{ color: color.ink }}>one lesson today</span>
-    <span style={{ color: color.muted }}>, then the stand opens.</span>
+    <span style={{ color: air.secondary }}>Hi {d.name}, </span>
+    <span style={{ color: air.ink }}>one lesson today</span>
+    <span style={{ color: air.secondary }}>, then the stand opens.</span>
   </>;
 
   const unitLine = d.unit && `unit ${d.unit.unit} of ${d.unit.units} · ${d.unit.lessonsDone} of ${d.unit.lessonsTotal} lessons · the License opens after unit ${d.unit.units}`;
 
-  return <div ref={ref} style={{ ...hBase, background: color.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '48px' }}>
+  return <div ref={ref} style={{ ...hBase, background: air.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '48px' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid',
       gridTemplateColumns: phone ? '1fr' : '340px 1fr', columnGap: 48, rowGap: phone ? 24 : 30, alignItems: 'start' }}>
 
@@ -271,7 +271,7 @@ export function HomeStack({ data, onEvent = () => {} }) {
         {/* The care loop: what happened at her stand overnight. News, not a nudge,
             and never a streak — §4 bans the chain that can break. */}
         {(d.feed || []).length > 0 && <div style={{ marginTop: 10 }}>
-          {d.feed.map(line => <div key={line.id} style={{ fontSize: 14, lineHeight: 1.45, color: color.muted }}>{line.text}</div>)}
+          {d.feed.map(line => <div key={line.id} style={{ fontSize: 14, lineHeight: 1.45, color: air.secondary }}>{line.text}</div>)}
         </div>}
       </div>
 
@@ -281,10 +281,10 @@ export function HomeStack({ data, onEvent = () => {} }) {
 
       <div>
         <GradeStack grades={d.grades || []} earlier={d.earlierGrades} phone={phone} onPick={(g) => onEvent('grade', g)} />
-        {unitLine && <div style={{ fontSize: 12.5, fontWeight: 600, color: color.muted, marginTop: 14, lineHeight: 1.5 }}>{unitLine}</div>}
+        {unitLine && <div style={{ fontSize: 12.5, fontWeight: 600, color: air.secondary, marginTop: 14, lineHeight: 1.5 }}>{unitLine}</div>}
       </div>
 
-      <div style={{ background: color.surface, borderRadius: radius.sheet, overflow: 'hidden', boxShadow: shadow.sheet }}>
+      <div style={{ background: air.surface, borderRadius: airRadius.sheet, overflow: 'hidden', boxShadow: shadow.sheet }}>
         {view === 'today' ? <>
           <TodaysLesson lesson={d.lesson} phone={phone} onStart={() => onEvent('start_lesson', d.lesson)}
             dayLength={d.dayLength} onDayLength={(v) => onEvent('day_length', v)} />
@@ -312,11 +312,11 @@ function WeekView({ week, phone, onEvent }) {
     const base = { ...hBase, borderRadius: radius.dayCell, padding: phone ? '14px 16px' : '16px 14px',
       minHeight: phone ? 0 : 118, display: 'flex', flexDirection: 'column', gap: 6 };
     if (d.kind === 'test') return { ...base, background: graduation, color: '#fff' };
-    if (d.kind === 'quiz') return { ...base, background: color.held, color: color.ink };
-    if (d.status === 'today') return { ...base, background: color.ink, color: '#fff' };
-    if (d.status === 'done') return { ...base, background: color.fill, color: color.ink };
-    if (d.kind === 'rest') return { ...base, background: 'transparent', boxShadow: `inset 0 0 0 1.5px rgba(35,37,43,.08)`, color: color.muted };
-    return { ...base, background: color.surface, boxShadow: `inset 0 0 0 1.5px rgba(35,37,43,.12)`, color: color.ink };
+    if (d.kind === 'quiz') return { ...base, background: color.held, color: air.ink };
+    if (d.status === 'today') return { ...base, background: air.ink, color: '#fff' };
+    if (d.status === 'done') return { ...base, background: air.fill, color: air.ink };
+    if (d.kind === 'rest') return { ...base, background: 'transparent', background: air.fill, color: air.secondary };
+    return { ...base, background: air.surface, boxShadow: `inset 0 0 0 1.5px rgba(35,37,43,.12)`, color: air.ink };
   };
   const kicker = (d) => {
     if (d.status === 'today') return { text: 'Today', tone: color.lime };
@@ -329,43 +329,43 @@ function WeekView({ week, phone, onEvent }) {
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 18 }}>
       <Kicker>{header.label}</Kicker>
       <span style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-.02em' }}>{header.range}</span>
-      {week?.earnedCents > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: color.greenDeep }}>
+      {week?.earnedCents > 0 && <span style={{ fontSize: 15, fontWeight: 600, color: color.greenDeep }}>
         +{(week.earnedCents / 100).toFixed(2).replace(/^/, '$')} earned</span>}
       <span style={{ flex: 1 }} />
       {['prev', 'next'].map(dir => <button key={dir} onClick={() => onEvent('week_page', dir)}
-        style={{ ...hBase, width: 34, height: 34, borderRadius: radius.full, border: 'none', cursor: 'pointer',
-          background: color.ink, color: '#fff', fontSize: 15 }}>{dir === 'prev' ? '←' : '→'}</button>)}
+        style={{ ...hBase, width: 34, height: 34, borderRadius: airRadius.pill, border: 'none', cursor: 'pointer',
+          background: air.ink, color: '#fff', fontSize: 15 }}>{dir === 'prev' ? '←' : '→'}</button>)}
     </div>
 
     <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : 'repeat(7, 1fr)', gap: 8 }}>
       {days.map(d => {
         const k = kicker(d);
         return <div key={d.date} style={cell(d)}>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.1em', opacity: .75 }}>{d.dow.toUpperCase()}</div>
-          {k && <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.08em', color: k.tone }}>{k.text.toUpperCase()}</div>}
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '.1em', opacity: .75 }}>{d.dow.toUpperCase()}</div>
+          {k && <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '.08em', color: k.tone }}>{k.text.toUpperCase()}</div>}
           {d.title && <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}>{d.title}</div>}
           {d.kind === 'rest' && !d.title && <div style={{ fontSize: 13, fontWeight: 600 }}>Rest day</div>}
-          {d.status === 'done' && d.earnedCents > 0 && <div style={{ fontSize: 12.5, fontWeight: 700, color: color.greenDeep }}>
+          {d.status === 'done' && d.earnedCents > 0 && <div style={{ fontSize: 12.5, fontWeight: 600, color: color.greenDeep }}>
             ✓ +${(d.earnedCents / 100).toFixed(2)}</div>}
           {d.status === 'today' && d.kind !== 'rest' && <button onClick={() => onEvent('start_lesson', d)}
-            style={{ ...hBase, marginTop: 'auto', border: 'none', cursor: 'pointer', background: color.surface,
-              color: color.ink, borderRadius: radius.full, padding: '7px 12px', fontSize: 12.5, fontWeight: 700 }}>Start</button>}
+            style={{ ...hBase, marginTop: 'auto', border: 'none', cursor: 'pointer', background: air.surface,
+              color: air.ink, borderRadius: airRadius.pill, padding: '7px 12px', fontSize: 12.5, fontWeight: 600 }}>Start</button>}
         </div>;
       })}
     </div>
 
     {(week?.comingUp || []).length > 0 && <div style={{ marginTop: 24 }}>
       <Kicker style={{ marginBottom: 8 }}>Coming up</Kicker>
-      <div style={{ borderTop: `1px solid ${color.rule}` }}>
+      <div>
         {week.comingUp.map(u => <button key={u.kind} onClick={() => onEvent('week_jump', u)}
           style={{ ...hBase, display: 'flex', alignItems: 'center', gap: 14, width: '100%', textAlign: 'left',
-            background: 'none', border: 'none', borderBottom: `1px solid ${color.rule}`, padding: '14px 0', cursor: 'pointer' }}>
-          <span style={{ width: 44, height: 44, borderRadius: radius.full, flex: 'none', display: 'grid', placeItems: 'center',
+            background: 'none', border: 'none', padding: '14px 0', cursor: 'pointer' }}>
+          <span style={{ width: 44, height: 44, borderRadius: airRadius.pill, flex: 'none', display: 'grid', placeItems: 'center',
             background: u.kind === 'test' ? graduation : color.held, color: u.kind === 'test' ? '#fff' : color.goldDeep,
-            fontSize: 16, fontWeight: 800 }}>{u.kind === 'test' ? '★' : '✓'}</span>
+            fontSize: 16, fontWeight: 600 }}>{u.kind === 'test' ? '★' : '✓'}</span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{u.label}</span>
-            <span style={{ display: 'block', fontSize: 13.5, color: color.muted, marginTop: 2 }}>
+            <span style={{ display: 'block', fontSize: 13.5, color: air.secondary, marginTop: 2 }}>
               {u.lessonsToGo === 0 ? 'Today' : `${u.lessonsToGo} ${u.lessonsToGo === 1 ? 'lesson' : 'lessons'} to go`}</span>
           </span>
         </button>)}

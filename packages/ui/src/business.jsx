@@ -8,7 +8,8 @@
    Declutter rules, binding: one event strip maximum; the estimate is a sentence, not
    a stat row; the stock table stays three columns until drift arrives; promos are a
    pill row and only once unlocked; the ladder lives behind the Grow pill. */
-import { color, radius, font, numeral, money, signed } from './tokens.js';
+import { color, radius, font, numeral, money, signed,
+  air, airShadow, airRadius, airType } from './tokens.js';
 import { Button, Kicker, Chip, Blob } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 import { CountUp, playRegister, useReducedMotion } from './juice.jsx';
@@ -23,16 +24,16 @@ const PHASES = [['prep', 'Prep'], ['open', 'Open day'], ['ledger', 'Ledger'], ['
 /** Karla's strip: her disc, one line, and a white Got it pill. Never a modal. */
 export function KarlaStrip({ line, blobDir = '/blobs/', onGotIt, tone = 'plain' }) {
   return <div style={{ ...bBase, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
-    background: tone === 'gold' ? color.held : color.fill, padding: '16px 20px', borderRadius: radius.lg, marginBottom: 18 }}>
-    <span style={{ width: 40, height: 40, borderRadius: radius.full, background: color.surface, flex: 'none',
+    background: tone === 'gold' ? color.held : air.fill, padding: '16px 20px', borderRadius: airRadius.card, marginBottom: 18 }}>
+    <span style={{ width: 40, height: 40, borderRadius: airRadius.pill, background: air.surface, flex: 'none',
       display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
       <Blob name="Coach" size={32} dir={blobDir} /></span>
     <div style={{ flex: 1, minWidth: 180 }}>
-      <div style={{ fontSize: 15, fontWeight: 700 }}>Karla</div>
-      <div style={{ fontSize: 15, fontWeight: 400, color: color.ink, marginTop: 2 }}>{line}</div>
+      <div style={{ fontSize: 15, fontWeight: 600 }}>Karla</div>
+      <div style={{ fontSize: 15, fontWeight: 400, color: air.ink, marginTop: 2 }}>{line}</div>
     </div>
-    {onGotIt && <button onClick={onGotIt} style={{ ...bBase, border: 'none', cursor: 'pointer', background: color.surface,
-      borderRadius: radius.full, padding: '9px 16px', fontSize: 13.5, fontWeight: 700 }}>Got it</button>}
+    {onGotIt && <button onClick={onGotIt} style={{ ...bBase, border: 'none', cursor: 'pointer', background: air.surface,
+      borderRadius: airRadius.pill, padding: '9px 16px', fontSize: 13.5, fontWeight: 600 }}>Got it</button>}
   </div>;
 }
 
@@ -45,28 +46,28 @@ function LeftColumn({ biz, unlocks, blobDir, phone }) {
     <Kicker style={{ marginBottom: 8 }}>Reputation</Kicker>
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
       <span style={{ ...numeral(44) }}>{rep}</span>
-      <span style={{ ...bBase, background: color.surface, borderRadius: radius.full, padding: '6px 13px', fontSize: 13, fontWeight: 700 }}>{state}</span>
+      <span style={{ ...bBase, background: air.surface, borderRadius: airRadius.pill, padding: '6px 13px', fontSize: 13, fontWeight: 600 }}>{state}</span>
     </div>
-    <div style={{ height: 8, borderRadius: 4, background: color.track, overflow: 'hidden', marginTop: 10 }}>
+    <div style={{ height: 8, borderRadius: 4, background: air.track, overflow: 'hidden', marginTop: 10 }}>
       <div style={{ width: `${rep}%`, height: '100%', background: rep < 30 ? color.gold : color.greenDeep }} />
     </div>
-    <div style={{ fontSize: 12.5, color: color.muted, marginTop: 8 }}>Never below 10.</div>
+    <div style={{ fontSize: 12.5, color: air.secondary, marginTop: 8 }}>Never below 10.</div>
 
     {(biz.regulars || []).length > 0 && <div style={{ marginTop: 26 }}>
       <Kicker style={{ marginBottom: 8 }}>Regulars</Kicker>
-      <div style={{ borderTop: `1px solid ${color.rule}` }}>
+      <div>
         {biz.regulars.map(r => <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12,
-          padding: '12px 0', borderBottom: `1px solid ${color.rule}` }}>
-          <span style={{ width: 40, height: 40, borderRadius: radius.full, background: color.surface, flex: 'none',
+          padding: '12px 0' }}>
+          <span style={{ width: 40, height: 40, borderRadius: airRadius.pill, background: air.surface, flex: 'none',
             display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
             <Blob name={r.blob || 'Selfie'} size={30} dir={blobDir} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 700 }}>{r.name || r.id}</div>
-            {r.note && <div style={{ fontSize: 13, color: color.muted }}>{r.note}</div>}
+            <div style={{ fontSize: 15, fontWeight: 600 }}>{r.name || r.id}</div>
+            {r.note && <div style={{ fontSize: 13, color: air.secondary }}>{r.note}</div>}
           </div>
           <span style={{ display: 'inline-flex', gap: 4 }}>
-            {[0, 1, 2, 3, 4].map(i => <i key={i} style={{ width: 8, height: 8, borderRadius: radius.full,
-              background: i < Math.round((r.affinity || 50) / 20) ? color.greenDeep : color.surface }} />)}
+            {[0, 1, 2, 3, 4].map(i => <i key={i} style={{ width: 8, height: 8, borderRadius: airRadius.pill,
+              background: i < Math.round((r.affinity || 50) / 20) ? color.greenDeep : air.surface }} />)}
           </span>
         </div>)}
       </div>
@@ -78,29 +79,29 @@ function LeftColumn({ biz, unlocks, blobDir, phone }) {
 function Prep({ biz, unlocks, estimate, stock, onPrice, onStock, onOpen, onLesson, canOpen, promos, onPromo, nextRung, phone }) {
   const type = biz.type || {};
   return <>
-    {unlocks.price && <div style={{ padding: phone ? '18px 20px' : '22px 32px', borderBottom: `1px solid ${color.rule}` }}>
+    {unlocks.price && <div style={{ padding: phone ? '18px 20px' : '22px 32px' }}>
       <Kicker style={{ marginBottom: 10 }}>Price per {type.unit || 'cup'}</Kicker>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {(biz.priceOptions || [1, 1.5, 2, 2.5, 3]).map(p => <button key={p} onClick={() => onPrice(p)}
-          style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: radius.lg, minWidth: 52,
-            padding: '14px 16px', fontSize: 16, fontWeight: 700,
-            background: biz.price === p ? color.ink : color.fill, color: biz.price === p ? '#fff' : color.ink }}>
+          style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.card, minWidth: 52,
+            padding: '14px 16px', fontSize: 16, fontWeight: 600,
+            background: biz.price === p ? air.ink : air.fill, color: biz.price === p ? '#fff' : air.ink }}>
           ${p.toFixed(2).replace(/\.00$/, '')}</button>)}
       </div>
     </div>}
 
-    {unlocks.buy && <div style={{ padding: phone ? '18px 20px' : '22px 32px', borderBottom: `1px solid ${color.rule}` }}>
+    {unlocks.buy && <div style={{ padding: phone ? '18px 20px' : '22px 32px' }}>
       <Kicker style={{ marginBottom: 10 }}>Stock</Kicker>
       {/* Three columns until drift arrives on day 4, then four. Never four before. */}
-      <div style={{ borderTop: `1px solid ${color.rule}` }}>
+      <div>
         {stock.map(row => <div key={row.key} style={{ display: 'grid', alignItems: 'center', gap: 14,
           gridTemplateColumns: unlocks.drift ? '1fr 90px 120px 128px' : '1fr 90px 128px',
-          padding: '14px 0', borderBottom: `1px solid ${color.rule}` }}>
+          padding: '14px 0' }}>
           <span style={{ fontSize: 16, fontWeight: 600 }}>{row.label}</span>
           <span style={{ ...numeral(30) }}>{row.onHand}</span>
           {unlocks.drift && <span>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>{supplyPrice(row.price)}</span>
-            {row.drift !== 0 && <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700,
+            <span style={{ fontSize: 16, fontWeight: 600 }}>{supplyPrice(row.price)}</span>
+            {row.drift !== 0 && <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600,
               color: row.drift < 0 ? color.greenDeep : color.goldDeep }}>
               {row.drift < 0 ? '▼' : '▲'} {Math.abs(Math.round(row.drift * 100))}¢ since yesterday</span>}
           </span>}
@@ -113,22 +114,22 @@ function Prep({ biz, unlocks, estimate, stock, onPrice, onStock, onOpen, onLesso
       </div>
     </div>}
 
-    {unlocks.promos && promos?.length > 0 && <div style={{ padding: phone ? '16px 20px' : '18px 32px', borderBottom: `1px solid ${color.rule}` }}>
+    {unlocks.promos && promos?.length > 0 && <div style={{ padding: phone ? '16px 20px' : '18px 32px' }}>
       <Kicker style={{ marginBottom: 10 }}>Promo</Kicker>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {promos.map(p => <button key={p.id} disabled={p.locked} onClick={() => onPromo(p)}
-          style={{ ...bBase, border: 'none', cursor: p.locked ? 'default' : 'pointer', borderRadius: radius.full,
-            padding: '10px 16px', fontSize: 13.5, fontWeight: 700,
-            background: p.active ? color.ink : p.locked ? color.locked : color.fill,
-            color: p.active ? '#fff' : p.locked ? color.disabledText : color.ink }}>
+          style={{ ...bBase, border: 'none', cursor: p.locked ? 'default' : 'pointer', borderRadius: airRadius.pill,
+            padding: '10px 16px', fontSize: 13.5, fontWeight: 600,
+            background: p.active ? air.ink : p.locked ? air.track : air.fill,
+            color: p.active ? '#fff' : p.locked ? air.muted : air.ink }}>
           {p.label}{p.locked ? ` · ${p.gate}` : ''}</button>)}
       </div>
     </div>}
 
     {/* The estimate is a sentence, not a stat row. */}
     <div style={{ padding: phone ? '18px 20px' : '22px 32px' }}>
-      <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.5, margin: 0, color: color.muted }}>{estimate}</p>
-      {nextRung && <p style={{ fontSize: 14, color: color.muted, marginTop: 10 }}>Next: {nextRung}</p>}
+      <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.5, margin: 0, color: air.secondary }}>{estimate}</p>
+      {nextRung && <p style={{ fontSize: 14, color: air.secondary, marginTop: 10 }}>Next: {nextRung}</p>}
     </div>
 
     <div style={{ background: color.lime, padding: phone ? '18px 20px' : '20px 32px', display: 'flex',
@@ -139,18 +140,18 @@ function Prep({ biz, unlocks, estimate, stock, onPrice, onStock, onOpen, onLesso
         ? <Button variant="ink" onClick={onOpen}>{canOpen.label}</Button>
         : canOpen.lesson
           // The gate's whole job is to send her to class — a dead button here is a trap.
-          ? <button onClick={onLesson} style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: radius.full,
-            padding: '11px 18px', fontSize: 13.5, fontWeight: 700, background: 'rgba(255,255,255,.75)', color: color.limeBody }}>
+          ? <button onClick={onLesson} style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill,
+            padding: '11px 18px', fontSize: 13.5, fontWeight: 600, background: 'rgba(255,255,255,.75)', color: color.limeBody }}>
             {canOpen.label}</button>
-          : <button disabled style={{ ...bBase, border: 'none', borderRadius: radius.full, padding: '11px 18px',
-            fontSize: 13.5, fontWeight: 700, background: 'rgba(255,255,255,.55)', color: color.limeBody }}>
+          : <button disabled style={{ ...bBase, border: 'none', borderRadius: airRadius.pill, padding: '11px 18px',
+            fontSize: 13.5, fontWeight: 600, background: 'rgba(255,255,255,.55)', color: color.limeBody }}>
             {canOpen.label}</button>}
     </div>
   </>;
 }
 
-const discBtn = { ...bBase, width: 40, height: 40, borderRadius: radius.full, border: 'none',
-  background: color.fill, fontSize: 18, fontWeight: 700, cursor: 'pointer', color: color.ink };
+const discBtn = { ...bBase, width: 40, height: 40, borderRadius: airRadius.pill, border: 'none',
+  background: air.fill, fontSize: 18, fontWeight: 600, cursor: 'pointer', color: air.ink };
 
 /** Open day: one customer per tap, no clock. */
 
@@ -176,14 +177,14 @@ export function MomentCard({ moment, customer, onAnswer, onDone, blobDir = '/blo
   // rather than reaching for dangerouslySetInnerHTML.
   const plain = (t) => String(t).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
-  return <div style={{ ...bBase, borderTop: `1px solid ${color.rule}`, padding: phone ? '20px' : '26px 32px' }}>
+  return <div style={{ ...bBase, padding: phone ? '20px' : '26px 32px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-      <span style={{ width: 44, height: 44, borderRadius: radius.full, background: color.fill, flex: 'none',
+      <span style={{ width: 44, height: 44, borderRadius: airRadius.pill, background: air.fill, flex: 'none',
         display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
         <Blob name={customer?.blob || 'Selfie'} size={32} dir={blobDir} /></span>
       <div>
         <Kicker>{customer?.name || 'A customer'} asks</Kicker>
-        <div style={{ fontSize: 12.5, color: color.muted, marginTop: 2 }}>{moment.skill}</div>
+        <div style={{ fontSize: 12.5, color: air.secondary, marginTop: 2 }}>{moment.skill}</div>
       </div>
     </div>
 
@@ -196,16 +197,16 @@ export function MomentCard({ moment, customer, onAnswer, onDone, blobDir = '/blo
         return <button key={c} onClick={() => { if (picked === null) { setPicked(i); onAnswer?.(c === String(moment.ans)); } }}
           style={{ ...bBase, textAlign: 'left', border: 'none', cursor: picked === null ? 'pointer' : 'default',
             borderRadius: radius.md, padding: '15px 18px', fontSize: 16.5, fontWeight: 600,
-            background: win ? color.greenTint : lose ? color.redTint : color.fill,
+            background: win ? color.greenTint : lose ? color.redTint : air.fill,
             boxShadow: win ? `inset 0 0 0 2px ${color.green}` : lose ? `inset 0 0 0 2px ${color.red}` : 'none',
-            color: color.ink }}>{c}</button>;
+            color: air.ink }}>{c}</button>;
       })}
     </div>
 
     {picked !== null && <div style={{ marginTop: 18 }}>
-      <div style={{ fontSize: 16.5, fontWeight: 700, color: right ? color.greenDeep : color.ink, marginBottom: right ? 0 : 10 }}>
+      <div style={{ fontSize: 16.5, fontWeight: 600, color: right ? color.greenDeep : air.ink, marginBottom: right ? 0 : 10 }}>
         {right ? 'That’s it.' : `It was ${moment.ans}. Here’s the working:`}</div>
-      {!right && <ol style={{ margin: 0, paddingLeft: 20, fontSize: 16, lineHeight: 1.6, color: color.mutedDeep }}>
+      {!right && <ol style={{ margin: 0, paddingLeft: 20, fontSize: 16, lineHeight: 1.6, color: air.secondaryDeep }}>
         {(moment.steps || []).map((st, i) => <li key={i} style={{ marginBottom: 5 }}>{plain(st)}</li>)}</ol>}
       <Button variant="ink" style={{ marginTop: 16 }} onClick={onDone}>
         {right ? 'Serve them →' : 'Serve them anyway →'}</Button>
@@ -282,8 +283,8 @@ function Receipt({ receipt, name, date, mark, phone }) {
 function OrderChips({ chips }) {
   if (!chips?.length) return null;
   return <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
-    {chips.map((c, i) => <span key={i} data-order-chip style={{ ...bBase, background: color.fill,
-      borderRadius: radius.full, padding: '7px 13px', fontSize: 15, fontWeight: 700 }}>{c}</span>)}
+    {chips.map((c, i) => <span key={i} data-order-chip style={{ ...bBase, background: air.fill,
+      borderRadius: airRadius.pill, padding: '7px 13px', fontSize: 15, fontWeight: 600 }}>{c}</span>)}
   </div>;
 }
 
@@ -343,9 +344,9 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
           // Pays nothing extra, and never blocks the sale.
           onAnswer?.(c === String(q.ans));
         }} style={{ ...bBase, border: 'none', cursor: picked === null ? 'pointer' : 'default',
-          borderRadius: radius.lg, padding: phone ? '16px 14px' : '18px 18px', textAlign: 'left',
-          background: win || (isAns && !isPick) ? color.greenTint : lose ? color.redTint : color.fill,
-          color: win || (isAns && !isPick) ? color.greenDeep : lose ? color.loss : color.ink,
+          borderRadius: airRadius.card, padding: phone ? '16px 14px' : '18px 18px', textAlign: 'left',
+          background: win || (isAns && !isPick) ? color.greenTint : lose ? color.redTint : air.fill,
+          color: win || (isAns && !isPick) ? color.greenDeep : lose ? color.loss : air.ink,
           ...(priceish
             ? numeral(phone ? 28 : 34)
             : { fontSize: phone ? 16 : 17, fontWeight: 600, lineHeight: 1.4 }) }}>{c}</button>;
@@ -360,17 +361,17 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
      deal."). A sentence forced into two columns leaves an empty numeral slot
      where the answer should be, so a step with no `=` takes the whole row. */
   const sum = answered && !right && (q?.steps || []).length
-    ? <div style={{ borderTop: `1px solid ${color.rule}`, marginTop: 18 }}>
+    ? <div style={{ marginTop: 18 }}>
       {q.steps.map((st, i, all) => {
         const txt = plain(st);
         const at = txt.lastIndexOf('=');
         const label = at > 0 ? txt.slice(0, at).trim() : txt;
         const value = at > 0 ? txt.slice(at + 1).trim() : '';
         return <div key={i} style={{ display: 'flex', alignItems: 'baseline',
-          justifyContent: 'space-between', gap: 16, padding: '12px 0', borderBottom: `1px solid ${color.rule}` }}>
+          justifyContent: 'space-between', gap: 16, padding: '12px 0' }}>
           <span style={{ fontSize: 17, fontWeight: 600, flex: 1 }}>{label}</span>
           {!!value && <span style={{ ...numeral(32), flex: 'none',
-            color: i === all.length - 1 ? color.greenDeep : color.ink }}>{value}</span>}
+            color: i === all.length - 1 ? color.greenDeep : air.ink }}>{value}</span>}
         </div>;
       })}
     </div>
@@ -391,24 +392,24 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
           ? `It comes to ${String(q.ans)}. Here’s the sum. ${who} paid that and is served.`
           : `It was “${String(q.ans)}”. Here’s the working — ${who} is served either way.`);
 
-  const sheet = <div data-counter style={{ ...bBase, background: color.surface, borderRadius: radius.sheet,
+  const sheet = <div data-counter style={{ ...bBase, background: air.surface, borderRadius: airRadius.sheet,
     overflow: 'hidden', boxShadow: '0 1px 2px rgba(35,37,43,.04), 0 10px 28px rgba(35,37,43,.06)' }}>
     <div style={{ padding: phone ? '20px 18px' : '40px 40px 28px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <span style={{ width: phone ? 44 : 56, height: phone ? 44 : 56, flex: 'none', borderRadius: radius.full,
-          background: color.fill, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+        <span style={{ width: phone ? 44 : 56, height: phone ? 44 : 56, flex: 'none', borderRadius: airRadius.pill,
+          background: air.fill, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
           <Blob name={customer?.blob || 'Selfie'} size={phone ? 32 : 40} dir={blobDir} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 17, fontWeight: 700 }}>{customer?.name || 'A customer'}</div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: color.muted }}>
+          <div style={{ fontSize: 17, fontWeight: 600 }}>{customer?.name || 'A customer'}</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: air.secondary }}>
             {customer?.isRegular ? 'Regular' : 'New face'}</div>
         </div>
         {/* Hear it. Nothing waits on it. */}
         {!muted && <button data-hear onClick={() => heard.play()} style={{ ...bBase, border: 'none', cursor: 'pointer',
           display: 'inline-flex', alignItems: 'center', gap: 9, flex: 'none',
-          background: color.fill, borderRadius: radius.full, padding: '6px 14px 6px 6px',
-          fontSize: 13.5, fontWeight: 700 }}>
-          <span style={{ width: 32, height: 32, borderRadius: radius.full, background: color.ink, color: '#fff',
+          background: air.fill, borderRadius: airRadius.pill, padding: '6px 14px 6px 6px',
+          fontSize: 13.5, fontWeight: 600 }}>
+          <span style={{ width: 32, height: 32, borderRadius: airRadius.pill, background: air.ink, color: '#fff',
             display: 'grid', placeItems: 'center', fontSize: 11 }}>{speaking ? '❚❚' : '▶'}</span>
           Hear {customer?.name || 'them'}</button>}
       </div>
@@ -425,8 +426,8 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
     </div>
 
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
-      padding: phone ? '16px 18px' : '20px 40px', borderTop: `1px solid ${color.rule}` }}>
-      <span style={{ flex: 1, minWidth: 200, fontSize: 16, fontWeight: 600, color: color.muted }}>{footLine}</span>
+      padding: phone ? '16px 18px' : '20px 40px' }}>
+      <span style={{ flex: 1, minWidth: 200, fontSize: 16, fontWeight: 600, color: air.secondary }}>{footLine}</span>
       {(!q || answered) && <Button variant="ink" onClick={onServe}>
         {q ? 'Next customer →' : `Serve ${customer?.name || 'them'} · ${cents(orderTotal(customer, receipt))}`}</Button>}
     </div>
@@ -435,18 +436,18 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
   /* Progress, not a crowd: one dot per customer and no waiting count. */
   const dots = of > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
     margin: '16px 4px 0' }}>
-    <span style={{ fontSize: 14.5, fontWeight: 700 }}>
+    <span style={{ fontSize: 14.5, fontWeight: 600 }}>
       {at < of ? `Customer ${at + 1} of ${of}` : `${served} of ${of} served`}</span>
     <div data-queue-dots style={{ display: 'flex', gap: 6, flexWrap: 'wrap', flex: 1, minWidth: 120 }}>
       {Array.from({ length: of }, (_, i) => {
         const state = i < served ? 'served' : (i === at && at < of ? 'current' : 'todo');
         return <span key={i} data-customer={i + 1} data-state={state} style={{ width: 10, height: 10,
-          borderRadius: radius.full, boxSizing: 'border-box',
-          background: state === 'served' ? color.green : state === 'current' ? color.surface : color.todo,
-          border: state === 'current' ? `2.5px solid ${color.ink}` : 'none' }} />;
+          borderRadius: airRadius.pill, boxSizing: 'border-box',
+          background: state === 'served' ? color.green : state === 'current' ? air.surface : air.track,
+          border: state === 'current' ? `2.5px solid ${air.ink}` : 'none' }} />;
       })}
     </div>
-    <span style={{ fontSize: 14.5, fontWeight: 600, color: color.muted }}>No rush. The line waits.</span>
+    <span style={{ fontSize: 14.5, fontWeight: 600, color: air.secondary }}>No rush. The line waits.</span>
   </div>;
 
   const header = <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
@@ -456,7 +457,7 @@ export function Counter({ customer, moment, receipt, bizName, date, at = 0, of =
         <span style={{ ...mono, fontSize: 34, fontWeight: 600, color: color.greenDeep }}>{cents(takings)}</span>
         {/* The payoff arrives beside the takings the moment someone is served. */}
         {lastPaid != null && <span key={served} data-paid style={{ ...bBase, background: color.greenTint,
-          color: color.greenDeep, borderRadius: radius.full, padding: '4px 10px', fontSize: 13, fontWeight: 800 }}>
+          color: color.greenDeep, borderRadius: airRadius.pill, padding: '4px 10px', fontSize: 13, fontWeight: 600 }}>
           +{cents(lastPaid)}</span>}
       </div>
     </div>
@@ -510,7 +511,7 @@ function OpenDay({ queue, counters, onServe, onServeRest, onClose, moment, onMom
   const done = queue.every(q => q.status && q.status !== 'next' && q.status !== 'waiting');
   return <>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, padding: phone ? '18px 20px' : '22px 32px' }}>
-      {[['Served', counters.served, color.greenDeep], ['Missed', counters.missed, color.ink], ['Left', counters.left, color.ink]]
+      {[['Served', counters.served, color.greenDeep], ['Missed', counters.missed, air.ink], ['Left', counters.left, air.ink]]
         .map(([label, v, c]) => <div key={label}>
           <Kicker style={{ marginBottom: 6 }}>{label}</Kicker>
           <div style={{ ...numeral(36), color: c }}>{v}</div>
@@ -521,17 +522,17 @@ function OpenDay({ queue, counters, onServe, onServeRest, onClose, moment, onMom
         she would have had to scroll past the whole line to find out why. */}
     {moment && <MomentCard moment={moment.moment} customer={moment.customer} blobDir={blobDir} phone={phone}
       onAnswer={onMomentAnswer} onDone={onMomentDone} />}
-    <div style={{ borderTop: `1px solid ${color.rule}` }}>
+    <div>
       {queue.map((q, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
-        padding: phone ? '14px 20px' : '16px 32px', borderBottom: `1px solid ${color.rule}` }}>
-        <span style={{ width: 40, height: 40, borderRadius: radius.full, background: color.fill, flex: 'none',
+        padding: phone ? '14px 20px' : '16px 32px' }}>
+        <span style={{ width: 40, height: 40, borderRadius: airRadius.pill, background: air.fill, flex: 'none',
           display: 'grid', placeItems: 'center', overflow: 'hidden' }}><Blob name={q.blob || 'Selfie'} size={30} dir={blobDir} /></span>
-        <span style={{ fontSize: 16, fontWeight: 700 }}>{q.name}</span>
-        {q.isRegular && <Chip style={{ background: color.fill }}>Regular</Chip>}
-        <span style={{ flex: 1, minWidth: 80, fontSize: 14, color: color.muted }}>{q.order?.cups} ×</span>
-        <span style={{ ...bBase, borderRadius: radius.full, padding: '6px 13px', fontSize: 12.5, fontWeight: 700,
-          background: q.status === 'served' ? color.greenTint : q.status === 'soldout' ? color.track : q.status === 'next' ? color.ink : color.fill,
-          color: q.status === 'served' ? color.greenDeep : q.status === 'next' ? '#fff' : color.mutedDeep }}>
+        <span style={{ fontSize: 16, fontWeight: 600 }}>{q.name}</span>
+        {q.isRegular && <Chip style={{ background: air.fill }}>Regular</Chip>}
+        <span style={{ flex: 1, minWidth: 80, fontSize: 14, color: air.secondary }}>{q.order?.cups} ×</span>
+        <span style={{ ...bBase, borderRadius: airRadius.pill, padding: '6px 13px', fontSize: 12.5, fontWeight: 600,
+          background: q.status === 'served' ? color.greenTint : q.status === 'soldout' ? air.track : q.status === 'next' ? air.ink : air.fill,
+          color: q.status === 'served' ? color.greenDeep : q.status === 'next' ? '#fff' : air.secondaryDeep }}>
           {q.status === 'served' ? 'Served' : q.status === 'soldout' ? 'Sold out' : q.status === 'next' ? 'Next' : 'Waiting'}</span>
       </div>)}
     </div>
@@ -556,7 +557,7 @@ function Ledger({ result, phone, muted = false }) {
     playRegister({ muted, reduced });
   }, [result, muted, reduced]);
 
-  if (!result) return <div style={{ padding: phone ? '20px' : '24px 32px', fontSize: 16, color: color.muted }}>
+  if (!result) return <div style={{ padding: phone ? '20px' : '24px 32px', fontSize: 16, color: air.secondary }}>
     No day closed yet. Open the stand and the books fill in.</div>;
   const rows = [
     ['Revenue', result.revenue, color.greenDeep],
@@ -566,16 +567,16 @@ function Ledger({ result, phone, muted = false }) {
   return <>
     <div style={{ padding: phone ? '20px' : '26px 32px' }}>
       <Kicker style={{ marginBottom: 8 }}>Ledger</Kicker>
-      <div style={{ fontSize: phone ? 26 : 34, fontWeight: 700, letterSpacing: '-.025em' }}>
+      <div style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em' }}>
         {result.profit > 0 ? 'Profit. W.' : result.profit === 0 ? 'Broke even.' : 'Lost money. Happens.'}</div>
       <div style={{ ...numeral(phone ? 48 : 72), color: result.profit >= 0 ? color.greenDeep : color.loss, marginTop: 8 }}>
         <CountUp value={result.profit} from={0} format={signed} reduced={reduced} /></div>
     </div>
-    <div style={{ borderTop: `1px solid ${color.rule}` }}>
+    <div>
       {rows.map(([label, v, c]) => <div key={label} style={{ display: 'flex', justifyContent: 'space-between',
-        gap: 16, padding: phone ? '14px 20px' : '16px 32px', borderBottom: `1px solid ${color.rule}` }}>
+        gap: 16, padding: phone ? '14px 20px' : '16px 32px' }}>
         <span style={{ fontSize: 16, fontWeight: 600 }}>{label}</span>
-        <span style={{ fontSize: 18, fontWeight: 700, color: c }}>{signed(v)}</span>
+        <span style={{ fontSize: 18, fontWeight: 600, color: c }}>{signed(v)}</span>
       </div>)}
     </div>
   </>;
@@ -586,12 +587,12 @@ function Grow({ ladder, phone }) {
   return <div style={{ padding: phone ? '20px' : '26px 32px' }}>
     <Kicker style={{ marginBottom: 14 }}>Growth ladder</Kicker>
     {(ladder || []).map(r => <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 14,
-      padding: '14px 0', borderBottom: `1px solid ${color.rule}` }}>
-      <span style={{ width: 24, height: 24, borderRadius: radius.full, flex: 'none', display: 'grid', placeItems: 'center',
-        background: r.owned ? color.greenDeep : 'transparent', color: '#fff', fontSize: 12, fontWeight: 800,
-        boxShadow: r.owned ? 'none' : `inset 0 0 0 1.5px ${color.todo}` }}>{r.owned ? '✓' : ''}</span>
-      <span style={{ flex: 1, minWidth: 120, fontSize: 17, fontWeight: 600, color: r.owned ? color.ink : color.muted }}>{r.label}</span>
-      {!r.owned && r.gate && <span style={{ fontSize: 13, color: color.muted, textAlign: 'right' }}>{r.gate}</span>}
+      padding: '14px 0' }}>
+      <span style={{ width: 24, height: 24, borderRadius: airRadius.pill, flex: 'none', display: 'grid', placeItems: 'center',
+        background: r.owned ? color.greenDeep : 'transparent', color: '#fff', fontSize: 12, fontWeight: 600,
+        boxShadow: r.owned ? 'none' : `inset 0 0 0 1.5px ${air.track}` }}>{r.owned ? '✓' : ''}</span>
+      <span style={{ flex: 1, minWidth: 120, fontSize: 17, fontWeight: 600, color: r.owned ? air.ink : air.secondary }}>{r.label}</span>
+      {!r.owned && r.gate && <span style={{ fontSize: 13, color: air.secondary, textAlign: 'right' }}>{r.gate}</span>}
     </div>)}
   </div>;
 }
@@ -622,11 +623,11 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEve
     // A line that never formed is not a line that has been served.
     const of = d.counter?.of ?? 0;
     const done = of > 0 && (d.counter?.at ?? 0) >= of;
-    return <div ref={ref} style={{ ...bBase, background: color.ground, minHeight: '100%',
+    return <div ref={ref} style={{ ...bBase, background: air.ground, minHeight: '100%',
       padding: phone ? '20px 16px 40px' : '36px 48px 56px' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         {done
-          ? <div style={{ background: color.surface, borderRadius: radius.sheet, padding: phone ? 24 : 40 }}>
+          ? <div style={{ background: air.surface, borderRadius: airRadius.sheet, padding: phone ? 24 : 40 }}>
             <Kicker style={{ marginBottom: 10 }}>The line is done</Kicker>
             <h2 style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 18px' }}>
               Everyone has been served.</h2>
@@ -648,7 +649,7 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEve
     </div>;
   }
 
-  return <div ref={ref} style={{ ...bBase, background: color.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '36px 48px 48px' }}>
+  return <div ref={ref} style={{ ...bBase, background: air.ground, minHeight: '100%', padding: phone ? '20px 16px 40px' : '36px 48px 48px' }}>
     <div style={{ maxWidth: 1280, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 26 }}>
         <span style={{ width: 56, height: 56, flex: 'none' }}><Blob name="Startup" size={56} dir={blobDir} /></span>
@@ -662,13 +663,13 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEve
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {phases.map(([id, label]) => <button key={id} onClick={() => setPhase(id)}
-            style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: radius.full, padding: '9px 15px',
-              fontSize: 13, fontWeight: 700, background: phase === id ? color.ink : color.surface,
-              color: phase === id ? '#fff' : color.ink }}>{label}</button>)}
+            style={{ ...bBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill, padding: '9px 15px',
+              fontSize: 13, fontWeight: 600, background: phase === id ? air.ink : air.surface,
+              color: phase === id ? '#fff' : air.ink }}>{label}</button>)}
           {d.coachOn !== false && <button onClick={() => setAsked(a => !a)}
             style={{ ...bBase, display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', cursor: 'pointer',
-              borderRadius: radius.full, padding: '7px 14px 7px 7px', fontSize: 13, fontWeight: 700, background: color.fill }}>
-            <span style={{ width: 20, height: 20, borderRadius: radius.full, background: color.surface, display: 'grid',
+              borderRadius: airRadius.pill, padding: '7px 14px 7px 7px', fontSize: 13, fontWeight: 600, background: air.fill }}>
+            <span style={{ width: 20, height: 20, borderRadius: airRadius.pill, background: air.surface, display: 'grid',
               placeItems: 'center', overflow: 'hidden' }}><Blob name="Coach" size={16} dir={blobDir} /></span>
             Ask Karla</button>}
         </div>
@@ -680,14 +681,14 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEve
           {d.coachOn !== false && strip && <KarlaStrip line={strip.line} blobDir={blobDir} tone={strip.tone}
             onGotIt={() => { setAsked(false); onEvent('karla_dismiss', strip); }} />}
           {/* One event strip maximum (declutter rule 1). */}
-          {d.event && <div style={{ ...bBase, background: d.event.tone === 'gold' ? color.held : color.fill,
-            borderRadius: radius.lg, padding: '14px 18px', marginBottom: 18, display: 'flex', alignItems: 'center',
+          {d.event && <div style={{ ...bBase, background: d.event.tone === 'gold' ? color.held : air.fill,
+            borderRadius: airRadius.card, padding: '14px 18px', marginBottom: 18, display: 'flex', alignItems: 'center',
             gap: 14, flexWrap: 'wrap' }}>
             <span style={{ flex: 1, minWidth: 200, fontSize: 15 }}>{d.event.text}</span>
             {d.event.action && <Button variant="outline" size="sm" onClick={() => onEvent('event_action', d.event)}>{d.event.action}</Button>}
           </div>}
 
-          <div style={{ background: color.surface, borderRadius: radius.sheet, overflow: 'hidden' }}>
+          <div style={{ background: air.surface, borderRadius: airRadius.sheet, overflow: 'hidden' }}>
             {phase === 'prep' && <Prep biz={biz} unlocks={u} estimate={d.estimate} stock={d.stock || []}
               promos={d.promos} nextRung={d.nextRung} canOpen={d.canOpen || { ok: false, label: 'Open', reason: '' }}
               onPrice={(p) => onEvent('price', p)} onStock={(k, delta) => onEvent('stock', { key: k, delta })}

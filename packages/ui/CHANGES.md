@@ -1371,3 +1371,90 @@ order down, because it cost an hour to establish:
 "(6.4:1)". It measures **5.98:1** on white. The colour is kept as specified and the
 check asserts the AA floor it does clear; `#565F6D` measures 6.45:1 if the 6.4
 figure was the intent.
+
+## Sitting 7 — the approved presentation set, bound (23 Dec 2026)
+
+The airy pill tokens landed in `tokens.js` in sitting 2 and were read by nothing for
+five sittings. This binds them, surface by surface, in the order §5 of the pilot plan
+names: lesson, Home, parent weekly report, the stand (around its receipt), onboarding.
+The gauntlet was green after each surface before the next began, so a visual
+regression is attributable to one rebind rather than to a sweep.
+
+**This sitting recolors and re-types. It does not move furniture.** Structural
+relayout is sitting 8. Nothing here changes what is on a screen or where — only what
+colour it is, how heavy, how round, and whether a line separates it.
+
+### The one substantive finding: the old "muted" was below the contrast floor
+
+Every surface used `color.muted` — `rgba(35,37,43,.55)` — for text that carries a
+fact: a lesson takeaway, the minutes on a card, Hope's own words when she is not
+speaking, "Waiting on a grown-up", every number and label on the parent report, every
+line of onboarding instruction. On white that composites to `#86878A`, **3.59:1**. The
+AA floor for normal text is 4.5:1. Roughly seventy functional strings shipped under it.
+
+The naive rebind would have made it worse. `air.muted` (`#8A94A3`) is 3.07:1 on white
+and 2.42:1 on the bluest corner of the ground gradient, and tokens.js says so in its
+own comment: decorative only, never a fact someone needs. A blind
+`color.muted` → `air.muted` would have dropped those seventy strings from 3.59 to
+3.07, while looking like faithful token adoption.
+
+So each site was classified instead, and almost all of them went to `air.secondary`
+(`#5B6472`), which clears the floor on every stop of the gradient:
+
+| | on `#FFFFFF` | on `#F1F4F8` | on `#D9E6F2` | on `#F5F3EF` |
+|---|---|---|---|---|
+| `air.secondary` | 5.98 | 5.42 | 4.71 | 5.40 |
+| `air.muted` | 3.07 | 2.78 | 2.42 | 2.77 |
+| old `color.muted` | 3.59 | 3.48 | — | — |
+
+`air.muted` is now used in exactly one place across the five surfaces: the label of a
+grade she has not unlocked, which names something she cannot act on. That is the
+register the token was defined for.
+
+### Per surface
+
+- **`lesson.jsx`** — 18 muted → secondary; weights 700/800 → 600 (hierarchy is size
+  and grey); three in-sheet rules removed; radii → `airRadius`; `color.todo`/`locked`
+  → `air.track`. Also removed three `color.goldTint || '#FBF3E4'` fallbacks: dead
+  code that hardcoded the token's own value a few lines from its definition.
+- **`home-stack.jsx`** — 11 muted → secondary; 20 over-cap weights → 600; four rules
+  removed. The rest-day cell was a 1.5px inset ring — a border wearing a shadow's
+  clothes — and is now a light fill, which still reads as "not a lesson day" without
+  a line. A 1.5px vertical rule between two columns is gone; the gap divides them.
+  The grade stack's own `shadow.stackTop`/`stackEdge` are KEPT: they are what makes
+  the overlap read as a stack, and replacing them is a structural change, not a
+  recolor. That is sitting 8's call to make.
+- **`report.jsx` / `parents.jsx`** — a parent report is all fact, so nothing on it
+  took the decorative grey. Nine rules removed. The three-column rules went too, and
+  the comment that used to defend them ("a plain `gap` leaves three islands; the
+  rules make it a row") is corrected in place rather than left to contradict the
+  code: it was true of the old palette and the approved set has no borders anywhere.
+  The gap is widened 28 → 40 to carry the separation. **If that reads as three
+  islands on a real screen it is a spacing change, not an argument for the lines.**
+- **`business.jsx`** — the stand screen bound; **the one-cup receipt held out whole
+  and spliced back byte-identical** (2,768 characters, verified). Paper is exempt by
+  the spec, and the exemption is located by the markers in the source rather than by
+  line numbers, so the gate and the rebind cannot drift apart. 16 rules removed, 26
+  over-cap weights capped.
+- **`rewards.jsx`** — **not touched at all.** It is the paper receipt in full, the
+  one surface set in IBM Plex Mono. `git diff` on it is empty.
+- **`onboarding.jsx`** — 14 muted → secondary, 9 weights capped, 5 rules removed.
+
+### The gate
+
+`packages/engine/test/presentation-laws.test.js` (8 tests). Binding is a one-time act;
+without a gate it decays on the next edit, the same way the spoken-number audit would
+have. The gate asserts, scoped to the six bound files: no weight above 600, no border
+of any side, no rule colour from the superseded palette, no uppercase micro-label, no
+interface grey from the old palette, no hardcoded hex but `#fff` on an ink pill.
+
+A file not yet rebound is not a violation — it is unfinished work, and the `BOUND`
+list is the record of which is which.
+
+Two of the eight tests exist because the other six are all `expect([]).toEqual([])`,
+which passes against an empty file. One proves the scan reaches real source and that
+each bound surface actually uses the air palette. The other proves the paper exemption
+is a protection rather than a hole: the receipt must still be set in mono. Mutations
+run and caught: a 700 creeping back (1 fail), functional text reverting to the
+decorative grey (1), a border returning (1), the receipt losing its mono face (1), the
+scanner blinded so every file reads as empty (1).

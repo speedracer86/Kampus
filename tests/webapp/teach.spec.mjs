@@ -46,7 +46,27 @@ export default async function run(check) {
 
          So it waits for the screen to RESOLVE, either way, and reads which way
          it went: a miss marks, a hit moves the question on. Neither outcome is
-         inferred from elapsed time. */
+         inferred from elapsed time.
+
+         THIRD TIME, 23 Dec 2026, failed once in the full run and passed alone
+         twice and in the next full run. The waiting was sound; the REPORTING was
+         not. Four different endings all left `hitAMiss` false and said the same
+         thing — the question never became answerable, the options vanished
+         between the poll and the click, the screen never resolved after the
+         click, or four honest tries all happened to be right. Only the last of
+         those is about misses at all. The other three mean the harness never
+         answered, and "a miss opens the worked steps" then failed with
+         {"rows":0,"more":false}: a true sentence about a screen nothing had been
+         answered on, which is precisely the defect the paragraph above describes
+         and only half fixed.
+
+         So the loop now records WHY it stopped, and the reason is asserted before
+         the miss is. A dropped click fails as "the harness never answered", not
+         as "a miss did not happen", and the worked-steps check carries the reason
+         so it can never again be read as a verdict on the product when it is a
+         verdict on the driver. The one remaining probabilistic ending — every
+         try being right — is the only one that is genuinely about the question,
+         and it now says so in its own words. */
       const until = async (fn, ms = 9000, every = 100) => {
         for (let i = 0; i < Math.ceil(ms / every); i++) {
           if (await fn()) return true;
@@ -59,22 +79,40 @@ export default async function run(check) {
       const pickable = () => page.evaluate(() =>
         [...document.querySelectorAll('button')].filter(b => /^\d\n/.test(b.innerText.trim())).length >= 2);
 
+      const TRIES = 6;
       let hitAMiss = false;
-      for (let attempt = 0; attempt < 4 && !hitAMiss; attempt++) {
-        if (!(await until(pickable, 9000))) break;
+      let answered = 0;            // clicks that actually landed AND resolved
+      let why = 'no attempt made'; // why the loop stopped, in the driver's words
+      for (let attempt = 0; attempt < TRIES && !hitAMiss; attempt++) {
+        if (!(await until(pickable, 9000))) { why = `the question never became answerable (try ${attempt + 1})`; break; }
         const was = await headNow();
-        const clicked = await page.evaluate((last) => {
+        /* Vary the position rather than alternating two of them: a fixed correct
+           index cannot then be struck every single time. */
+        const pos = attempt % 3;
+        const clicked = await page.evaluate((which) => {
           const opts = [...document.querySelectorAll('button')].filter(b => /^\d\n/.test(b.innerText.trim()));
           if (opts.length < 2) return false;
-          opts[last ? opts.length - 1 : 0].click();
+          const i = which === 0 ? 0 : which === 1 ? opts.length - 1 : Math.floor(opts.length / 2);
+          opts[i].click();
           return true;
-        }, attempt % 2 === 1);
-        if (!clicked) break;
-        // Resolve EITHER WAY before deciding anything.
-        await until(async () => (await marked()) || (await headNow()) !== was, 9000);
+        }, pos);
+        if (!clicked) { why = `the options vanished between the poll and the click (try ${attempt + 1})`; break; }
+        // Resolve EITHER WAY before deciding anything, and TREAT A TIMEOUT AS ONE
+        // — the old code discarded this result and then read `marked()` off a
+        // screen that had not settled.
+        const resolved = await until(async () => (await marked()) || (await headNow()) !== was, 9000);
+        if (!resolved) { why = `the screen never resolved after the click (try ${attempt + 1})`; break; }
+        answered++;
         hitAMiss = await marked();
+        if (!hitAMiss && attempt === TRIES - 1) why = `all ${TRIES} tries happened to be right`;
       }
-      check('a miss was actually reached', hitAMiss, `after 4 tries`);
+      if (hitAMiss) why = `missed on try ${answered}`;
+
+      /* The precondition, asserted on its own. Everything below is a statement
+         about what a miss does, and none of it means anything if nothing was
+         ever answered. */
+      check('the harness actually answered the question', answered > 0, why);
+      check('a miss was actually reached', hitAMiss, why);
       let t = await text(page);
 
       // The walk itself, not the "Not yet" bar — that appears either way and
@@ -84,7 +122,7 @@ export default async function run(check) {
         more: /Tap for the next line/.test(document.body.innerText),
       }));
       check('a miss opens the worked steps by itself', walk.rows > 0 || walk.more,
-        JSON.stringify(walk));
+        `${JSON.stringify(walk)} — ${why}`);
       check('and never asks her to pay for them',
         !/Spend a Teach Token|costs half/i.test(t),
         (t.match(/Spend a Teach Token[^\n]*|costs half[^\n]*/) || ['free'])[0]);

@@ -9,7 +9,8 @@
 
    The COPPA line ships verbatim and is not a candidate for rewording: "We keep her
    first name. That's it." */
-import { color, radius, font, numeral, world, WORLD_BY_TOPIC } from './tokens.js';
+import { color, radius, font, numeral, world, WORLD_BY_TOPIC,
+  air, airShadow, airRadius, airType } from './tokens.js';
 import { Button, Kicker, Blob, Toggle } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 import { PinPad } from './pin-pad.jsx';
@@ -23,7 +24,7 @@ export function SetupFrame({ kicker, title, sub, steps, step, children, note, ct
       frame hugged the top and left a sea of ground below. Phones stay
       top-aligned: vertically centering a tall flow on a small screen pushes
       the first field off balance and fights the keyboard. */}
-  return <div style={{ ...oBase, background: color.ground, minHeight: '100vh', padding: phone ? '24px 16px 40px' : '40px 48px 48px',
+  return <div style={{ ...oBase, background: air.ground, minHeight: '100vh', padding: phone ? '24px 16px 40px' : '40px 48px 48px',
     display: 'flex', flexDirection: 'column', justifyContent: phone ? 'flex-start' : 'center' }}>
     <div style={{ maxWidth: 1280, width: '100%', margin: '0 auto', display: 'grid',
       gridTemplateColumns: phone ? '1fr' : '340px 1fr', gap: 48, alignItems: 'start' }}>
@@ -31,28 +32,28 @@ export function SetupFrame({ kicker, title, sub, steps, step, children, note, ct
         {/* Progress: a step list on desktop, segments on phone (§0a). */}
         {steps && (phone
           ? <div style={{ display: 'grid', gridTemplateColumns: `repeat(${steps.length}, 1fr)`, gap: 5, marginBottom: 16 }}>
-            {steps.map((s, i) => <span key={s} style={{ height: 6, borderRadius: 3, background: i <= step ? color.ink : color.locked }} />)}
+            {steps.map((s, i) => <span key={s} style={{ height: 6, borderRadius: 3, background: i <= step ? air.ink : air.track }} />)}
           </div>
           : <div style={{ marginBottom: 26 }}>
             {steps.map((s, i) => <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-              <span style={{ width: 22, height: 22, borderRadius: radius.full, display: 'grid', placeItems: 'center',
-                fontSize: 11, fontWeight: 800, color: '#fff',
+              <span style={{ width: 22, height: 22, borderRadius: airRadius.pill, display: 'grid', placeItems: 'center',
+                fontSize: 11, fontWeight: 600, color: '#fff',
                 background: i < step ? color.green : 'transparent',
-                boxShadow: i < step ? 'none' : `inset 0 0 0 ${i === step ? 2 : 1.5}px ${i === step ? color.ink : 'rgba(35,37,43,.22)'}` }}>
+                boxShadow: i < step ? 'none' : `inset 0 0 0 ${i === step ? 2 : 1.5}px ${i === step ? air.ink : 'rgba(35,37,43,.22)'}` }}>
                 {i < step ? '✓' : ''}</span>
-              <span style={{ fontSize: 14.5, fontWeight: i === step ? 800 : 600, color: i === step ? color.ink : color.muted }}>{s}</span>
+              <span style={{ fontSize: 14.5, fontWeight: i === step ? 800 : 600, color: i === step ? air.ink : air.secondary }}>{s}</span>
             </div>)}
           </div>)}
         {kicker && <Kicker style={{ marginBottom: 10 }}>{kicker}</Kicker>}
         <h1 style={{ fontSize: phone ? 28 : 40, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.1, margin: 0 }}>{title}</h1>
-        {sub && <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.5, color: color.muted, marginTop: 12 }}>{sub}</p>}
+        {sub && <p style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.5, color: air.secondary, marginTop: 12 }}>{sub}</p>}
       </div>
 
-      <div style={{ background: color.surface, borderRadius: radius.sheet, overflow: 'hidden' }}>
+      <div style={{ background: air.surface, borderRadius: airRadius.sheet, overflow: 'hidden' }}>
         <div style={{ padding: phone ? 20 : 40 }}>{children}</div>
-        {cta !== false && (ctaLabel || note) && <div style={{ borderTop: `1px solid ${color.rule}`, padding: phone ? '16px 20px' : '20px 40px',
+        {cta !== false && (ctaLabel || note) && <div style={{ padding: phone ? '16px 20px' : '20px 40px',
           display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <span style={{ flex: 1, minWidth: 180, fontSize: 14, color: color.muted }}>{note}</span>
+          <span style={{ flex: 1, minWidth: 180, fontSize: 14, color: air.secondary }}>{note}</span>
           {ctaLabel && <Button variant="ink" disabled={ctaDisabled} onClick={onCta}
             style={phone ? { width: '100%', minHeight: 56 } : undefined}>{ctaLabel}</Button>}
         </div>}
@@ -68,10 +69,10 @@ function BigInput({ value, onChange, placeholder, size = 'email', phone }) {
   const type = size === 'name' ? (phone ? 34 : 52) : (phone ? 24 : 36);
   return <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
     onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-    style={{ ...oBase, width: '100%', height: tall, borderRadius: radius.full, border: 'none', outline: 'none',
-      background: color.fill, padding: `0 ${phone ? 24 : 34}px`, fontSize: type,
-      fontWeight: size === 'name' ? 600 : 400, color: color.ink,
-      boxShadow: focus ? `inset 0 0 0 2px ${color.ink}` : 'none' }} />;
+    style={{ ...oBase, width: '100%', height: tall, borderRadius: airRadius.pill, border: 'none', outline: 'none',
+      background: air.fill, padding: `0 ${phone ? 24 : 34}px`, fontSize: type,
+      fontWeight: size === 'name' ? 600 : 400, color: air.ink,
+      boxShadow: focus ? `inset 0 0 0 2px ${air.ink}` : 'none' }} />;
 }
 
 /**
@@ -123,7 +124,7 @@ export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
   if (!open) return <div style={{ textAlign: 'center', marginTop: 14 }}>
     <button data-code-open onClick={() => setOpen(true)}
       style={{ ...oBase, border: 'none', background: 'transparent', cursor: 'pointer',
-        fontSize: 15, color: color.muted, textDecoration: 'underline', padding: 8 }}>
+        fontSize: 15, color: air.secondary, textDecoration: 'underline', padding: 8 }}>
       Reading this on another device? Have a code?</button>
   </div>;
 
@@ -135,15 +136,15 @@ export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
     : null;
 
   return <div data-code-entry style={{ marginTop: 16 }}>
-    <p style={{ fontSize: 15, color: color.muted, margin: '0 0 10px' }}>
+    <p style={{ fontSize: 15, color: air.secondary, margin: '0 0 10px' }}>
       Enter the six digits from that email. It signs in <em>this</em> device.</p>
     <input data-code-input value={digits} inputMode="numeric" autoComplete="one-time-code"
       onChange={e => { setCode(e.target.value); if (state && state !== 'working') setState(null); }}
       onKeyDown={e => { if (e.key === 'Enter') submit(); }}
       placeholder="123456" aria-label="Code from your email"
-      style={{ ...oBase, width: '100%', height: phone ? 64 : 76, borderRadius: radius.full, border: 'none',
-        outline: 'none', background: color.fill, padding: `0 ${phone ? 22 : 30}px`,
-        fontSize: phone ? 28 : 34, letterSpacing: '.18em', color: color.ink, textAlign: 'center' }} />
+      style={{ ...oBase, width: '100%', height: phone ? 64 : 76, borderRadius: airRadius.pill, border: 'none',
+        outline: 'none', background: air.fill, padding: `0 ${phone ? 22 : 30}px`,
+        fontSize: phone ? 28 : 34, letterSpacing: '.18em', color: air.ink, textAlign: 'center' }} />
     <div style={{ display: 'flex', gap: 10, marginTop: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
       <Button variant="ink" onClick={submit} disabled={digits.length < CODE_MIN || working}>
         {working ? 'Checking…' : 'Sign in with code'}</Button>
@@ -151,7 +152,7 @@ export function EmailCodeEntry({ email, onVerify, phone, onSignedIn }) {
     {state && state !== 'working' && state.ok
       && <p data-code-ok style={{ fontSize: 15, color: color.greenDeep, marginTop: 12, textAlign: 'center' }}>
         Signed in on this device.</p>}
-    {why && <p data-code-why style={{ fontSize: 15, color: color.muted, marginTop: 12, textAlign: 'center' }}>{why}</p>}
+    {why && <p data-code-why style={{ fontSize: 15, color: air.secondary, marginTop: 12, textAlign: 'center' }}>{why}</p>}
   </div>;
 }
 
@@ -193,11 +194,11 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
       <Blob name="Party" size={phone ? 110 : 150} dir={blobDir} />
       <h2 style={{ fontSize: phone ? 30 : 42, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.1, margin: '20px 0 14px' }}>
         Maths that pays for showing up.</h2>
-      <p style={{ fontSize: 18, lineHeight: 1.5, color: color.muted, margin: 0 }}>
+      <p style={{ fontSize: 18, lineHeight: 1.5, color: air.secondary, margin: 0 }}>
         Not for being quick. No timers, no streaks to lose, nothing that dies while
         she is away. She does the work, she gets paid, you approve it.</p>
       <button onClick={onPickProfile} style={{ ...oBase, marginTop: 22, background: 'none', border: 'none',
-        cursor: 'pointer', fontSize: 15, fontWeight: 600, color: color.muted, textDecoration: 'underline' }}>
+        cursor: 'pointer', fontSize: 15, fontWeight: 600, color: air.secondary, textDecoration: 'underline' }}>
         Already set up? Pick your profile</button>
     </>,
   });
@@ -230,7 +231,7 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
           : 'That link did not send. Carry on — you can sign in later from Grown-ups.',
     children: <div style={{ textAlign: 'center', padding: '20px 0' }}>
       <Blob name="Emailing" size={120} dir={blobDir} />
-      <p style={{ fontSize: 18, color: color.muted, marginTop: 18 }}>Open it on this device and you’ll land right back here.</p>
+      <p style={{ fontSize: 18, color: air.secondary, marginTop: 18 }}>Open it on this device and you’ll land right back here.</p>
       {/* Only when there is something to verify against. With sync off there is
           no code to have, and offering the box would be the mock this file used
           to be. */}
@@ -245,7 +246,7 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
     note: 'We keep her first name. That’s it.',
     children: <>
       <BigInput value={name} onChange={setName} placeholder="Maya" size="name" phone={phone} />
-      <p style={{ fontSize: 15, color: color.muted, marginTop: 16 }}>We keep her first name. That’s it.</p>
+      <p style={{ fontSize: 15, color: air.secondary, marginTop: 16 }}>We keep her first name. That’s it.</p>
     </>,
   });
 
@@ -264,17 +265,17 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
     children: <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : '1fr 1fr', gap: 18 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
         {[3, 4, 5, 6, 7, 8].map(g => <button key={g} onClick={() => setGrade(g)}
-          style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: radius.lg, padding: '18px 10px',
-            background: grade === g ? color.ink : color.fill, color: grade === g ? '#fff' : color.ink }}>
-          <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '.16em', opacity: .7 }}>GRADE</span>
+          style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.card, padding: '18px 10px',
+            background: grade === g ? air.ink : air.fill, color: grade === g ? '#fff' : air.ink }}>
+          <span style={{ display: 'block', fontSize: 11, fontWeight: 600, letterSpacing: '.16em', opacity: .7 }}>GRADE</span>
           <span style={{ ...numeral(44) }}>{g}</span>
         </button>)}
       </div>
       <button onClick={() => setGrade('placement')}
-        style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: radius.lg, padding: 22, textAlign: 'left',
-          background: grade === 'placement' ? color.ink : color.fill, color: grade === 'placement' ? '#fff' : color.ink }}>
+        style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.card, padding: 22, textAlign: 'left',
+          background: grade === 'placement' ? air.ink : air.fill, color: grade === 'placement' ? '#fff' : air.ink }}>
         <Blob name="Target" size={64} dir={blobDir} />
-        <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '.16em', opacity: .7, marginTop: 10 }}>NOT SURE</span>
+        <span style={{ display: 'block', fontSize: 11, fontWeight: 600, letterSpacing: '.16em', opacity: .7, marginTop: 10 }}>NOT SURE</span>
         <span style={{ display: 'block', fontSize: 26, fontWeight: 600, marginTop: 4 }}>Let Kampus find her level.</span>
         <span style={{ display: 'block', fontSize: 14.5, opacity: .75, marginTop: 8 }}>
           A 15-minute check, untimed. It doesn’t pay and it doesn’t cost.</span>
@@ -290,21 +291,21 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
     children: <>
       {[['Weekly limit', 'cap', [[300, '$3'], [500, '$5'], [800, '$8']]],
         ['Lesson length', 'lessonLength', [[12, '12 min'], [17, '17 min'], [22, '22 min']]]].map(([label, key, opts]) =>
-        <div key={key} style={{ padding: '18px 0', borderBottom: `1px solid ${color.rule}` }}>
+        <div key={key} style={{ padding: '18px 0' }}>
           <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 10 }}>{label}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {opts.map(([v, l]) => <button key={v} onClick={() => set(key, v)}
-              style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: radius.full, padding: '10px 18px',
-                fontSize: 14, fontWeight: 700, background: settings[key] === v ? color.ink : color.track,
-                color: settings[key] === v ? '#fff' : color.ink }}>{l}</button>)}
+              style={{ ...oBase, border: 'none', cursor: 'pointer', borderRadius: airRadius.pill, padding: '10px 18px',
+                fontSize: 14, fontWeight: 600, background: settings[key] === v ? air.ink : air.track,
+                color: settings[key] === v ? '#fff' : air.ink }}>{l}</button>)}
           </div>
         </div>)}
       {[['Allow Blitz', 'allowBlitz', 'Opt-in speed rounds. Off means untimed everywhere.'],
         ['Fluency sprints', 'sprints', 'Short fact practice. No countdown either way.']].map(([label, key, sub]) =>
-        <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '18px 0', borderBottom: `1px solid ${color.rule}` }}>
+        <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '18px 0' }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 17, fontWeight: 600 }}>{label}</div>
-            <div style={{ fontSize: 13.5, color: color.muted, marginTop: 3 }}>{sub}</div>
+            <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 3 }}>{sub}</div>
           </div>
           <Toggle on={!!settings[key]} onChange={v => set(key, v)} />
         </div>)}
@@ -326,14 +327,14 @@ export function ParentSetup({ onDone, onPickProfile, onSendLink, onVerifyCode, b
     note: 'You can change any of this in Grown-ups.',
     children: <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
-        <span style={{ width: 72, height: 72, borderRadius: radius.full, background: color.locked,
-          display: 'grid', placeItems: 'center', fontSize: 28, fontWeight: 700 }}>{name.charAt(0).toUpperCase()}</span>
+        <span style={{ width: 72, height: 72, borderRadius: airRadius.pill, background: air.track,
+          display: 'grid', placeItems: 'center', fontSize: 28, fontWeight: 600 }}>{name.charAt(0).toUpperCase()}</span>
         <span style={{ fontSize: 28, fontWeight: 600 }}>{name}</span>
       </div>
-      <div style={{ borderTop: `1px solid ${color.rule}` }}>
+      <div>
         {summary.map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 16,
-          padding: '14px 0', borderBottom: `1px solid ${color.rule}` }}>
-          <span style={{ fontSize: 16, fontWeight: 700 }}>{k}</span>
+          padding: '14px 0' }}>
+          <span style={{ fontSize: 16, fontWeight: 600 }}>{k}</span>
           <span style={{ fontSize: 20, fontWeight: 600 }}>{v}</span>
         </div>)}
       </div>
@@ -368,8 +369,8 @@ export function StudentFirstRun({ profile, onDone, blobDir = '/blobs/' }) {
       {WORLDS.map(w => <button key={w.id} onClick={() => setPick(w.id)}
         style={{ ...oBase, border: 'none', cursor: 'pointer', background: 'none', padding: 0 }}>
         <span style={{ display: 'grid', placeItems: 'center', width: phone ? 104 : 140, height: phone ? 104 : 140,
-          borderRadius: radius.full, background: w.color, color: color.ink, fontSize: phone ? 34 : 46, fontWeight: 700,
-          boxShadow: pick === w.id ? `0 0 0 5px #fff, 0 0 0 8px ${color.ink}` : 'none' }}>
+          borderRadius: airRadius.pill, background: w.color, color: air.ink, fontSize: phone ? 34 : 46, fontWeight: 600,
+          boxShadow: pick === w.id ? `0 0 0 5px #fff, 0 0 0 8px ${air.ink}` : 'none' }}>
           {w.name.replace(/^The /, '').charAt(0)}</span>
         <span style={{ display: 'block', fontSize: 14.5, fontWeight: 600, marginTop: 10 }}>{w.name}</span>
       </button>)}
@@ -382,7 +383,7 @@ export function StudentFirstRun({ profile, onDone, blobDir = '/blobs/' }) {
     cta: false, note: '',
     children: <div style={{ textAlign: 'center' }}>
       {!placement && <>
-        <div style={{ fontSize: 18, color: color.muted }}>You’re starting at</div>
+        <div style={{ fontSize: 18, color: air.secondary }}>You’re starting at</div>
         <div style={{ fontSize: 48, fontWeight: 600, marginTop: 6 }}>Grade</div>
         <div style={{ ...numeral(phone ? 120 : 200) }}>{profile?.grade}</div>
       </>}
@@ -391,8 +392,8 @@ export function StudentFirstRun({ profile, onDone, blobDir = '/blobs/' }) {
       {placement && <Blob name="Target" size={140} dir={blobDir}
         style={{ display: 'block', margin: '0 auto' }} />}
       <button onClick={() => onDone?.({ worldId: pick })}
-        style={{ ...oBase, marginTop: 24, width: 128, height: 128, borderRadius: radius.full, border: 'none',
-          cursor: 'pointer', background: color.ink, color: '#fff', fontSize: 18, fontWeight: 700 }}>Start</button>
+        style={{ ...oBase, marginTop: 24, width: 128, height: 128, borderRadius: airRadius.pill, border: 'none',
+          cursor: 'pointer', background: air.ink, color: '#fff', fontSize: 18, fontWeight: 600 }}>Start</button>
     </div>,
   });
 }
@@ -403,14 +404,14 @@ export function Doorway({ profiles = [], parentPin, onEnterStudent, onEnterParen
   const phone = useWidth(ref) < 860;
   const [who, setWho] = React.useState(null);     // profile | 'parent'
 
-  if (who && who !== 'parent') return <div ref={ref} style={{ ...oBase, background: color.ground, minHeight: '100vh',
+  if (who && who !== 'parent') return <div ref={ref} style={{ ...oBase, background: air.ground, minHeight: '100vh',
     display: 'grid', placeItems: 'center', padding: 24 }}>
     <PinPad expect={who.pin} phone={phone}
       title={`Hi ${who.name}.`} sub="Type your PIN."
       onDone={() => onEnterStudent?.(who)} onCancel={() => setWho(null)} />
   </div>;
 
-  if (who === 'parent') return <div ref={ref} style={{ ...oBase, background: color.ground, minHeight: '100vh',
+  if (who === 'parent') return <div ref={ref} style={{ ...oBase, background: air.ground, minHeight: '100vh',
     display: 'grid', placeItems: 'center', padding: 24 }}>
     <div style={{ textAlign: 'center' }}>
       <Kicker style={{ marginBottom: 12 }}>Grown-ups</Kicker>
@@ -418,35 +419,35 @@ export function Doorway({ profiles = [], parentPin, onEnterStudent, onEnterParen
         title="Grown-ups only."
         sub={parentPin ? 'Type the PIN you set.' : 'Pick a PIN for your side. Not hers.'}
         onDone={(p) => onEnterParent?.(p)} onCancel={() => setWho(null)}
-        footer={parentPin ? <span style={{ fontSize: 13.5, color: color.muted }}>Forgotten it? We can email a reset link.</span> : null} />
+        footer={parentPin ? <span style={{ fontSize: 13.5, color: air.secondary }}>Forgotten it? We can email a reset link.</span> : null} />
     </div>
   </div>;
 
-  return <div ref={ref} style={{ ...oBase, background: color.ground, minHeight: '100vh', padding: phone ? '40px 16px' : '80px 48px' }}>
+  return <div ref={ref} style={{ ...oBase, background: air.ground, minHeight: '100vh', padding: phone ? '40px 16px' : '80px 48px' }}>
     <div style={{ maxWidth: 900, margin: '0 auto' }}>
       <Kicker style={{ marginBottom: 10 }}>Kampus</Kicker>
       <h1 style={{ fontSize: phone ? 30 : 40, fontWeight: 600, letterSpacing: '-.03em', margin: '0 0 30px' }}>Who’s this?</h1>
       <div style={{ display: 'grid', gridTemplateColumns: phone ? '1fr' : 'repeat(3, 1fr)', gap: 14 }}>
         {profiles.map(p => <button key={p.id} onClick={() => setWho(p)}
-          style={{ ...oBase, border: 'none', cursor: 'pointer', background: color.surface, borderRadius: radius.lg,
+          style={{ ...oBase, border: 'none', cursor: 'pointer', background: air.surface, borderRadius: airRadius.card,
             padding: 26, display: 'flex', flexDirection: phone ? 'row' : 'column', alignItems: 'center', gap: 16 }}>
-          <span style={{ width: phone ? 72 : 112, height: phone ? 72 : 112, borderRadius: radius.full, flex: 'none',
-            background: WORLD_BY_TOPIC[p.worldTopic]?.color || world.fractions.color, color: color.ink,
-            display: 'grid', placeItems: 'center', fontSize: phone ? 28 : 40, fontWeight: 700 }}>
+          <span style={{ width: phone ? 72 : 112, height: phone ? 72 : 112, borderRadius: airRadius.pill, flex: 'none',
+            background: WORLD_BY_TOPIC[p.worldTopic]?.color || world.fractions.color, color: air.ink,
+            display: 'grid', placeItems: 'center', fontSize: phone ? 28 : 40, fontWeight: 600 }}>
             {p.name.charAt(0).toUpperCase()}</span>
           <span style={{ fontSize: 20, fontWeight: 600 }}>{p.name}</span>
         </button>)}
         <button onClick={() => setWho('parent')}
-          style={{ ...oBase, border: 'none', cursor: 'pointer', background: color.surface, borderRadius: radius.lg,
+          style={{ ...oBase, border: 'none', cursor: 'pointer', background: air.surface, borderRadius: airRadius.card,
             padding: 26, display: 'flex', flexDirection: phone ? 'row' : 'column', alignItems: 'center', gap: 16 }}>
-          <span style={{ width: phone ? 72 : 112, height: phone ? 72 : 112, borderRadius: radius.full, flex: 'none',
-            background: color.fill, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+          <span style={{ width: phone ? 72 : 112, height: phone ? 72 : 112, borderRadius: airRadius.pill, flex: 'none',
+            background: air.fill, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
             <Blob name="Coach" size={phone ? 56 : 84} dir={blobDir} /></span>
           <span style={{ fontSize: 20, fontWeight: 600 }}>Grown-ups</span>
         </button>
       </div>
       {onSetup && <button onClick={onSetup} style={{ ...oBase, marginTop: 26, background: 'none', border: 'none',
-        cursor: 'pointer', fontSize: 15, fontWeight: 600, color: color.muted, textDecoration: 'underline' }}>
+        cursor: 'pointer', fontSize: 15, fontWeight: 600, color: air.secondary, textDecoration: 'underline' }}>
         Set up another kid</button>}
     </div>
   </div>;
