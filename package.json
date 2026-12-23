@@ -16,7 +16,10 @@
     "test:layouts": "node tests/test_layouts.mjs",
     "test:rls": "node tests/test_rls.mjs",
     "test:sync": "node tests/test_sync.mjs",
-    "test:preview": "node tests/test_preview.mjs"
+    "test:preview": "node tests/test_preview.mjs",
+    "build:sync": "node scripts/with-sync-env.mjs npm run build && node scripts/check-bundle.mjs --expect-sync",
+    "test:webapp:sync": "node scripts/with-sync-env.mjs npm run test:webapp && node scripts/check-bundle.mjs --expect-sync",
+    "test:layouts:sync": "node scripts/with-sync-env.mjs npm run test:layouts && node scripts/check-bundle.mjs --expect-sync"
   },
   "devDependencies": {
     "playwright": "^1.45.0"

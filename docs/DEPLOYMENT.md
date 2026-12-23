@@ -26,10 +26,11 @@ out of the client. That is additive — nothing deployed today changes.
 
 ## Domains
 
-- **mykampus.ai** → the app families use. Today that is the legacy `index.html`
-  (a Pages project with no build step, output = repo root). When the React app
-  reaches parity, repoint this domain to the React project — a dashboard click,
-  not a migration.
+- **mykampus.ai** → the app families use. **As of 23 Dec 2026 this serves the
+  React build, not the legacy `index.html`** — verified by fetching both domains
+  and comparing the asset they reference. The paragraph that used to live here
+  described the pre-parity arrangement and was stale; the repoint has happened.
+  Both domains now serve byte-identical bundles (see "Verifying a deploy").
 - **beta.mykampus.ai** → the React build (`apps/web`), always tracking `main`.
   This is the review target while the rebuild is in progress.
 - PR previews live on `*.pages.dev` URLs automatically; no setup.
@@ -59,9 +60,61 @@ projects can claim their hostnames from one place.
   is why neither is in the build command.
 - Custom domain: `beta.mykampus.ai`
 
-**kampus-live** (the legacy v1 app):
-- Build command: none · Output directory: `/`
-- Custom domain: `mykampus.ai`
+**kampus-live** (now the React app too, serving `mykampus.ai`):
+- Custom domains: `mykampus.ai`, `www.mykampus.ai`
+- Git-connected to `main`, like kampus-beta: **a push to main IS the deploy** for
+  both projects. There is no manual `wrangler pages deploy` step and adding one
+  would create a second, divergent path to production.
+- The legacy `index.html` at the repo root is still tested by `npm run test:e2e`
+  and is no longer what this domain serves.
+
+## Verifying a deploy
+
+Two different questions, and only one of them was being asked:
+
+**1. Do both domains serve the same bytes?** Fetch each domain's index, read the
+asset it references, and hash it. On 23 Dec 2026 both served
+`/assets/index-88h7Q9Ko.js`, sha256 `3f36aa73…` — identical, as they must be,
+since both projects build the same commit from the same repo.
+
+**2. Does what is deployed match what the tests ran against?** It did not, and
+this is the important one.
+
+`SYNC_ON` in `apps/web/src/supabase.js` is a BUILD-TIME constant:
+
+```js
+export const SYNC_ON = (import.meta.env?.VITE_SYNC || 'off') === 'on' && !!URL_ && !!KEY_;
+```
+
+With `VITE_SYNC` unset — every local build, and therefore every gauntlet run until
+now — Rollup proves it false, deletes the unreachable half of `client()`, and drops
+`@supabase/supabase-js` entirely. The numbers:
+
+| Build | Bytes | Auth/sync seam |
+|---|---|---|
+| Local default (what every test loaded) | 696,793 | absent |
+| Pages production (what families receive) | 940,433 | present |
+
+244KB of difference: `createClient`, `GoTrueClient`, `PostgrestClient`, realtime,
+phoenix — the entire auth and sync path. A crash on load in any of it would have
+reached every pilot parent behind a green suite, because a missing env var does not
+error here; it silently removes the code.
+
+So the gauntlet can now be run the way production is built:
+
+```bash
+npm run build:sync          # build as Pages builds, then assert the seam is in it
+npm run test:webapp:sync    # the webapp suite against that bundle
+npm run test:layouts:sync   # the gallery against that bundle
+```
+
+`scripts/with-sync-env.mjs` maps the untracked `.env` to the `VITE_` names Pages
+sets; `scripts/check-bundle.mjs --expect-sync` fails the run if the vars did not
+reach the build, so a sync-on test can never quietly pass against a sync-off
+bundle. First run, 23 Dec 2026: **webapp 362/362, layouts 160/160** against the
+production shape.
+
+**Before a pilot starts, run the sync gauntlet, not just the default one.**
 
 Vite's `base` stays `/` (the default; do not set a subpath — that was only ever a
 GitHub Pages concern).
