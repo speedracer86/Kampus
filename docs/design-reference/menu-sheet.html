@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One thing — menu</title>
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap" rel="stylesheet">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:'Inter Tight',sans-serif}
+a{color:#121214}a:hover{color:#2c2c31}
+.appbg{background:linear-gradient(135deg,#D9E6F2 0%,#EDF2F6 34%,#F7F7F5 70%,#F5F3EF 100%)}
+.pill{background:#FFFFFF;box-shadow:0 2px 6px rgba(40,60,90,.05),0 10px 28px rgba(40,60,90,.05)}
+.circ{width:54px;height:54px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div class="appbg" style="width:1280px;height:790px;box-sizing:border-box;color:#121214;display:flex;position:relative">
+  <div style="width:124px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:36px 0 32px;gap:14px">
+    <div class="pill circ"><svg width="18" height="20" viewBox="0 0 16 18" aria-hidden="true"><path d="M3 1v16M3 2h10l-3 3.5L13 9H3" fill="none" stroke="#121214" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+    <div style="height:26px"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="circ" style="background:#121214;box-shadow:0 8px 20px -6px rgba(18,18,20,.4)" title="Play"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 3.5l6.5 6V17h-4.5v-4.5h-4V17H3.5z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"></path></svg></div><span style="font-size:11.5px;font-weight:500;color:#121214">Play</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="pill circ" title="Stand"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8h13M4.5 8V16h11V8M3 8l1.5-3.5h11L17 8M8.5 16v-4h3v4" fill="none" stroke="#5B6472" stroke-width="1.6" stroke-linejoin="round"></path></svg></div><span style="font-size:11.5px;font-weight:500;color:#8A94A3">Stand</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="pill circ" title="Bank"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="6.5" width="14" height="9.5" rx="2.2" fill="none" stroke="#5B6472" stroke-width="1.6"></rect><path d="M3 10h14" stroke="#5B6472" stroke-width="1.6"></path></svg></div><span style="font-size:11.5px;font-weight:500;color:#8A94A3">Bank</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="pill circ" title="Hope"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h3l2-4 3 8 2-4h5" fill="none" stroke="#5B6472" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><span style="font-size:11.5px;font-weight:500;color:#8A94A3">Hope</span></div>
+    <div style="flex-grow:1"></div>
+    <div class="circ" style="background:#121214;color:#fff;font-size:15px;font-weight:600;width:48px;height:48px">T</div>
+  </div>
+  <div style="flex-grow:1;display:flex;flex-direction:column;padding:52px 72px 48px 28px;min-width:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <div>
+        <div style="font-size: 44px; font-weight: 600; letter-spacing: -1.32px; color: #121214; line-height: 1.05">Good morning, Talia.</div>
+        <div style="font-size:16px;font-weight:400;color:#8A94A3;margin-top:8px">One lesson today — then the stand opens.</div>
+      </div>
+      <div class="pill" style="border-radius:999px;padding:12px 22px;font-size:14.5px;font-weight:500;color:#5B6472;white-space:nowrap">72 Kredits waiting</div>
+    </div>
+    <div class="pill" style="border-radius:30px;padding:40px 44px;margin-top:36px;display:flex;align-items:center;gap:36px">
+      <div style="flex-grow:1;min-width:0">
+        <div style="font-size:15px;font-weight:500;color:#8A94A3">Today’s lesson · The Market</div>
+        <div style="font-size:33px;font-weight:600;letter-spacing:-.02em;color:#121214;margin-top:8px">Multiplication facts</div>
+        <div style="display:flex;gap:6px;margin-top:22px;max-width:320px">
+          <div style="height:9px;flex-grow:1;border-radius:999px;background:repeating-linear-gradient(90deg,#121214 0 5px,rgba(18,18,20,0) 5px 10px)"></div>
+          <div style="height:9px;flex-grow:1;border-radius:999px;background:#E9EEF4"></div>
+          <div style="height:9px;flex-grow:1;border-radius:999px;background:#E9EEF4"></div>
+          <div style="height:9px;flex-grow:1;border-radius:999px;background:#E9EEF4"></div>
+          <div style="height:9px;flex-grow:1;border-radius:999px;background:#E9EEF4"></div>
+        </div>
+        <div style="font-size:14px;font-weight:500;color:#8A94A3;margin-top:10px">Warm-up first — step 1 of 5 · about 17 minutes</div>
+      </div>
+      <button style="flex-shrink:0;background:#121214;color:#FFFFFF;border:none;border-radius:999px;height:58px;padding:0 38px;font-family:'Inter Tight',sans-serif;font-size:17px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:11px;box-shadow:0 10px 26px -8px rgba(18,18,20,.4)">
+        Start
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="#FFFFFF"></path></svg>
+      </button>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:22px">
+      <div class="pill" style="border-radius:24px;padding:24px 28px;flex-grow:1">
+        <div style="font-size:14px;font-weight:500;color:#8A94A3">Today’s path</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+          <div style="width:26px;height:26px;border-radius:999px;background:#121214;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;flex-shrink:0">1</div>
+          <span style="font-size:15px;font-weight:500;color:#121214">Finish the lesson</span>
+          <span style="color:#C3CBD6">→</span>
+          <div style="width:26px;height:26px;border-radius:999px;background:#EDF1F6;color:#5B6472;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;flex-shrink:0">2</div>
+          <span style="font-size:15px;font-weight:500;color:#8A94A3">Open your stand</span>
+          <span style="color:#C3CBD6">→</span>
+          <div style="width:26px;height:26px;border-radius:999px;background:#EDF1F6;color:#5B6472;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;flex-shrink:0">3</div>
+          <span style="font-size:15px;font-weight:500;color:#8A94A3">Collect 72 Kredits</span>
+        </div>
+      </div>
+      <div class="pill" style="border-radius:24px;padding:24px 28px;display:flex;flex-direction:column;justify-content:center;gap:6px;flex-shrink:0">
+        <div style="font-size:14px;font-weight:500;color:#8A94A3">Grade 3 · Unit 1 of 7</div>
+        <a href="#practice" style="font-size:15px;font-weight:500;color:#121214;text-decoration:none">Free practice instead ›</a>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(18,18,20,.32);display:flex;align-items:center;justify-content:center">
+    <div style="display:flex;flex-direction:column;align-items:center">
+    <div style="background:#fff;border-radius:26px;padding:12px;width:400px;box-shadow:0 4px 12px rgba(18,18,20,.08),0 32px 80px -20px rgba(18,18,20,.35)">
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:17px;background:#121214">
+        <div style="width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 3.5l6.5 6V17h-4.5v-4.5h-4V17H3.5z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+        <div><div style="font-size:16px;font-weight:600;color:#fff">Play</div><div style="font-size:12.5px;font-weight:400;color:rgba(255,255,255,.65)">you&rsquo;re here &mdash; today&rsquo;s lesson</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:17px">
+        <div style="width:40px;height:40px;border-radius:999px;background:#F1F4F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8h13M4.5 8V16h11V8M3 8l1.5-3.5h11L17 8M8.5 16v-4h3v4" fill="none" stroke="#5B6472" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+        <div><div style="font-size:16px;font-weight:600">The Stand</div><div style="font-size:12.5px;font-weight:400;color:#8A94A3">opens after the lesson</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:17px">
+        <div style="width:40px;height:40px;border-radius:999px;background:#F1F4F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="6.5" width="14" height="9.5" rx="2.2" fill="none" stroke="#5B6472" stroke-width="1.6"/><path d="M3 10h14" stroke="#5B6472" stroke-width="1.6"/></svg></div>
+        <div><div style="font-size:16px;font-weight:600">Your Bank</div><div style="font-size:12.5px;font-weight:400;color:#8A94A3">$12.12 saved &middot; 3 receipts</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:17px">
+        <div style="width:40px;height:40px;border-radius:999px;background:#F1F4F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2" fill="none" stroke="#5B6472" stroke-width="1.6"/><path d="M3.5 17c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" fill="none" stroke="#5B6472" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div style="flex-grow:1"><div style="font-size:16px;font-weight:600">Grown-ups</div><div style="font-size:12.5px;font-weight:400;color:#8A94A3">for Hope &mdash; plan &amp; progress</div></div>
+        <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6" rx="1.5" fill="none" stroke="#C3CBD6" stroke-width="1.6"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#C3CBD6" stroke-width="1.6"/></svg>
+      </div>
+    </div>
+    <div style="color:rgba(255,255,255,.9);font-size:12.5px;font-weight:500;margin-top:14px">tap anywhere outside to close</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":790}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
