@@ -1559,3 +1559,158 @@ becoming a bare live read; the dep list quietly gaining `state.settings`, which 
 live read in a memo's clothes. That last pair is the whole point — **every other test
 in the file passes against a live read**, so the mid-stream rule had no guard at all
 until the mutation showed it.
+
+---
+
+## Sitting 9 — the sheets (24 December 2026)
+
+The rail's overflow, the path expanded, and Hope's landing. Built to
+`docs/design-reference/menu-sheet.html` and `whats-next-sheet.html`; the third sheet
+has no board and is composed from the idiom those two establish. All three are part
+of the one-thing Home and ride the **same `one_thing_home` flag** — a Home whose rail
+opens nothing is not a smaller version of this screen, it is a broken one.
+
+### What the boards corrected, and what I corrected in the boards
+
+**The boards settled what opens the what's-next sheet.** Sitting 8 made the path card
+a plain div because the board gives it no tap affordance, and the owner ratified that
+("an invisible tap target on a kid's primary screen is worse than a missing one").
+That looked like a dead end for this sitting until the boards' own README turned out
+to call `whats-next-sheet.html` "the path expanded **on demand**". So the demand has
+to come from the card. The card is still a div; what it carries now is a **visible**
+`What's next ›` link, in the same idiom as `Free practice instead ›`. The objection
+was never to the route.
+
+**The menu sheet has no drawn trigger, so the avatar is it.** A labelled rail circle
+already goes somewhere, the flag is a brand mark that goes nowhere on purpose, and
+the avatar is the one control at the rail's foot whose destination — Grown-ups — this
+sheet now owns. `me` therefore no longer navigates; `parents` is a destination
+reached from inside the menu. Mine, and flagged: moving the trigger is one line.
+
+**The owner's ruling named a row the boards do not draw.** Hope's landing was ruled to
+be "the same surface the menu board already draws as its 'Voice & pace — Hope reads
+slower · quiet mode' row". That row is not in `menu-sheet.html`, and the committed
+README lists the menu's four rows explicitly (Play / Stand / Bank / Grown-ups). So
+Voice & pace is a **third sheet**, not a row of the menu — which is also what the
+ruling's substance asks for, since a row cannot hold two toggles and a reason.
+
+**The dismissal line is ink, not the boards' white.** The boards set it in
+`rgba(255,255,255,.9)`, which assumes a dark scrim. This scrim is ink at 32% over a
+near-white gradient, so the area behind the line composites to a mid grey: white
+there measures about **2.0:1** and ink about **8.4:1**. Sitting 7 moved ~70 strings
+off a 3.59:1 grey for exactly this reason and the owner ratified the measurement; a
+kid's only stated way out of a modal is not where the contrast floor gets its
+exception. The composite is asserted in `test_layouts.mjs`, not eyeballed.
+
+**Two status lines are derived, because the board's fixed copy goes false.** The
+menu's Stand row reads "opens after the lesson" on the board; said *after* the lesson
+is done, that is simply untrue, so it derives to "open now". The Bank row reads
+"$12.12 saved · 3 receipts"; a family on day one has neither, and "$0.00 saved · 0
+receipts" states a failure where there is only nothing yet — so it reads "nothing
+saved yet". A false status on a kid's screen is the same defect class as a metric
+that reads zero while looking measured.
+
+**`Got it` is the board's 40px pill inside the law's 56px target.** §0's
+`PILL_MIN_HEIGHT` is "a touch target, not a style", and this is the sheet's only
+explicit exit. Rather than overrule either authority, the visible pill is 40 and the
+button around it is 56. Both keep the thing they were protecting.
+
+### The one line in the system
+
+§0 says no borders. Sitting 7 removed three column rules from the parent report on
+that authority. Then `whats-next-sheet.html` drew a single divider above its footer —
+and the boards win where they disagree with the prose. So the law is no longer "no
+borders"; it is **"one border, the one the board drew, and it is counted"**.
+`presentation-laws.test.js` now declares that exact divider and asserts there is
+exactly one of it: a second fails the gate rather than quietly starting a trend.
+
+Widening that gate found a hole in it. The border check required a digit or a
+backtick immediately after the colon, so `borderTop: '1px solid'` — a valid CSS
+border in the spelling a React author reaches for first — walked straight through. A
+gate with a hole in the shape of the ordinary case is worse than no gate, because it
+is believed.
+
+### Why these dim the screen, when §0c killed a dim
+
+That ruling was about dimming the **question** while the teaching came forward: the
+dim wrapped the sheet, so it faded the very thing it was meant to put first. A sheet
+here is a different surface laid over Home, and every fact it needs is restated
+inside it — the what's-next sheet repeats the path rather than asking her to read it
+through the scrim. Nothing a kid needs is behind the dim.
+
+No entrance animation, at any motion setting. §0 says reduced motion holds instead of
+sweeping, and a sheet that slides is a control moving under a kid mid-tap. There is
+no transition at all, so there is nothing to get wrong per setting. Scroll is **not**
+locked behind the sheet either: a lock removes the scrollbar and shifts the whole page
+sideways under her finger mid-tap, which is the same rule broken in the other
+direction. The trade is accepted knowingly — an unlocked background can be scrolled
+behind the dim, which is odd but costs her nothing.
+
+### Tokens added
+
+`air.scrim` (`rgba(18,18,20,.32)` — ink at a third, so the ground's blue still reads
+through and the screen behind looks held rather than switched off), `air.hairline`
+(`#EEF1F5`, the one line above), and `airShadow.sheet` — a sheet sits above the scrim
+and needs a shadow that reads against a dimmed ground, which is the one place the
+whisper is not enough.
+
+### New files
+
+`marks.jsx` — the rail glyphs, the flag and `circle`, moved out of `home-one.jsx`.
+The menu rows need the same marks and `home-one` hosts the sheets, so importing them
+back would make a cycle; two copies of a navigation glyph is exactly the pair that
+drifts apart.
+
+### Events
+
+`sheet_opened` / `sheet_closed`, one pair with a `sheet` payload rather than six
+names — the question is always the same, and three pairs would make "closed by
+tapping outside" a different metric per sheet instead of one metric sliced three
+ways. `via` on a close is the read that matters: a kid who only ever leaves by
+tapping the scrim never found the button, and a bare count of closes says neither.
+`rail_tap` gained `from` ('rail' or 'menu'), because the same destination is now
+reachable both ways and a merged count could not say whether the rail is working or
+whether everyone is going through the menu.
+
+**No voice event.** Slower and Quiet are changeable from the lesson's voice bar too,
+which emits nothing — so a `voice_changed` fired only from this sheet would report
+two kids using Quiet when twenty are. A partial count is worse than none; it looks
+measured. Named here rather than left as an oversight.
+
+### What is still not built
+
+**story/direct is listed and off, with the reason.** The baseline interview asks
+"story or direct?" and §1 says the character is optional, but the only code honouring
+it is `WaitingOrder`'s `direct` prop — which nothing passes and no setting feeds. A
+switch wired to nothing is worse than one that admits it: a parent would set it and
+believe it took. `sheet-laws.test.js` asserts the prop still has no caller, so the
+exemption cannot outlive its reason.
+
+### Checks
+
+49 layout checks and 14 source-level ones. The division is the point: the browser
+checks what is on screen, and `sheet-laws.test.js` holds the rules a correct
+screenshot is perfectly compatible with.
+
+**The fork check is the one that could not be written any other way.** A Voice & pace
+sheet holding its own copy of Slower looks right, behaves right for one session, and
+then disagrees with the lesson's voice bar the moment a kid uses both — the sheet
+says Quiet is on, Hope keeps reading, nothing visibly breaks anywhere. The gallery
+hands the sheet static props and only logs what it emits, so a forked sheet lights
+its own row up and an honest one cannot. Asserted both in the browser (the row must
+*not* turn ink) and at the source (no `setQuiet`/`setSlower`/`setRate` anywhere in
+`sheets.jsx`).
+
+Two of my own checks failed honestly on first run: a lock counted by `svg rect + path`
+also matched the bank icon, and a "nothing moved" check read viewport coordinates
+when Playwright had scrolled the gallery to reach the avatar — a real movement of the
+page and not the reflow the check is about. Measured in document space now.
+
+**And one mutation was not caught, which is the more useful result.** Locking
+`document.body` while a sheet is open passed all 238 checks. The "nothing moved"
+check cannot see a scroll lock in this browser, because Chrome here draws overlay
+scrollbars: removing the scrollbar costs no width, so nothing reflows on *this*
+machine and everything reflows on one with classic scrollbars. A check that holds
+only where it ran is worse than none, because it is believed. The lock is now
+asserted directly — `body` overflow is not `hidden` while a sheet is open — and that
+assertion was re-mutated to prove it bites.

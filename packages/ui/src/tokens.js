@@ -154,6 +154,19 @@ export const air = {
      these have to be named and explained here rather than typed at a call site. */
   chip: '#EDF1F6',
   faint: '#C3CBD6',
+  /* Added 24 Dec 2026 for the v94 sheet boards (menu-sheet.html,
+     whats-next-sheet.html). `scrim` is the dim behind a sheet — the boards' own
+     rgba(18,18,20,.32), ink at a third rather than black, so the ground's blue
+     still reads through it and the screen behind looks held, not switched off.
+
+     `hairline` is the ONE line in the system. §0 says no borders and sitting 7
+     removed three column rules on that authority; the what's-next board then draws
+     a single divider above its footer, and the boards win where they disagree with
+     the prose (docs/design-reference/README.md). It is allowed in exactly one place
+     and presentation-laws.test.js counts it, so a second one fails the gate rather
+     than quietly starting a trend. */
+  scrim: 'rgba(18,18,20,.32)',
+  hairline: '#EEF1F5',
 };
 
 /* No borders anywhere. Separation is light, not line. */
@@ -165,6 +178,10 @@ export const airShadow = {
      rail circle and Start off the ground. Tinted with the ink, not with the blue. */
   inkCircle: '0 8px 20px -6px rgba(18,18,20,.4)',
   inkPill: '0 10px 26px -8px rgba(18,18,20,.4)',
+  /* A sheet sits ABOVE the scrim, so it needs a shadow that reads against a dimmed
+     ground rather than against white: the boards give it a close contact shadow
+     plus a wide, deep one. This is the one place the whisper is not enough. */
+  sheet: '0 4px 12px rgba(18,18,20,.08), 0 32px 80px -20px rgba(18,18,20,.35)',
   none: 'none',
 };
 

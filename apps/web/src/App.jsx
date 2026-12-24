@@ -4,7 +4,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { toQuizQuestion, recordAnswer, GRADE_WORLDS, bonusPct, payout,
   buildUnitQuiz, gradeUnitQuiz, buildGradeTest, gradeGradeTest, testIntroCopy,
-  award, ask, cancelAsk, availableCents, receiptModel, howYouEarn, DEFAULT_CAP_CENTS, weekKey,
+  award, ask, cancelAsk, availableCents, receiptModel, howYouEarn, DEFAULT_CAP_CENTS, weekKey, APPROVED,
   firstReview, review, dayNumber, problemsForSkill, unitTopic, hasGenerator,
   awayFeed, buildStage, seasonFor, unlocks as bizUnlocks, gradeStates, foldGradeStack, wishTile, storeNameOf, resolveTimeouts, PREVIEW_TIMEOUT_MS,
   startPlacement, nextProbe, recordProbe, placementDone, placementProgress, placementResult, placementQuestion,
@@ -20,6 +20,10 @@ import { QuizRound } from '@kampus/ui/quiz';
 import { DailyLesson } from '@kampus/ui/lesson';
 import { AssessmentIntro, AssessmentRunner, UnitQuizResults, GradeTestResults } from '@kampus/ui/assessment';
 import { voiceMode } from '@kampus/ui/teach-layouts';
+/* The one definition of what "slower" is. The voice sheet shows Slower as ON when
+   her saved pace is at or below it, so the sheet and the lesson's voice bar cannot
+   disagree about the state of the same setting. */
+import { SLOWER_RATE } from '@kampus/ui/say-it-show-it';
 import { RewardsScreen } from '@kampus/ui/rewards';
 import { GrownUps } from '@kampus/ui/parents';
 import { BusinessScreen } from '@kampus/ui/business';
@@ -216,13 +220,58 @@ function homeOneData(state) {
     lesson: todayCard(state),
     /* The path is the screen's only sequencing claim, so step 2 carries the same
        gate the old StandBand did: the stand opens after the lesson, and saying so
-       here is the band's whole remaining job. */
+       here is the band's whole remaining job.
+
+       `sub` is read only by the what's-next sheet, which the board gives a second
+       line per step. Every one of them is DERIVED: the board's own subs name a
+       specific lesson, a specific season and a specific wish ("save for movie
+       night"), and typing those in would have put three sentences on a kid's screen
+       that are true of the mock and of nobody. Where there is no goal saved, the
+       line says what is true instead of naming one. */
     path: [
-      { id: 'lesson', text: 'Finish the lesson', at: state.lessonDoneDay !== today },
-      { id: 'stand', text: 'Open your stand', at: state.lessonDoneDay === today },
-      { id: 'collect', text: `Collect ${state.kredits} Kredits` },
+      { id: 'lesson', text: 'Finish the lesson', at: state.lessonDoneDay !== today,
+        sub: lessonSub(state) },
+      { id: 'stand', text: 'Open your stand', at: state.lessonDoneDay === today,
+        sub: `${(seasonFor(new Date()).label || '').toLowerCase()} — sell to the crowd` },
+      { id: 'collect', text: `Collect ${state.kredits} Kredits`,
+        sub: state.goal?.name ? `save for ${state.goal.name}` : 'spend them or save' },
     ],
+    /* The menu sheet's two live rows. The stand's status is DERIVED rather than the
+       board's fixed "opens after the lesson", which is simply false once the lesson
+       is done — a false status on a kid's screen is the same defect class as a
+       metric that reads zero. */
+    standOpen: state.lessonDoneDay === today,
+    bankDetail: bankDetail(state),
+    /* Voice & pace reads the SAME two settings the lesson's voice bar writes. No
+       copy, no mirror: `settings.voiceRate` and `settings.sound` are the owners. */
+    voice: {
+      slower: (state.settings?.voiceRate ?? null) !== null
+        && state.settings.voiceRate <= SLOWER_RATE,
+      quiet: state.settings?.sound === false,
+      /* story/direct has no setting yet. null is what the sheet reads as "list it,
+         switched off, with the reason" — see VoicePaceSheet. */
+      story: null,
+    },
   };
+}
+
+/** The lesson step's second line: which lesson, and where in it she is. */
+function lessonSub(state) {
+  const card = todayCard(state);
+  const of_ = card?.steps || 5;
+  const done = Math.max(0, Math.min(of_, card?.stepsDone || 0));
+  return card?.title ? `${card.title.toLowerCase()} · step ${Math.min(done + 1, of_)} of ${of_}` : null;
+}
+
+/**
+ * What the menu's Bank row says. A receipt is per WEEK — receiptModel numbers them
+ * that way — so the count is the number of weeks she has been paid in, not the
+ * number of earnings.
+ */
+function bankDetail(state) {
+  const rows = state.ledger || [];
+  const paid = rows.filter(r => r.cents > 0 && r.status === APPROVED);
+  return { cents: availableCents(rows), receipts: new Set(paid.map(r => r.week)).size };
 }
 
 function homeStackData(state) {
@@ -1245,20 +1294,37 @@ export function App() {
             payload: { length: payload, skill: day?.skill || null, unit: day?.unit || null } });
         }
         /* The rail is the only navigation on this screen, so it carries what the
-           top nav used to. 'me' is the avatar; Grown-ups is reached from there. */
-        /* The rail is the only navigation on this screen, so it carries what the
-           top nav used to. Three of the four have screens today. HOPE DOES NOT:
-           she is the voice inside a lesson and has no surface of her own, so the
-           button is rendered as the board draws it and reports itself rather than
-           pretending to navigate. Wiring it to a screen that does not exist would
-           have been a dead control on a kid's primary screen; inventing a Hope
-           screen is a design decision that is not mine to make. Flagged in the
-           report; it is the one piece of this board with nowhere to land. */
+           top nav used to. Two of its buttons navigate; two OPEN A SHEET and are
+           handled inside the component, which is why neither 'me' nor 'hope' sets a
+           screen here.
+             - 'me' (the avatar) opens the menu — the rail's overflow. Grown-ups is
+               reached from inside it, which is why 'parents' is a destination below
+               and 'me' is no longer one. The board draws no trigger for that sheet;
+               the avatar is my reading of it and is flagged for the owner.
+             - 'hope' opens Voice & pace. Hope's landing was ruled by the owner on
+               24 Dec: she is the voice, so her button adjusts how she speaks. Before
+               that she reported `rail_tap` and went nowhere. */
         if (type === 'rail') {
           if (payload.id === 'stand') setScreen('business');
           if (payload.id === 'bank') setScreen('rewards');
-          if (payload.id === 'me') setScreen('parents');
-          append(studentId, { type: 'rail_tap', payload: { id: payload.id } });
+          if (payload.id === 'parents') setScreen('parents');
+          append(studentId, { type: EVENTS.RAIL_TAP,
+            payload: { id: payload.id, from: payload.from || 'rail' } });
+        }
+        /* Every open and close, both sheets' and the voice sheet's. */
+        if (type === 'sheet') {
+          append(studentId, {
+            type: payload.action === 'open' ? EVENTS.SHEET_OPENED : EVENTS.SHEET_CLOSED,
+            payload: { sheet: payload.sheet, via: payload.via },
+          });
+        }
+        /* Voice & pace writes through to the SAME settings the lesson's voice bar
+           writes — setVoiceRate and setMuted, not a copy. Slower is a pace, so
+           turning it off restores the band default (null) rather than guessing a
+           number. */
+        if (type === 'voice') {
+          if (payload.set === 'slower') setVoiceRate(payload.on ? SLOWER_RATE : null);
+          if (payload.set === 'quiet') setMuted(payload.on);
         }
         /* The practice link opens the world grid, which is the `play` screen with no
            topic chosen yet — it is a screen, never a row here. */

@@ -32,6 +32,8 @@ const BOUND = [
   'packages/ui/src/business.jsx',
   'packages/ui/src/onboarding.jsx',
   'packages/ui/src/home-one.jsx',
+  'packages/ui/src/marks.jsx',
+  'packages/ui/src/sheets.jsx',
 ];
 
 /* Paper is exempt by the spec: receipts, the License and tickets are OBJECTS, not
@@ -65,12 +67,34 @@ describe('the approved presentation set, on the surfaces that were bound', () =>
     expect(over).toEqual([]);
   });
 
-  it('draws no borders: separation is light, not line', () => {
+  /* THE ONE LINE IN THE SYSTEM.
+   *
+   * §0 says no borders, and sitting 7 removed three column rules from the parent
+   * report on that authority. Then the canvas v94 what's-next board drew a single
+   * divider above its footer, and the boards win where they disagree with the prose
+   * (docs/design-reference/README.md). So the law is not "no borders" any more — it
+   * is "one border, the one the board drew, and it is counted".
+   *
+   * The regex also got wider here. It used to require a digit or a backtick right
+   * after the colon, which meant `borderTop: '1px solid'` — a perfectly valid CSS
+   * border, in the spelling a React author reaches for first — walked straight
+   * through it. A gate with a hole in the shape of the ordinary case is worse than
+   * no gate, because it is believed.
+   */
+  const DIVIDER = 'borderTop: `1px solid ${air.hairline}`';
+
+  it('draws one line in the whole system, and it is the board\'s', () => {
     const lines = [];
-    for (const rel of BOUND)
-      for (const m of read(rel).matchAll(/border(?:Top|Bottom|Left|Right)?: *`?\d/g))
+    let declared = 0;
+    for (const rel of BOUND) {
+      const src = read(rel);
+      const parts = src.split(DIVIDER);
+      declared += parts.length - 1;
+      for (const m of parts.join('').matchAll(/border(?:Top|Bottom|Left|Right)?: *['\`"]?\d/g))
         lines.push(`${rel}: ${m[0]}`);
-    expect(lines).toEqual([]);
+    }
+    expect(lines, 'an undeclared border').toEqual([]);
+    expect(declared, 'the what’s-next divider, exactly once').toBe(1);
   });
 
   it('reaches for no rule colour from the superseded palette', () => {

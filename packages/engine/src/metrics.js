@@ -71,8 +71,21 @@ export const EVENTS = {
   BUSINESS_SETUP_DONE: 'business_setup_done',
   BUSINESS_SETUP_SKIPPED: 'business_setup_skipped',
   /* The one-thing Home's rail is the only navigation on that screen, so where she
-     goes from it is the only read on whether the rail works. */
+     goes from it is the only read on whether the rail works. The payload carries
+     `from` — 'rail' or 'menu' — because the same destination is reachable both ways
+     once the overflow sheet ships, and a count that merged them could not say
+     whether the rail is working or whether everyone is going through the menu. */
   RAIL_TAP: 'rail_tap',
+  /* The sheets (sitting 9). ONE pair with a `sheet` payload rather than six names:
+     the question is always the same — was it opened, and how did she get out — and
+     three pairs of names would make "closed by tapping outside" a different metric
+     per sheet instead of the same one sliced three ways.
+
+     `via` on a close is the read that matters. A kid who only ever leaves by tapping
+     the scrim never found the button; a kid who only ever presses Escape is on a
+     keyboard. Neither is visible from a count of opens. */
+  SHEET_OPENED: 'sheet_opened',
+  SHEET_CLOSED: 'sheet_closed',
   /* The placement check. Stored since it shipped and named here only in Dec 2026 —
      found by the reverse guard in event-emitters.test.js, which asks whether every
      event the app WRITES is one the vocabulary knows. These three were not, so

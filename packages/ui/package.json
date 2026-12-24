@@ -30,7 +30,9 @@
     "./say-it-show-it": "./src/say-it-show-it.jsx",
     "./business-setup": "./src/business-setup.jsx",
     "./founder": "./src/founder.jsx",
-    "./home-one": "./src/home-one.jsx"
+    "./home-one": "./src/home-one.jsx",
+    "./sheets": "./src/sheets.jsx",
+    "./marks": "./src/marks.jsx"
   },
   "peerDependencies": {
     "react": ">=18"

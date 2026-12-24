@@ -1082,6 +1082,283 @@ try {
     await page.close();
   }
 
+  /* ---- the three sheets (sitting 9) --------------------------------------
+     Read against docs/design-reference/menu-sheet.html and whats-next-sheet.html.
+     The Voice & pace sheet has no board — the owner ruled it in as Hope's landing
+     and it is composed from the other two's idiom, so what is checked there is the
+     idiom holding, not a pixel.
+
+     THE CHECK THAT COULD NOT BE WRITTEN ANY OTHER WAY is "the sheet does not
+     pretend". The gallery hands the voice sheet static props and only logs what it
+     emits, so a sheet that forked Slower into local state would light its own row up
+     and a sheet that honours one owner cannot. A screenshot of either looks correct;
+     only the second is. */
+  {
+    const page = await browser.newPage();
+    page.on('pageerror', e => errors.push(`sheets: ${e.message}`));
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-case="one-thing-home"]');
+    const home = '[data-case="one-thing-home"] ';
+    const empty = '[data-case="one-thing-empty"] ';
+
+    check('Home opens with no sheet over it',
+      (await page.$$('[data-sheet]')).length === 0, 'none open');
+
+    /* Where Start sits, measured three times. A modal must not reflow the screen
+       behind it — the usual way this breaks is a scroll lock that removes the
+       scrollbar and shifts everything left under a kid's finger. */
+    const startBox = async () => JSON.stringify(
+      await page.$eval(`${home}[data-start-lesson]`, e => {
+        const r = e.getBoundingClientRect();
+        /* DOCUMENT coordinates, not viewport. The first version of this check read
+           the viewport box and failed because Playwright scrolls the gallery down to
+           reach the avatar — a real movement of the page, and not the reflow the
+           check is about. A box in document space moves only if the layout does. */
+        return [Math.round(r.x + window.scrollX), Math.round(r.y + window.scrollY),
+          Math.round(r.width)];
+      }));
+    const boxBefore = await startBox();
+
+    /* ---- the menu ---- */
+    await page.click(`${home}[data-rail-avatar]`);
+    await page.waitForSelector(`${home}[data-sheet="menu"]`);
+    const boxOpen = await startBox();
+
+    const menu = await page.evaluate((sel) => {
+      const root = document.querySelector(sel);
+      const panel = root.querySelector('[data-sheet="menu"]');
+      const rows = [...panel.querySelectorAll('[data-sheet-row]')];
+      const ink = (e) => getComputedStyle(e).backgroundColor === 'rgb(18, 18, 20)';
+      return {
+        role: panel.getAttribute('role'),
+        modal: panel.getAttribute('aria-modal'),
+        label: panel.getAttribute('aria-label'),
+        titles: rows.map(r => r.querySelector('span > span')?.textContent.trim()),
+        subs: rows.map(r => r.querySelector('[data-row-sub]')?.textContent.trim() || ''),
+        inkRows: rows.filter(ink).length,
+        inkIs: rows.findIndex(ink),
+        locks: panel.querySelectorAll('[data-lock]').length,
+        tags: [...panel.querySelectorAll('[data-row-tag]')].map(e => e.textContent.trim()),
+        hint: root.querySelector('[data-sheet-hint]')?.textContent.trim(),
+        hintColor: getComputedStyle(root.querySelector('[data-sheet-hint]')).color,
+        scrim: getComputedStyle(root.querySelector('[data-sheet-scrim="menu"]')).backgroundColor,
+        focused: document.activeElement === panel,
+      };
+    }, home);
+
+    check('the avatar opens the rail’s overflow', menu.role === 'dialog' && menu.modal === 'true',
+      `${menu.role}/${menu.modal}`);
+    check('and it is named for a screen reader', menu.label === 'Where to go', menu.label);
+    check('focus lands inside the sheet, not behind it', menu.focused === true, String(menu.focused));
+    check('the four places, in the board’s order',
+      menu.titles.join(' · ') === 'Play · The Stand · Your Bank · Grown-ups', menu.titles.join(','));
+    check('Hope is not one of them — she is not a place',
+      !menu.titles.includes('Hope'), menu.titles.join(','));
+    check('Play is marked as where she already is',
+      /you.re here/.test(menu.subs[0]), menu.subs[0]);
+    check('and is the one row spent in ink', menu.inkRows === 1 && menu.inkIs === 0,
+      `${menu.inkRows} ink, first at ${menu.inkIs}`);
+    check('Grown-ups carries its lock', menu.locks === 1, `${menu.locks} locks`);
+    check('the bank row says what is actually in it',
+      menu.subs[2] === '$12.12 saved · 3 receipts', menu.subs[2]);
+    check('and the stand says it is still shut',
+      menu.subs[1] === 'opens after the lesson', menu.subs[1]);
+    check('the way out is written down', menu.hint === 'tap anywhere outside to close', menu.hint);
+    /* The boards set this line in white, which assumes a dark scrim. Ink at 32% over
+       a near-white gradient is not one: white there measures ~2.0:1. A kid's only
+       stated way out of a modal is not where the contrast floor gets an exception. */
+    check('and is readable against a dim that is not dark',
+      menu.hintColor === 'rgb(18, 18, 20)', menu.hintColor);
+    check('the dim holds the screen rather than switching it off',
+      menu.scrim === 'rgba(18, 18, 20, 0.32)', menu.scrim);
+    check('nothing behind the sheet moved when it opened', boxOpen === boxBefore,
+      `${boxBefore} -> ${boxOpen}`);
+    /* And the scroll is NOT locked, asserted directly rather than inferred from the
+       box above — which was the plan until a mutation proved it hollow. Locking the
+       body while a sheet is open passed all 238 checks, because this browser draws
+       overlay scrollbars: removing the scrollbar costs no width, so nothing reflows
+       HERE and everything reflows on a machine with classic scrollbars. A check that
+       is right only on the machine it ran on is the kind that gets believed.
+
+       The trade is deliberate. An unlocked background can be scrolled behind the
+       dim, which is odd; a lock can shift the whole page sideways under a kid's
+       finger mid-tap, which is §0's rule with the most teeth. */
+    check('and the page behind is not locked, which is how it would move',
+      await page.evaluate(() => getComputedStyle(document.body).overflow) !== 'hidden',
+      await page.evaluate(() => getComputedStyle(document.body).overflow));
+
+    /* Out by tapping the scrim — at a corner, because its centre is the panel. */
+    await page.click(`${home}[data-sheet-scrim="menu"]`, { position: { x: 10, y: 10 } });
+    await page.waitForSelector(`${home}[data-sheet="menu"]`, { state: 'detached' });
+    check('tapping outside closes it', (await page.$$(`${home}[data-sheet]`)).length === 0, 'closed');
+    check('and nothing moved on the way back', (await startBox()) === boxBefore, await startBox());
+
+    /* Out by Escape. */
+    await page.click(`${home}[data-rail-avatar]`);
+    await page.waitForSelector(`${home}[data-sheet="menu"]`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(`${home}[data-sheet="menu"]`, { state: 'detached' });
+    check('Escape closes it too', (await page.$$(`${home}[data-sheet]`)).length === 0, 'closed');
+
+    /* ---- what's next ---- */
+    check('the path card is still not a hidden tap target',
+      await page.$eval(`${home}[data-path-card]`, e => e.tagName) === 'DIV', 'DIV');
+    check('the route to it is a visible link in the card',
+      await page.$eval(`${home}[data-path-card] [data-whats-next]`, e => e.textContent.trim())
+        === "What's next ›", 'present');
+
+    await page.click(`${home}[data-whats-next]`);
+    await page.waitForSelector(`${home}[data-sheet="whats_next"]`);
+    const next = await page.evaluate((sel) => {
+      const panel = document.querySelector(`${sel}[data-sheet="whats_next"]`);
+      const steps = [...panel.querySelectorAll('[data-next-step]')];
+      const pill = panel.querySelector('[data-dismiss-pill]');
+      const btn = panel.querySelector('[data-sheet-dismiss]');
+      const bordered = [...panel.querySelectorAll('*')].filter(e => {
+        const c = getComputedStyle(e);
+        return ['Top', 'Right', 'Bottom', 'Left'].some(s =>
+          parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== 'none');
+      });
+      return {
+        heading: panel.querySelector('h2')?.textContent.trim(),
+        marks: steps.map(s => s.querySelector('span')?.textContent.trim()),
+        texts: steps.map(s => s.querySelector('span + span > span')?.textContent.trim()),
+        now: steps.filter(s => s.dataset.nextNow === '1').map(s => s.dataset.nextStep),
+        pills: panel.querySelectorAll('[data-now-pill]').length,
+        closing: panel.querySelector('[data-nothing-else]')?.textContent.trim(),
+        pillH: Math.round(pill.getBoundingClientRect().height),
+        targetH: Math.round(btn.getBoundingClientRect().height),
+        borders: bordered.length,
+        borderSide: bordered.length === 1
+          ? ['Top', 'Right', 'Bottom', 'Left'].filter(s =>
+              parseFloat(getComputedStyle(bordered[0])[`border${s}Width`]) > 0).join(',')
+          : null,
+      };
+    }, home);
+
+    check('the path opens on demand, in order', next.heading === 'Today, in order', next.heading);
+    check('three steps, the last marked as money not a number',
+      next.marks.join(',') === '1,2,$', next.marks.join(','));
+    check('each one named', next.texts.join(' · ')
+      === 'Finish the lesson · Open your stand · Collect 72 Kredits', next.texts.join(','));
+    check('one Now pill, on the step she is on',
+      next.pills === 1 && next.now.join(',') === 'lesson', `${next.pills} on ${next.now}`);
+    /* §0's anti-pressure clause said out loud: the day has an end and she can see it. */
+    check('and the day is told that it ends',
+      next.closing === 'That’s the whole day. Nothing else is coming.', next.closing);
+    /* The one line in the system. §0 says no borders; this board drew one, and the
+       boards win — so what is checked is that there is exactly one and it is that. */
+    check('exactly one line in the sheet, and it is the divider',
+      next.borders === 1 && next.borderSide === 'Top', `${next.borders} / ${next.borderSide}`);
+    check('Got it looks like the board drew it', next.pillH === 40, `${next.pillH}px`);
+    check('and is tappable to the law’s floor, not the board’s',
+      next.targetH >= 56, `${next.targetH}px target`);
+
+    await page.click(`${home}[data-sheet-dismiss]`);
+    await page.waitForSelector(`${home}[data-sheet="whats_next"]`, { state: 'detached' });
+    check('Got it closes it', (await page.$$(`${home}[data-sheet]`)).length === 0, 'closed');
+
+    /* ---- voice & pace: Hope's landing ---- */
+    await page.click(`${home}[data-rail="hope"]`);
+    await page.waitForSelector(`${home}[data-sheet="voice"]`);
+    const voice = await page.evaluate((sel) => {
+      const panel = document.querySelector(`${sel}[data-sheet="voice"]`);
+      const rows = [...panel.querySelectorAll('[data-sheet-row]')];
+      return {
+        heading: panel.querySelector('h2')?.textContent.trim(),
+        titles: rows.map(r => r.querySelector('span > span')?.textContent.trim()),
+        subs: rows.map(r => r.querySelector('[data-row-sub]')?.textContent.trim()),
+        inkRows: rows.filter(r => getComputedStyle(r).backgroundColor === 'rgb(18, 18, 20)').length,
+        tags: [...panel.querySelectorAll('[data-row-tag]')].map(e => e.textContent.trim()),
+        storyIsButton: rows[2]?.tagName,
+        storyDisabled: rows[2]?.getAttribute('aria-disabled'),
+        icons: panel.querySelectorAll('svg').length,
+      };
+    }, home);
+
+    check('Hope’s button lands on how she speaks', voice.heading === 'Voice & pace', voice.heading);
+    check('with the two controls the lesson already has, and the third listed',
+      voice.titles.join(',') === 'Slower,Quiet,Story or plain', voice.titles.join(','));
+    check('both of hers read as off for a kid who has not changed them',
+      voice.inkRows === 0, `${voice.inkRows} ink rows`);
+    /* Not invented: nothing passes WaitingOrder's `direct` prop and no setting feeds
+       it, so the row says so instead of being a switch wired to nothing. */
+    check('story mode says it is not ready rather than pretending',
+      voice.tags.join(',') === 'not yet', voice.tags.join(','));
+    check('and is not tappable', voice.storyIsButton === 'DIV' && voice.storyDisabled === 'true',
+      `${voice.storyIsButton}/${voice.storyDisabled}`);
+    /* A menu row's icon is its rail circle — it means "this place". A setting is not
+       a place, so these rows carry words and no glyph. */
+    check('a setting row carries no destination glyph', voice.icons === 0, `${voice.icons} icons`);
+
+    /* THE FORK CHECK. The gallery supplies static props and only logs, so a sheet
+       that kept its own copy of Slower would light this row up and one that honours
+       the app's single owner cannot. Both look right in a screenshot. */
+    await page.click(`${home}[data-sheet="voice"] [data-sheet-row]`);
+    const after = await page.evaluate((sel) => {
+      const panel = document.querySelector(`${sel}[data-sheet="voice"]`);
+      const row = panel.querySelector('[data-sheet-row]');
+      return {
+        ink: getComputedStyle(row).backgroundColor === 'rgb(18, 18, 20)',
+        log: (window.__sheetLog || []).map(e => `${e.type}:${JSON.stringify(e.payload)}`),
+      };
+    }, home);
+    check('Slower does not light itself up — the app owns that setting',
+      after.ink === false, after.ink ? 'the sheet forked the state' : 'asked, did not decide');
+    check('it asks the owner instead',
+      after.log.some(l => l === 'voice:{"set":"slower","on":true}'), after.log.slice(-1)[0] || 'nothing');
+
+    /* Every open and close reported, with how she got out. */
+    check('every sheet reported opening',
+      ['menu', 'whats_next', 'voice'].every(s =>
+        after.log.includes(`sheet:{"action":"open","sheet":"${s}","via":${
+          { menu: '"rail_avatar"', whats_next: '"path_card"', voice: '"rail_hope"' }[s]}}`)),
+      after.log.filter(l => l.includes('"open"')).length + ' opens');
+    check('and closing, by the way she actually left',
+      ['scrim', 'key', 'button'].every(v => after.log.includes(
+        `sheet:{"action":"close","sheet":"${v === 'button' ? 'whats_next' : 'menu'}","via":"${v}"}`)),
+      after.log.filter(l => l.includes('"close"')).map(l => l.split('"via":"')[1]).join(','));
+    check('the two rail buttons that open a sheet still count as rail presses',
+      after.log.includes('rail:{"id":"me","from":"rail"}')
+      && after.log.includes('rail:{"id":"hope","from":"rail"}'),
+      after.log.filter(l => l.startsWith('rail:')).length + ' rail presses');
+
+    await page.keyboard.press('Escape');
+
+    /* ---- the honest empty states ---- */
+    await page.click(`${empty}[data-rail-avatar]`);
+    await page.waitForSelector(`${empty}[data-sheet="menu"]`);
+    const bare = await page.evaluate((sel) => {
+      const rows = [...document.querySelectorAll(`${sel}[data-sheet="menu"] [data-sheet-row]`)];
+      return rows.map(r => r.querySelector('[data-row-sub]')?.textContent.trim() || '');
+    }, empty);
+    /* "$0.00 saved · 0 receipts" states a failure where there is simply nothing yet. */
+    check('a bank with nothing in it says so, not $0.00',
+      bare[2] === 'nothing saved yet', bare[2]);
+    /* The board's fixed "opens after the lesson" is simply false once it is done. */
+    check('and a stand that is open says open, not "opens after the lesson"',
+      bare[1] === 'open now', bare[1]);
+    await page.keyboard.press('Escape');
+
+    await page.click(`${empty}[data-rail="hope"]`);
+    await page.waitForSelector(`${empty}[data-sheet="voice"]`);
+    const on = await page.evaluate((sel) => {
+      const rows = [...document.querySelectorAll(`${sel}[data-sheet="voice"] [data-sheet-row]`)];
+      return {
+        ink: rows.filter(r => getComputedStyle(r).backgroundColor === 'rgb(18, 18, 20)').length,
+        subs: rows.map(r => r.querySelector('[data-row-sub]')?.textContent.trim()),
+        pressed: rows.map(r => r.getAttribute('aria-pressed')),
+      };
+    }, empty);
+    check('a kid who chose both sees both as chosen', on.ink === 2, `${on.ink} ink rows`);
+    check('and the row says which way it is set',
+      on.subs[0].startsWith('on —') && on.subs[1].startsWith('on —'), on.subs.join(' | '));
+    check('with the state on the control, not only in the colour',
+      on.pressed.slice(0, 2).join(',') === 'true,true', on.pressed.join(','));
+
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();

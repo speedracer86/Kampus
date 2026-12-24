@@ -393,19 +393,35 @@ function FounderPanels({ phone }) {
 function OneThingPanels({ phone }) {
   const lesson = { label: "Today's lesson · The Market", title: 'Multiplication facts',
     steps: 5, stepsDone: 1, mins: 17 };
+  /* `sub` per step is read only by the what's-next sheet, which the board gives a
+     second line per step. Shaped here exactly as homeOneData shapes it. */
+  const path = [
+    { id: 'lesson', text: 'Finish the lesson', at: true, sub: 'multiplication facts · step 2 of 5' },
+    { id: 'stand', text: 'Open your stand', sub: 'gift season — sell to the crowd' },
+    { id: 'collect', text: 'Collect 72 Kredits', sub: 'save for a movie night' },
+  ];
   const base = { name: 'Talia', hour: 9, bank: 72, grade: 3, unit: { unit: 1, units: 7 },
-    dayLength: 'regular', lesson };
+    dayLength: 'regular', lesson, path, standOpen: false,
+    bankDetail: { cents: 1212, receipts: 3 }, voice: { slower: false, quiet: false, story: null } };
   return <>
     <section data-case="one-thing-home" style={{ marginTop: 28 }}>
       <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home</h3>
-      <OneThingHome data={base} />
+      <OneThingHome data={base} onEvent={(type, payload) => {
+        /* The gallery is the only place the sheets can be driven without an app, so
+           it records what they emit where a check can read it. */
+        window.__sheetLog = [...(window.__sheetLog || []), { type, payload }];
+      }} />
     </section>
     {/* Nothing earned yet, no grade placed: every number on the screen is absent at
         once. The board never shows this state and it is the one a first-run family
-        actually sees. */}
+        actually sees. The voice settings are ON here and the stand is already open,
+        so the two derived rows and the two toggle rows are each covered in one state
+        by one case and the other state by the other. */}
     <section data-case="one-thing-empty" style={{ marginTop: 28 }}>
       <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home · nothing yet</h3>
-      <OneThingHome data={{ name: 'Sam', hour: 15, bank: 0, lesson: { title: 'Counting on' } }} />
+      <OneThingHome data={{ name: 'Sam', hour: 15, bank: 0, lesson: { title: 'Counting on' },
+        standOpen: true, bankDetail: { cents: 0, receipts: 0 },
+        voice: { slower: true, quiet: true, story: null } }} />
     </section>
   </>;
 }
