@@ -14,7 +14,8 @@
 import { color, radius, font, numeral, dollars } from './tokens.js';
 import { Button, Kicker, Chip } from './primitives.jsx';
 import { useWidth } from './util.jsx';
-import { Confetti } from './juice.jsx';
+import { Confetti, useReducedMotion } from './juice.jsx';
+import { celebrationLevel } from '@kampus/engine';
 import { Question } from './question.jsx';
 
 const aBase = { fontFamily: font.family, boxSizing: 'border-box' };
@@ -210,7 +211,13 @@ export function UnitQuizResults({ result, onDone, onPractice }) {
 }
 
 /** Grade test results: two checks, then the district card or a repair plan. Never a fail. */
-export function GradeTestResults({ grade, result, worlds = {}, onDone, onRepair }) {
+export function GradeTestResults({ grade, result, worlds = {}, onDone, onRepair, focus = null }) {
+  /* Confetti reads `reduced ?? prefersReduced`, so a bare `reduced={!cel.burst}` hands
+     it FALSE for a family on full celebrations and overrides the device preference —
+     which is how the one check that guards the best moment in the product went red.
+     The device's own signal has to stay in the expression at every juice site. */
+  const reduced = useReducedMotion();
+  const cel = celebrationLevel(focus, { reduced });
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 900;
   const r = result || { perCluster: [], checks: {}, repairPlan: [], rewardCents: 150 };
@@ -243,7 +250,7 @@ export function GradeTestResults({ grade, result, worlds = {}, onDone, onRepair 
           ? <div style={{ position: 'relative', overflow: 'hidden', background: color.ink, color: '#fff', borderRadius: 22, padding: phone ? 24 : 36 }}>
             {/* A district built is the building moment §8.1 names. Nothing on a miss:
                 a repair plan is a schedule, and confetti over one would be nagging. */}
-            <Confetti run pieces={16} />
+            <Confetti run pieces={16} reduced={reduced || !cel.burst} />
             <h2 style={{ fontSize: phone ? 26 : 36, fontWeight: 600, letterSpacing: '-.025em', margin: '0 0 20px' }}>
               The Grade {grade} district is built.</h2>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

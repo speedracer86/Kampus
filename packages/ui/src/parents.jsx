@@ -14,7 +14,7 @@ import { useWidth } from './util.jsx';
 import { PilotReport } from './report.jsx';
 import { VerdictPill } from './assessment.jsx';
 import { EmailCodeEntry } from './onboarding.jsx';
-import { IRL_OUTCOMES, IRL_BY_ID } from '@kampus/engine';
+import { IRL_OUTCOMES, IRL_BY_ID, FOCUS, FOCUS_IDS } from '@kampus/engine';
 
 const gBase = { fontFamily: font.family, boxSizing: 'border-box' };
 
@@ -174,6 +174,65 @@ export function IrlConfirm({ challenge, onPick, phone = false }) {
   </div>;
 }
 
+/* FOCUS SETTINGS (pilot plan §7) — the baseline interview's answers, hand-set.
+ *
+ * The interview has collected these since sitting 3.5 and nothing in the product read
+ * one of them: seven questions that set zero things. This is where they land, and
+ * "hand-set" is the plan's own word — nothing here applies itself from an answer. The
+ * founder hears the answer on the call and taps it.
+ *
+ * The values and what each one does come from the engine's FOCUS registry, so the
+ * panel cannot offer a value the product does not honour. Only the parent-facing
+ * labels are here, and they are deliberately not the kid-facing ones: a grown-up
+ * reads "Story / Plain", and the same setting reaches her as "orders arrive as a
+ * story" in Voice & pace. Different register, same setting.
+ */
+const FOCUS_LABELS = {
+  voice: ['How Hope reads', { automatic: 'Automatic', on_request: 'When asked' }],
+  plan: ["Today's steps", { always: 'Always visible', standard: 'Standard' }],
+  story: ['Orders', { story: 'Story', direct: 'Plain' }],
+  celebrations: ['Celebrations', { full: 'Full', subtle: 'Subtle', off: 'Off' }],
+  audio: ['Sound sensitivity', { on: 'On', voice_only: 'Voice only', silent: 'Silent' }],
+  dayLength: ['Day length to start on', { quick: 'Quick', regular: 'Regular', long: 'Keep going' }],
+};
+
+export function FocusSettings({ focus, onSet = () => {} }) {
+  const f = focus || {};
+  return <div data-focus-settings>
+    <div style={{ ...gBase, paddingTop: 26 }}>
+      <div style={{ fontSize: 17, fontWeight: 600 }}>Focus settings</div>
+      {/* Said out loud on the surface, not only in a comment: these describe what the
+          product does, never what a kid is. The interview is asked behaviourally for
+          the same reason. */}
+      <div style={{ fontSize: 13.5, color: air.secondary, marginTop: 3 }}>
+        From the baseline interview. Each one changes how Kampus behaves — none of them
+        is a label, and none of them changes the maths.</div>
+    </div>
+    {FOCUS_IDS.map(id => {
+      const [label, labels] = FOCUS_LABELS[id];
+      const def = FOCUS[id];
+      return <SettingRow key={id} label={label} sub={def.what}>
+        <div data-focus-row={id} data-focus-value={f[id] || def.fallback}>
+          <PillGroup value={f[id] || def.fallback} onChange={v => onSet(id, v)}
+            options={def.values.map(v => ({ value: v, label: labels[v] }))} />
+          {/* The two that restructure a screen say so, rather than appearing not to
+              have taken. §0: controls never move for a family mid-stream, so these
+              land at her next start. */}
+          {!def.live && <div data-focus-deferred style={{ fontSize: 12.5, color: air.secondary,
+            marginTop: 6, textAlign: 'right' }}>Takes effect at her next start.</div>}
+          {/* And the ones the product does not honour YET say that, instead of
+              letting a grown-up tap an answer into a setting that changes nothing.
+              The answer is still worth recording — the interview asked it, and it
+              will be honoured — so the row stays usable and tells the truth about
+              what it does today. */}
+          {def.pending && <div data-focus-pending style={{ fontSize: 12.5, color: air.secondary,
+            marginTop: 6, textAlign: 'right' }}>Recorded — not in the app yet.</div>}
+        </div>
+      </SettingRow>;
+    })}
+  </div>;
+}
+
 export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, account, onSignOut,
   onSendLink, onVerifyCode, onLock }) {
   const ref = React.useRef(null);
@@ -223,7 +282,7 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
             padding: 4, gap: 2, marginTop: 16 }}>
             {TABS.map(([id, label, count]) => <button key={id} onClick={() => setTab(id)}
               style={{ ...gBase, flex: 1, minWidth: 0, border: 'none', cursor: 'pointer',
-                borderRadius: airRadius.pill, padding: '10px 4px', fontSize: 13, fontWeight: tab === id ? 800 : 600,
+                borderRadius: airRadius.pill, padding: '10px 4px', fontSize: 13, fontWeight: 600,
                 background: tab === id ? air.ink : 'transparent', color: tab === id ? '#fff' : air.ink,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -238,7 +297,7 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
               style={{ ...gBase, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                 width: '100%', border: 'none', cursor: 'pointer', textAlign: 'left', marginBottom: 6,
                 borderRadius: 16, padding: '13px 16px', fontSize: 16,
-                fontWeight: tab === id ? 800 : 600,
+                fontWeight: 600,
                 background: tab === id ? air.surface : 'transparent', color: air.ink }}>
               <span>{label}</span>
               {count > 0 && <span style={{ background: air.ink, color: '#fff', borderRadius: airRadius.pill,
@@ -345,6 +404,7 @@ export function GrownUps({ data, blobDir = '/blobs/', onEvent = () => {}, accoun
           <SettingRow label="Sound" sub="The register and the count-ups. Motion and sound both off in reduced-motion mode.">
             <Toggle on={s.sound !== false} onChange={v => onEvent('set_sound', v)} />
           </SettingRow>
+          <FocusSettings focus={d.focus} onSet={(id, v) => onEvent('set_focus', { id, value: v })} />
         </div>)}
       </div>
     </div>

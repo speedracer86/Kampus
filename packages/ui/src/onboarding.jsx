@@ -41,7 +41,7 @@ export function SetupFrame({ kicker, title, sub, steps, step, children, note, ct
                 background: i < step ? color.green : 'transparent',
                 boxShadow: i < step ? 'none' : `inset 0 0 0 ${i === step ? 2 : 1.5}px ${i === step ? air.ink : 'rgba(35,37,43,.22)'}` }}>
                 {i < step ? '✓' : ''}</span>
-              <span style={{ fontSize: 14.5, fontWeight: i === step ? 800 : 600, color: i === step ? air.ink : air.secondary }}>{s}</span>
+              <span style={{ fontSize: 14.5, fontWeight: 600, color: i === step ? air.ink : air.secondary }}>{s}</span>
             </div>)}
           </div>)}
         {kicker && <Kicker style={{ marginBottom: 10 }}>{kicker}</Kicker>}

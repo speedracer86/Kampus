@@ -1359,6 +1359,115 @@ try {
     await page.close();
   }
 
+  /* ---- FOCUS SETTINGS (sitting 10, pilot plan §7) -------------------------
+   * The baseline interview's answers, on both sides: what a grown-up taps, and what
+   * a kid's Home looks like once they have. The failure these catch is a setting
+   * that LOOKS set — a pill highlights, a row reads "on" — and changes nothing, or
+   * changes something she is standing in the middle of.
+   */
+  {
+    const page = await browser.newPage();
+    page.on('pageerror', e => errors.push(`focus: ${e.message}`));
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+
+    const panel = '[data-case="focus-settings"] ';
+    const rows = await page.evaluate((sel) => {
+      const out = {};
+      for (const r of document.querySelectorAll(`${sel}[data-focus-row]`)) {
+        const pills = [...r.querySelectorAll('button')];
+        out[r.getAttribute('data-focus-row')] = {
+          value: r.getAttribute('data-focus-value'),
+          labels: pills.map(p => p.textContent.trim()),
+          // An empty pill is what a value with no label renders as.
+          blank: pills.filter(p => !p.textContent.trim()).length,
+          deferred: !!r.querySelector('[data-focus-deferred]'),
+          pending: !!r.querySelector('[data-focus-pending]'),
+        };
+      }
+      return out;
+    }, panel);
+
+    check('every focus setting has a row', Object.keys(rows).length === 6,
+      Object.keys(rows).join(','));
+    check('and no pill is unlabelled',
+      Object.values(rows).every(r => r.blank === 0 && r.labels.length > 1),
+      Object.entries(rows).map(([k, r]) => `${k}:${r.labels.length}p/${r.blank}blank`).join(' '));
+    check('the settings that wait for her next start say so',
+      rows.plan?.deferred && rows.dayLength?.deferred
+      && !rows.celebrations?.deferred && !rows.audio?.deferred,
+      `plan=${rows.plan?.deferred} day=${rows.dayLength?.deferred} cel=${rows.celebrations?.deferred}`);
+    check('the answers the app does not honour yet say THAT, separately',
+      rows.story?.pending && rows.voice?.pending
+      && !rows.celebrations?.pending && !rows.plan?.pending,
+      `story=${rows.story?.pending} voice=${rows.voice?.pending} cel=${rows.celebrations?.pending}`);
+    check('a family that has set nothing reads as the fallback, not as blank',
+      rows.plan?.value === 'standard' && rows.story?.value === 'story',
+      `plan=${rows.plan?.value} story=${rows.story?.value}`);
+    check('and one that has reads as what it set',
+      rows.celebrations?.value === 'subtle' && rows.audio?.value === 'voice_only',
+      `cel=${rows.celebrations?.value} audio=${rows.audio?.value}`);
+
+    // Tapping a value reports it once, with the id, and takes.
+    await page.click(`${panel}[data-focus-row="celebrations"] button:nth-of-type(3)`);
+    const after = await page.evaluate((sel) => ({
+      log: window.__focusLog || [],
+      value: document.querySelector(`${sel}[data-focus-row="celebrations"]`)
+        ?.getAttribute('data-focus-value'),
+    }), panel);
+    check('a tap reports the setting and the value, once',
+      after.log.length === 1 && after.log[0].id === 'celebrations' && after.log[0].value === 'off',
+      JSON.stringify(after.log));
+    check('and the row shows the new value', after.value === 'off', after.value);
+
+    /* ---- and what the kid sees ---- */
+    const focusHome = '[data-case="one-thing-focus"] ';
+    const plan = await page.evaluate((sel) => {
+      const ol = document.querySelector(`${sel}[data-path-card] ol`);
+      const subs = [...ol.querySelectorAll('[data-path-sub]')].map(n => n.textContent.trim());
+      const sheetSubs = [...document.querySelectorAll('[data-case="one-thing-home"] [data-path-sub]')];
+      return {
+        expanded: ol.getAttribute('data-path-expanded'),
+        column: getComputedStyle(ol).flexDirection,
+        subs,
+        arrows: ol.textContent.includes('→'),
+        link: !!document.querySelector(`${sel}[data-whats-next]`),
+        standardHasSubs: sheetSubs.length,
+      };
+    }, focusHome);
+    check('always-visible spells the steps out on Home',
+      plan.expanded === '1' && plan.column === 'column' && plan.subs.length === 3,
+      `${plan.expanded} ${plan.column} ${plan.subs.length} subs`);
+    check('in the same words the sheet uses, not new ones',
+      plan.subs[0] === 'multiplication facts · step 2 of 5', plan.subs[0]);
+    check('and drops the link, because nothing is left to reveal',
+      plan.link === false && plan.arrows === false, `link=${plan.link} arrows=${plan.arrows}`);
+    check('while a standard family keeps the one-line path',
+      plan.standardHasSubs === 0, `${plan.standardHasSubs} subs on the standard card`);
+
+    // The Quiet row under a silent house: reads on, says who set it, cannot be tapped.
+    await page.click(`${focusHome}[data-rail="hope"]`);
+    await page.waitForSelector(`${focusHome}[data-sheet="voice"]`);
+    const quiet = await page.evaluate((sel) => {
+      const rows = [...document.querySelectorAll(`${sel}[data-sheet="voice"] [data-sheet-row]`)];
+      const q = rows[1];
+      return {
+        title: q.querySelector('[data-row-title]')?.textContent.trim(),
+        tag: q.textContent.includes('set by grown-ups'),
+        tappable: q.tagName === 'BUTTON',
+        disabled: q.getAttribute('aria-disabled'),
+        ink: getComputedStyle(q).backgroundColor,
+      };
+    }, focusHome);
+    check('a silent house shows Quiet as on', quiet.title === 'Quiet'
+      && quiet.ink === 'rgb(18, 18, 20)', `${quiet.title} ${quiet.ink}`);
+    check('says who set it, and is not hers to switch off',
+      quiet.tag && !quiet.tappable && quiet.disabled === 'true',
+      `tag=${quiet.tag} button=${quiet.tappable} disabled=${quiet.disabled}`);
+
+    await page.close();
+  }
+
   check('no uncaught errors in any layout', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();

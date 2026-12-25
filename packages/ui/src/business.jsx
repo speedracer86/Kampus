@@ -13,6 +13,7 @@ import { color, radius, font, numeral, money, signed,
 import { Button, Kicker, Chip, Blob } from './primitives.jsx';
 import { useWidth } from './util.jsx';
 import { CountUp, playRegister, useReducedMotion } from './juice.jsx';
+import { celebrationLevel } from '@kampus/engine';
 import { useSpokenLine, rateFor } from './say-it-show-it.jsx';
 
 const bBase = { fontFamily: font.family, boxSizing: 'border-box' };
@@ -546,15 +547,20 @@ function OpenDay({ queue, counters, onServe, onServeRest, onClose, moment, onMom
 }
 
 /** Ledger: the day's money with its arithmetic showing. */
-function Ledger({ result, phone, muted = false }) {
+function Ledger({ result, phone, muted = false, focus = null }) {
   // The one register sound in the product, on the one moment that earns it: the
   // books closing. Fired once per result, never again on a re-render.
   const reduced = useReducedMotion();
+  /* Focus Settings §7. The register is the one sound in the product, so it needs BOTH
+     the family's celebration level and its sound sensitivity to agree —
+     celebrationLevel composes the two so this call site cannot hold one and forget
+     the other. */
+  const cel = celebrationLevel(focus, { reduced });
   const rung = React.useRef(null);
   React.useEffect(() => {
     if (!result || rung.current === result.day) return;
     rung.current = result.day;
-    playRegister({ muted, reduced });
+    playRegister({ muted: muted || !cel.sound, reduced });
   }, [result, muted, reduced]);
 
   if (!result) return <div style={{ padding: phone ? '20px' : '24px 32px', fontSize: 16, color: air.secondary }}>
@@ -570,7 +576,7 @@ function Ledger({ result, phone, muted = false }) {
       <div style={{ fontSize: phone ? 26 : 34, fontWeight: 600, letterSpacing: '-.025em' }}>
         {result.profit > 0 ? 'Profit. W.' : result.profit === 0 ? 'Broke even.' : 'Lost money. Happens.'}</div>
       <div style={{ ...numeral(phone ? 48 : 72), color: result.profit >= 0 ? color.greenDeep : color.loss, marginTop: 8 }}>
-        <CountUp value={result.profit} from={0} format={signed} reduced={reduced} /></div>
+        <CountUp value={result.profit} from={0} format={signed} reduced={reduced || !cel.countUp} /></div>
     </div>
     <div>
       {rows.map(([label, v, c]) => <div key={label} style={{ display: 'flex', justifyContent: 'space-between',
@@ -601,7 +607,7 @@ function Grow({ ladder, phone }) {
  * data: {biz, unlocks, karla, estimate, stock, queue, counters, result, ladder, promos,
  *        canOpen:{ok,label,reason,tip}, nextRung, askKarla}
  */
-export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEvent = () => {} }) {
+export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, focus = null, onEvent = () => {} }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 900;
   const d = data || {};
@@ -694,7 +700,7 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, onEve
               onPrice={(p) => onEvent('price', p)} onStock={(k, delta) => onEvent('stock', { key: k, delta })}
               onPromo={(p) => onEvent('promo', p)} onLesson={() => onEvent('start_lesson', {})}
               onOpen={() => { setPhase('open'); onEvent('open_day', {}); }} phone={phone} />}
-            {phase === 'ledger' && <Ledger result={d.result} phone={phone} muted={muted} />}
+            {phase === 'ledger' && <Ledger result={d.result} phone={phone} muted={muted} focus={focus} />}
             {phase === 'grow' && <Grow ladder={d.ladder} phone={phone} />}
           </div>
         </div>

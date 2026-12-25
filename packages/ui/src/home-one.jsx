@@ -176,7 +176,16 @@ export function FeaturedLesson({ lesson, dayLength, onStart, onDayLength, phone 
  * and carries a link, in the same idiom as "Free practice instead ›" — the objection
  * was to an invisible target, never to the route. The link is mine, and flagged.
  */
-export function PathCard({ steps, kredits = 0, phone, onWhatsNext }) {
+/* `expanded` is the Focus Setting "today's steps: always visible" (pilot plan §7),
+ * for a kid the interview says is thrown by surprises. It is the SAME three steps and
+ * the same words as the what's-next sheet — the board calls that sheet "the path
+ * expanded on demand", so always-visible is that content inline and the "What's next"
+ * link goes away, because nothing is left to reveal. Nothing new is invented for it.
+ *
+ * This is why `plan` is one of the two snapshot settings: it restructures the card,
+ * and §0 does not let a control move under her mid-stream.
+ */
+export function PathCard({ steps, kredits = 0, phone, onWhatsNext, expanded = false }) {
   const list = steps && steps.length ? steps : [
     { id: 'lesson', text: 'Finish the lesson', at: true },
     { id: 'stand', text: 'Open your stand' },
@@ -187,23 +196,35 @@ export function PathCard({ steps, kredits = 0, phone, onWhatsNext }) {
     borderRadius: airRadius.card, padding: phone ? '20px 22px' : '24px 28px', flexGrow: 1, minWidth: 0 }}>
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
       <span style={{ ...airType(14, 500), color: air.muted }}>Today's path</span>
-      {onWhatsNext && <button type="button" data-whats-next onClick={onWhatsNext}
+      {onWhatsNext && !expanded && <button type="button" data-whats-next onClick={onWhatsNext}
         style={{ ...oBase, ...airType(14, 500), color: air.ink, background: 'none', border: 'none',
           padding: 0, cursor: 'pointer', flexShrink: 0 }}>What's next ›</button>}
     </div>
-    <ol style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 0,
-      padding: 0, listStyle: 'none', flexWrap: 'wrap' }}>
+    <ol data-path-expanded={expanded ? '1' : '0'}
+      style={{ display: 'flex', alignItems: expanded ? 'stretch' : 'center',
+        flexDirection: expanded ? 'column' : 'row', gap: expanded ? 12 : 10,
+        marginTop: 14, marginBottom: 0, padding: 0, listStyle: 'none',
+        flexWrap: expanded ? 'nowrap' : 'wrap' }}>
       {list.map((s, i) => {
         const now = i === nowAt;
         return <React.Fragment key={s.id}>
           <li data-path-step={s.id} data-path-now={now ? '1' : '0'}
-            style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            style={{ display: 'flex', alignItems: expanded ? 'flex-start' : 'center', gap: 10 }}>
             <span style={{ ...circle(26), background: now ? air.ink : air.chip,
               color: now ? '#fff' : air.secondary, ...airType(12.5, 600), flexShrink: 0 }}>
               {i + 1}</span>
-            <span style={{ ...airType(15, 500), color: now ? air.ink : air.muted }}>{s.text}</span>
+            <span style={{ display: expanded ? 'block' : 'contents', minWidth: 0 }}>
+              <span style={{ ...airType(15, 500), color: now ? air.ink : air.muted,
+                display: expanded ? 'block' : 'inline' }}>{s.text}</span>
+              {/* The sub is what the what's-next sheet shows for this step. Same text,
+                  no tap. It only appears expanded: inline on one row it would be a
+                  second line of prose on a card the board keeps to one. */}
+              {expanded && s.sub && <span data-path-sub style={{ ...airType(12.5, 400),
+                color: air.muted, display: 'block', marginTop: 2 }}>{s.sub}</span>}
+            </span>
           </li>
-          {i < list.length - 1 && <span aria-hidden="true" style={{ color: air.faint }}>→</span>}
+          {!expanded && i < list.length - 1
+            && <span aria-hidden="true" style={{ color: air.faint }}>→</span>}
         </React.Fragment>;
       })}
     </ol>
@@ -289,7 +310,7 @@ export function OneThingHome({ data, onEvent = () => {} }) {
 
       <div style={{ display: 'flex', gap: phone ? 14 : 18, marginTop: 22,
         flexDirection: phone ? 'column' : 'row', alignItems: 'stretch' }}>
-        <PathCard steps={d.path} kredits={d.bank || 0} phone={phone}
+        <PathCard steps={d.path} kredits={d.bank || 0} phone={phone} expanded={!!d.planAlways}
           onWhatsNext={() => open(SHEETS.WHATS_NEXT, 'path_card')} />
         <GradeLine grade={d.grade} unit={d.unit?.unit} units={d.unit?.units} phone={phone}
           onPractice={() => onEvent('practice_grid', {})} />
@@ -305,6 +326,7 @@ export function OneThingHome({ data, onEvent = () => {} }) {
     <WhatsNextSheet open={sheet === SHEETS.WHATS_NEXT} onClose={close} steps={d.path} />
     <VoicePaceSheet open={sheet === SHEETS.VOICE} onClose={close}
       slower={!!d.voice?.slower} quiet={!!d.voice?.quiet} storyMode={d.voice?.story ?? null}
+      silent={!!d.voice?.silent}
       onSet={(set, on) => onEvent('voice', { set, on })} />
   </div>;
 }

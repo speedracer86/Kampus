@@ -1714,3 +1714,157 @@ machine and everything reflows on one with classic scrollbars. A check that hold
 only where it ran is worse than none, because it is believed. The lock is now
 asserted directly — `body` overflow is not `hidden` while a sheet is open — and that
 assertion was re-mutated to prove it bites.
+
+---
+
+## Sitting 10 — the baseline interview's answers, made real (Focus Settings)
+
+**There was no owner brief for this sitting.** The pilot plan's build order stops at
+six and sittings 7–9 were each briefed directly, so this one was derived: plan §7 says
+the baseline interview's behavioural questions "hand-set each kid's **Focus Settings**",
+`pilot-log.js` has annotated since sitting 3.5 exactly which setting each of the seven
+answers decides, and a grep confirmed that **nothing in the product read a single one of
+them**. The interview asked seven questions and set zero things, with baseline
+interviews starting 29 December. That is the reading the sitting was built on; if it is
+the wrong one, it is cheap to redirect, because the model is one new engine file.
+
+### What landed
+
+**`packages/engine/src/focus.js` (new)** — the model.
+- `FOCUS`, a registry of six settings. Each entry carries the interview field it comes
+  from (`from`), the question as the sheet words it (`asks`), its values, its fallback,
+  **whether it may be read live**, what it changes and why. A bare value list would be a
+  config file; the reasons are there because the next person to add one has to answer
+  the same questions.
+- `focusFor(settings)` → a frozen, complete set. An unrecognised value **falls back
+  rather than passing through**: a stored `celebrations: 'quiet'` must not reach a
+  `!== 'off'` comparison and fire the confetti.
+- `setFocus` refuses an unknown id or value outright instead of storing it for a reader
+  that will drop it later.
+- `effectiveFocus(live, atStart)` — §0's rule in one place. Two of the six restructure a
+  screen (`plan`) or re-cut a lesson she is standing in (`dayLength`), so they come from
+  a session-start snapshot; the rest take effect at once, because a kid who is
+  overwhelmed right now should not have to finish the lesson to be heard less.
+- `fromBaseline(needs)` — the mapping, encoded and tested rather than left in comments.
+  It **proposes and never applies**: the plan's word is "hand-set".
+- `celebrationLevel` / `audioAllows` / `readsUnprompted` — composition with the signals
+  the kid and her machine already give.
+
+**Focus settings in Grown-ups → Settings** (`parents.jsx`) — six rows on the existing
+`SettingRow`/`PillGroup` idiom, not a fifth tab, which would crowd the phone bar. The
+pills are built **from the registry**, so the panel cannot offer a value the product
+does not honour. It holds no state.
+
+**Wired, honestly:** `celebrations` (lesson, stand, grade test), `audio`, `plan`,
+`dayLength`. **Recorded and declared not-yet-honoured:** `story` and `voice` — see below.
+
+### Rulings and corrections, for the owner
+
+1. **`settings.focus` is its own namespace, not `settings.sound`.** That key is a
+   boolean the kid's own Quiet writes from the voice bar. A three-way string stored
+   there would make `sound !== false` read `'silent'` as sound being **on**. The two are
+   different facts — hers in the moment, the family's standing answer — and they meet in
+   one place, `audioAllows`.
+
+2. **Two settings are recorded and not honoured, deliberately, and the panel says so**
+   (`Recorded — not in the app yet.`). Half-honouring either is worse than neither:
+   - `voice: on_request` needs `autoplay` threaded to **every** reading surface —
+     lesson, quiz, test, the stand and placement, which is day one. Four of six would
+     read as "only when asked" and still talk over her in the other two. The thread is
+     mechanical, and it is not done.
+   - `story: direct` has nowhere to land. See the finding below.
+
+3. **THE FINDING: §1's recurring customer is built and mounted nowhere.** Sitting 5
+   built `WaitingOrder`, `waitingOrder()`, `dismissOrder()`, `DISMISS_REPLY` and a test
+   gallery case — and never mounted it. Nothing creates `biz.order`, nothing calls
+   `waitingOrder()`, and the component renders **only in the gallery**, which is why it
+   has looked shipped for five sittings. The `order_dismissed` declaration still read
+   "the recurring customer lands in sitting 5"; sitting 5 passed, so the declaration had
+   stopped being a plan and become a stale excuse. It is corrected to the truth.
+   **What remains is Karla's order copy, which is authored content and the owner's to
+   write — "verify, never re-author" — so this sitting stopped rather than invent it.**
+
+4. **The Quiet row under a silent house.** With `audio: 'silent'`, the voice is off, so
+   the kid's Quiet row would read "off" while nothing speaks — and tapping it could not
+   turn the voice back on. A control that reads one state and cannot be changed is the
+   thing to avoid, so it reads **on**, says `set by grown-ups`, and is not a button.
+
+5. **`celebrationLevel` folds the sound setting in.** Two settings have to agree before
+   anything makes a noise, and the conjunction lives in the engine so no call site can
+   hold one and forget the other. `subtle` drops the burst and the bang and **keeps the
+   count-up**, because the count-up is not decoration — it is how much she earned,
+   arriving as a number she can watch.
+
+6. **`bigFeelingsWhenWrong` is named as not a setting**, in `NOT_A_SETTING`, rather than
+   left out. The sheet says it is a pacing note; the app never punishes a wrong answer,
+   so there is no behaviour to change. A test asserts all seven questions are either a
+   setting or declared not to be — omitting one would otherwise look identical to
+   forgetting it.
+
+7. **`plan: always` is the what's-next sheet's content, inline.** The board calls that
+   sheet "the path expanded on demand", so always-visible is the same three steps, the
+   same words, no tap — and the "What's next ›" link goes away, because nothing is left
+   to reveal. Nothing new was invented for it.
+
+### The second hole in the sitting-7 weight gate
+
+Found the same way the border one was in sitting 9: by reading a bound file for another
+reason. `/fontWeight: *(\d{3})/` required a digit straight after the colon, so
+`fontWeight: tab === id ? 800 : 600` — the ordinary way an active tab gets emphasis —
+**walked straight through it, and three real violations were sitting in bound
+surfaces while the check passed**: two tab bars in `parents.jsx` and the step list in
+`onboarding.jsx`. The gate now reads the whole declaration and checks every weight in
+it. The three are fixed to 600; in both places the active state was already carried by
+an ink fill or by ink-versus-grey, so weight was doing the same job twice.
+(`business.jsx:244`'s `700` is inside the paper-receipt span and is legitimately exempt.)
+
+### Tests
+
+- `focus.test.js`, 23 — the model. The expensive mistake here is not a wrong default, it
+  is a **polarity**: "reads instructions, or rushes past them?" names the kid who needs
+  Hope *least*, and reading it backwards silences the one who needed her and talks over
+  the one who was fine, with nothing on screen looking wrong. Tested answer by answer in
+  the interview's own words.
+- `focus-wiring.test.js`, 15 — the product honouring the model: one namespace, one
+  writer, no second reader of the sound flag, the snapshot/live split the right way
+  round, a label for every value, and the two pending settings declared in the registry
+  rather than in a comment, so the reason has to be updated when the behaviour lands.
+- `test_layouts.mjs`, +14 (253 total) — both sides in a browser: six rows, no blank
+  pill, the deferred and the pending notes on the right rows, a tap reporting once and
+  taking, the path expanded in the sheet's own words with the link gone, and Quiet under
+  a silent house.
+
+**Mutations run — eight, all caught.** The plan layout made live; the instructions
+polarity flipped; a full celebration banging in a silent house; `muted` going back to
+reading the sound flag; her Home given the live reading instead of the snapshot; a value
+losing its label (an empty pill, invisible to every other check); Quiet made tappable
+under silent; and story mode honoured with its declaration left stale — the last is the
+forcing function `order_dismissed` lacked for five sittings.
+
+One check was **fixed rather than added**: the unlabelled-pill check printed label
+counts in its detail while the condition that bites is the blank count, so a real
+failure read as though nothing were wrong.
+
+### Two real bugs the gauntlet caught, which the new tests did not
+
+Recorded because they are more instructive than the mutations:
+
+1. **A temporal dead zone in `App`.** The focus block was inserted above a comment that
+   reads like it belongs to `const muted` and in fact belongs to `setMuted`, forty lines
+   lower — so `muted` consumed `focusLive` before its declaration. **The build was
+   clean, 543 unit tests passed and all 253 layout checks passed**, because none of them
+   mounts `App`. The webapp leg went to 49/363 and every screen threw. The comment
+   directly beneath it warns about exactly this: "builds clean and throws
+   ReferenceError in front of a kid."
+2. **`reduced={!cel.burst}` defeated reduced motion.** `Confetti` reads
+   `reduced ?? prefersReduced`, so handing it `false` for a family on full celebrations
+   **overrides the device preference** — the one check guarding the best moment in the
+   product went red. Fixed by keeping the device's own signal in the expression at every
+   juice site (`reduced || !cel.burst`), and `focus-wiring.test.js` now refuses a bare
+   `reduced={!cel.…}` anywhere, which was verified by re-mutating.
+
+### Needed from the owner
+
+- **Karla's standing-order copy** (a line and a plain-ticket version, per §1). It is the
+  one thing blocking both the recurring customer and the `story` Focus Setting.
+- A view of the Focus settings panel on glass, and of the `set by grown-ups` Quiet row.

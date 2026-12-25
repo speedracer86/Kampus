@@ -60,10 +60,20 @@ const read = (rel) => {
 
 describe('the approved presentation set, on the surfaces that were bound', () => {
   it('spends no weight above the cap: hierarchy is size and grey', () => {
+    /* THE SECOND HOLE IN THIS GATE, found in sitting 10 the same way the border one
+       was: by reading a bound file for another reason. The old pattern required a
+       digit immediately after the colon, so `fontWeight: tab === id ? 800 : 600` —
+       the ordinary way an active tab gets emphasis — walked straight through it.
+       Three real violations were sitting in bound surfaces while this check passed:
+       two tab bars in parents.jsx and the step list in onboarding.jsx.
+
+       So the whole declaration is read and EVERY weight in it is checked, not just
+       one that happens to be first. */
     const over = [];
     for (const rel of BOUND)
-      for (const m of read(rel).matchAll(/fontWeight: *(\d{3})/g))
-        if (Number(m[1]) > 600) over.push(`${rel}: ${m[1]}`);
+      for (const m of read(rel).matchAll(/fontWeight:[^,}\n]*/g))
+        for (const w of m[0].match(/\d{3}/g) || [])
+          if (Number(w) > 600) over.push(`${rel}: ${m[0].trim()}`);
     expect(over).toEqual([]);
   });
 

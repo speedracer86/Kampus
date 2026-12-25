@@ -29,7 +29,8 @@ import { GrownUps } from '@kampus/ui/parents';
 import { BusinessScreen } from '@kampus/ui/business';
 import { businessData, ensureBiz, gatesFor, today as bizToday,
   dailyTick, buySupplies, customersForDay, openDay, closeDay } from './businessData.js';
-import { capabilities, lemonCount, EVENTS, flagsFor, flagOn } from '@kampus/engine';
+import { capabilities, lemonCount, EVENTS, flagsFor, flagOn,
+  FOCUS, focusFor, effectiveFocus, setFocus, audioAllows } from '@kampus/engine';
 import { PinGate } from '@kampus/ui/pin-gate';
 import { ParentSetup, StudentFirstRun, Doorway } from '@kampus/ui/onboarding';
 import { PlacementIntro, PlacementRunner, PlacementResult } from '@kampus/ui/placement';
@@ -206,17 +207,24 @@ const DEMO_HOME_REWARDS = [
  * `hour` is passed in rather than read inside the component so the greeting is
  * testable without faking a clock in the browser.
  */
-function homeOneData(state) {
+function homeOneData(state, focus = {}) {
   const today = new Date().toISOString().slice(0, 10);
   const yp = yearProgress(state);
   return {
     at: 'play',
+    planAlways: focus.plan === 'always',
     name: state.name || 'there',
     hour: new Date().getHours(),
     bank: state.kredits,
     grade: state.grade,
     unit: { unit: yp.unit, units: yp.units },
-    dayLength: (state.dayPlan?.day === today && state.dayPlan?.length) || 'regular',
+    /* Focus Settings §7: "attention span for one sitting, honestly: ___ minutes"
+       becomes the length her day STARTS on. A default, not a cap — she can still pick
+       any length on the day, and once she has, her own choice wins for the rest of
+       it. It is a snapshot setting because changing it would re-cut a lesson she is
+       standing in the middle of. */
+    dayLength: (state.dayPlan?.day === today && state.dayPlan?.length)
+      || focus.dayLength || 'regular',
     lesson: todayCard(state),
     /* The path is the screen's only sequencing claim, so step 2 carries the same
        gate the old StandBand did: the stand opens after the lesson, and saying so
@@ -248,8 +256,13 @@ function homeOneData(state) {
       slower: (state.settings?.voiceRate ?? null) !== null
         && state.settings.voiceRate <= SLOWER_RATE,
       quiet: state.settings?.sound === false,
-      /* story/direct has no setting yet. null is what the sheet reads as "list it,
-         switched off, with the reason" — see VoicePaceSheet. */
+      /* The family's standing sound setting, which is not her Quiet. The sheet needs
+         both: silent makes Quiet read as on and not hers to switch off. */
+      silent: focus.audio === 'silent',
+      /* story/direct now HAS a setting — `focus.story`, from the interview — and
+         still has nowhere to land: §1's recurring customer is built and mounted
+         nowhere, and its lines are unauthored. null keeps the row listed, switched
+         off, with that reason. See VoicePaceSheet. */
       story: null,
     },
   };
@@ -404,11 +417,27 @@ export function App() {
   const [fieldValues, setFieldValues] = useState({});
   const [fieldQ, setFieldQ] = useState(null);
   const [state, setState] = useState(() => load(studentId));
+  /* FOCUS SETTINGS (pilot plan §7). Two readings, composed by the engine:
+     `live` is now, `atStart` was taken when the session opened, and each setting
+     declares which it uses. §0's rule — controls never move for a family mid-stream —
+     means the plan layout and the day's cut come from the snapshot, so a grown-up
+     changing them in the Settings tab lands at her next start instead of
+     rearranging the screen she is looking at. The rest take effect at once, because
+     a kid who is overwhelmed right now should not have to finish the lesson first. */
+  const focusLive = focusFor(state.settings);
+  const focusAtStart = useMemo(() => focusFor(state.settings), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const focus = effectiveFocus(focusLive, focusAtStart);
   /* One reading of the sound setting, for every screen that can make a noise.
      It was written inline at each call site, and the three new question
      surfaces referenced a `muted` that did not exist — which builds clean and
      throws ReferenceError in front of a kid. */
-  const muted = state.settings?.sound === false;
+  const quietNow = state.settings?.sound === false;
+  /* The kid's Quiet and the family's sound sensitivity are two different facts, and
+     `muted` is where they meet: Quiet is the button she pressed on the voice bar,
+     `audio: 'silent'` is the standing answer from the baseline interview. Either one
+     stops the voice. Neither gates anything — audio never gates in either
+     direction — and the register is governed separately, by celebrationLevel. */
+  const muted = !audioAllows(focusLive, { quiet: quietNow }).voice;
   /* How fast Hope reads for THIS kid. Unset means "use the band's default"
      (bands a and b 0.9, c 1.0); pressing Slower anywhere saves 0.75 here and it
      applies on every surface, this session and every one after. */
@@ -885,7 +914,7 @@ export function App() {
       {/* The Grown-ups sound toggle, honoured. Reduced motion is read from the
           device inside the juice module and needs no setting to find. */}
       <BusinessScreen data={{ ...businessData(state), voice: VOICE, voiceMode: voiceMode(state.grade) }}
-        blobDir={BLOB_DIR} muted={state.settings?.sound === false}
+        blobDir={BLOB_DIR} muted={muted} focus={focus}
         onEvent={(type, payload) => {
           if (type === 'start_lesson') {
             const { day } = currentDay(state);
@@ -1011,6 +1040,13 @@ export function App() {
     const ledger = state.ledger || [];
     const cap = state.settings?.cap ?? DEFAULT_CAP_CENTS;
     const setS = (k, v) => update(s => { s.settings = { ...(s.settings || {}), [k]: v }; return s; });
+    /* Focus Settings go through the engine's setFocus, which refuses an id or a value
+       the product does not honour rather than storing it for a reader that will drop
+       it later. `settings.focus` is its own namespace on purpose: overloading
+       `settings.sound` — a boolean — with a three-way would make `sound !== false`
+       read 'silent' as sound being on. */
+    const setFocusValue = (id, value) => update(s => setFocus(s.settings, id, value) === s.settings
+      ? s : { ...s, settings: setFocus(s.settings, id, value) });
     return <Shell {...shellProps('parents')}><GrownUps
       onLock={() => setPinOk(false)}
       account={account ? { email: account.email } : null}
@@ -1036,6 +1072,10 @@ export function App() {
         asks: ledger.filter(r => r.status === 'held').map(r => ({ id: r.id, label: r.label, cents: Math.abs(r.cents) })),
         approvedThisWeek: earnedThisWeek(ledger, weekKey()),
         settings: { cap, ...(state.settings || {}) },
+        /* The panel reads the LIVE values, not the session snapshot: a grown-up
+           changing a setting has to see the change take, even when what it affects
+           waits for her next start. The row says so itself. */
+        focus: focusLive,
         progress: TOPIC_ORDER.map(t => ({ topic: t, name: WORLDS[t].name, color: WORLDS[t].color,
           unit: state.tiers[tierKey(state.grade, t)] || 1, placement: state.grade,
           verdict: (state.tiers[tierKey(state.grade, t)] || 1) >= 3 ? 'solid' : (state.tiers[tierKey(state.grade, t)] || 1) === 2 ? 'shaky' : 'notyet' })),
@@ -1079,6 +1119,7 @@ export function App() {
         if (type === 'set_vacation') setS('vacation', payload);
         if (type === 'set_business_coach') setS('businessCoach', payload);
         if (type === 'set_sound') setS('sound', payload);
+        if (type === 'set_focus') setFocusValue(payload.id, payload.value);
       }} /></Shell>;
   }
 
@@ -1142,7 +1183,7 @@ export function App() {
       return isQuiz
         ? <UnitQuizResults result={paper} onDone={() => { setPaper(null); setScreen('home'); }}
             onPractice={() => { setPaper(null); startRound(topic); }} />
-        : <GradeTestResults grade={state.grade} result={paper} worlds={WORLDS}
+        : <GradeTestResults grade={state.grade} result={paper} worlds={WORLDS} focus={focus}
             onDone={() => { setPaper(null); setScreen('home'); }}
             onRepair={() => { setPaper(null); setScreen('lesson'); }} />;
     }
@@ -1227,7 +1268,8 @@ export function App() {
         blobDir={BLOB_DIR}
         voiceManifest={voiceManifest} voiceBase={VOICE_DIR} voiceCacheUrl={VOICE_CACHE_URL}
         voiceRate={voiceRate} onVoiceRate={setVoiceRate} onMuted={setMuted}
-        muted={state.settings?.sound === false}
+        muted={muted}
+        focus={focus}
         pricer={(a) => { const p = payout({ ...a, bonusPct: bonusPct(state.owned) });
           return { amount: p.total, pills: p.parts.map(label => ({ label, kind: /streak/.test(label) ? 'streak' : /first/.test(label) ? 'first' : /blitz/.test(label) ? 'blitz' : /token/.test(label) ? 'token' : 'help' })) }; }}
         onEvent={onLessonEvent}
@@ -1280,7 +1322,7 @@ export function App() {
      there is one thing on it. */
   if (flagOn(flags, 'one_thing_home')) return <div style={{ minHeight: '100vh' }}>
     <OneThingHome
-      data={homeOneData(state)}
+      data={homeOneData(state, focus)}
       onEvent={(type, payload) => {
         if (type === 'start_lesson') {
           const { day } = currentDay(state);

@@ -27,10 +27,21 @@ const NOT_YET_EMITTED = {
      field_done was never making. */
   /* break_taken, break_resumed and day_length_chosen graduated in sitting 2 —
      take-a-break and the short-day option both ship. */
-  /* Pilot plan §1: Karla's standing order, dismissible in one tap. Sitting 5.
+  /* Pilot plan §1: Karla's standing order, dismissible in one tap.
      Worth measuring precisely because dismissal must stay cost-free — if
-     dismissals cluster, the order is reading as pressure despite the words. */
-  order_dismissed: 'the recurring customer lands in sitting 5 (pilot plan §1)',
+     dismissals cluster, the order is reading as pressure despite the words.
+
+     CORRECTED IN SITTING 10, and the old reason is why the correction was needed:
+     it said "lands in sitting 5", sitting 5 passed, and the declaration went on
+     reading like a plan rather than a gap. What sitting 5 actually built is the
+     component (`WaitingOrder`), the engine helpers (`waitingOrder`, `dismissOrder`,
+     `DISMISS_REPLY`) and the test-gallery case. What it never built is the mount:
+     nothing creates `biz.order`, nothing calls `waitingOrder()`, and the component
+     renders in the gallery alone — so it has looked shipped for five sittings. The
+     remaining piece is Karla's order copy, which is authored content and the owner's
+     to write, not ours. This blocks the `story` Focus Setting (§7), which has nowhere
+     to land until an order reaches her. */
+  order_dismissed: 'built in sitting 5 and mounted nowhere: nothing creates biz.order, and the order lines are unauthored (owner work)',
 };
 
 const files = [];

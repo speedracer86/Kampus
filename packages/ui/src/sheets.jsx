@@ -103,7 +103,7 @@ function Row({ icon, title, sub, on, lock, tag, onClick, pressed }) {
       background: on ? 'rgba(255,255,255,.14)' : air.fill }}>
       <Icon id={icon} stroke={on ? '#fff' : air.secondary} size={18} /></span>}
     <span style={{ flexGrow: 1, minWidth: 0, textAlign: 'left' }}>
-      <span style={{ ...airType(16, 600), display: 'block', color: on ? '#fff' : air.ink }}>{title}</span>
+      <span data-row-title style={{ ...airType(16, 600), display: 'block', color: on ? '#fff' : air.ink }}>{title}</span>
       {sub && <span data-row-sub style={{ ...airType(12.5, 400), display: 'block',
         color: on ? 'rgba(255,255,255,.65)' : air.muted }}>{sub}</span>}
     </span>
@@ -239,7 +239,7 @@ export function WhatsNextSheet({ open, onClose, steps = [] }) {
  * named: one owner of that state, don't fork it.
  */
 export function VoicePaceSheet({ open, onClose, slower = false, quiet = false, onSet,
-  storyMode = null }) {
+  storyMode = null, silent = false }) {
   return <Sheet id={SHEETS.VOICE} open={open} onClose={onClose} label="Voice and pace" width={400}>
     <div style={{ padding: '6px 16px 12px' }}>
       <div style={{ ...airType(14, 500), color: air.muted }}>Hope</div>
@@ -247,14 +247,28 @@ export function VoicePaceSheet({ open, onClose, slower = false, quiet = false, o
     </div>
     <Row title="Slower" on={slower} pressed={slower} onClick={() => onSet('slower', !slower)}
       sub={slower ? 'on — she reads at a gentler pace' : 'she reads at a gentler pace'} />
-    <Row title="Quiet" on={quiet} pressed={quiet} onClick={() => onSet('quiet', !quiet)}
-      sub={quiet ? 'on — she is not reading out loud. Tap to hear her again.'
-        : 'she stops reading out loud'} />
-    {/* Listed and OFF, with the reason, rather than invented. The baseline interview
-        asks "story or direct?" and the plan's §1 says the character is optional —
-        but the only code that honours it is WaitingOrder's `direct` prop, which
-        nothing passes and no setting feeds. A switch wired to nothing is worse than
-        a switch that says it is not ready. */}
+    {/* `silent` is the family's standing sound setting from the baseline interview
+        (Focus Settings §7), and it is NOT the same thing as Quiet, which is the
+        button she presses here. When the house is set to silent, Quiet reads as on —
+        because nothing is speaking — and tapping it could not turn the voice back on.
+        A control that reads "on" and cannot be switched off is the thing to avoid, so
+        it says plainly who set it instead of pretending it is hers to change. */}
+    {silent
+      ? <Row title="Quiet" on tag="set by grown-ups" sub="the sound is off for this family" />
+      : <Row title="Quiet" on={quiet} pressed={quiet} onClick={() => onSet('quiet', !quiet)}
+          sub={quiet ? 'on — she is not reading out loud. Tap to hear her again.'
+            : 'she stops reading out loud'} />}
+    /* Listed and OFF, with the reason, rather than invented.
+     *
+     * SITTING 10 CORRECTED THIS REASON, and the correction is worse than the original.
+     * Sitting 9 said the setting had no feed; it now has one — `focus.story` from the
+     * baseline interview. What it has no HOST for is the thing the setting would
+     * change. §1's recurring customer is built (`WaitingOrder`, `waitingOrder()`,
+     * `dismissOrder()`, `DISMISS_REPLY`) and MOUNTED NOWHERE: the component renders
+     * only in the test gallery, nothing ever creates `biz.order`, and the order's
+     * lines are not authored anywhere, which is owner work and not ours to invent.
+     * So the answer is recorded in Grown-ups and the row stays off here until an
+     * order actually reaches her. */
     {storyMode == null
       ? <Row title="Story or plain" tag="not yet"
           sub="orders always arrive as a story for now" />

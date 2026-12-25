@@ -17,6 +17,7 @@ import { Question, rich, richWords, plainSpeech } from './question.jsx';
 import { INTERACTIVES } from './interactives.jsx';
 import { TEACH_LAYOUTS, TakeawayBand, NotesCounter, voiceMode, TeachStage } from './teach-layouts.jsx';
 import { CountUp, Confetti, useReducedMotion } from './juice.jsx';
+import { celebrationLevel } from '@kampus/engine';
 import { useScript, clipsFor, clipMetaFor, useSpokenLine, SweptLine, rateFor, whenVoiceQuiet, VoiceBar, SLOWER_RATE } from './say-it-show-it.jsx';
 
 const lBase = { fontFamily: font.family, boxSizing: 'border-box' };
@@ -520,12 +521,16 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
  * @param {number} [p.through] how many moves she actually got through.
  */
 export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, phone,
-  learned = null, order = null, partial = false, through = null }) {
+  learned = null, order = null, partial = false, through = null, focus = null }) {
   // An earning moment, so: the money counts up and a calm burst lands. No sound —
   // the one register in the product belongs to the books closing.
   const reduced = useReducedMotion();
+  /* Focus Settings (pilot plan §7): "are celebrations fun or overwhelming?" At
+     `subtle` the burst goes and the COUNT-UP STAYS, because the count-up is not
+     decoration — it is how much she earned, arriving as a number she can watch. */
+  const cel = celebrationLevel(focus, { reduced });
   return <div style={{ ...lBase, position: 'relative', display: phone ? 'block' : 'grid', gridTemplateColumns: '340px 1fr', gap: 48, alignItems: 'start' }}>
-    <Confetti run reduced={reduced} />
+    <Confetti run reduced={reduced || !cel.burst} />
     <div>
       <Kicker style={{ marginBottom: 14 }}>Today’s lesson</Kicker>
       {moves.map((m, i) => {
@@ -564,7 +569,7 @@ export function LessonDone({ earned, rewardCents = 50, moves, onAgain, onDone, p
         <div style={{ background: air.fill, borderRadius: airRadius.card, padding: 22 }}>
           <Kicker style={{ marginBottom: 8 }}>Kredits today</Kicker>
           <div style={{ ...numeral(56), color: color.greenDeep }}>
-            <CountUp value={earned} from={0} format={(v) => `+$${v}`} reduced={reduced} /></div>
+            <CountUp value={earned} from={0} format={(v) => `+$${v}`} reduced={reduced || !cel.countUp} /></div>
         </div>
         {/* No lesson_complete means no award, so a figure here would be money she
             has not got and nobody owes her. It names what is actually true instead:
@@ -606,7 +611,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   blobDir = '/blobs/', voiceManifest = null, voiceBase = '/voice/', voiceCacheUrl = null,
   voiceRate = null, onVoiceRate, muted = false, onMuted,
   pricer = defaultPricer, onEvent = () => {}, onExit, onDone,
-  resume = null, onSnapshot, onBreak, stopAfterMove = null }) {
+  resume = null, onSnapshot, onBreak, stopAfterMove = null, focus = null }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 860;
   // Opened at all. Paired with lesson_complete, this is the only way to see how
@@ -884,7 +889,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   if (phase === 'done') return frame(<LessonDone earned={earned} partial={cuts} through={cuts ? at + 1 : null} rewardCents={rewardCents} moves={moves}
     learned={lesson.unit || null}
     onAgain={() => { setAt(0); setQi(0); setEarned(0); setStreak(0); setTokensLeft(tokensPerRun); resetUi(); setPhase('run'); }}
-    onDone={onDone || onExit} phone={phone} />);
+    onDone={onDone || onExit} phone={phone} focus={focus} />);
 
   const host = (intro) => <MoveHost intro={intro} voice={{ manifest: voiceManifest, base: voiceBase, rate: voiceRate }}
     mode={voiceMode(grade)} muted={muted} autoNarrate={!quiet}

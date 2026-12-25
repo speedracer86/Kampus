@@ -18,7 +18,7 @@ import { PlacementRunner, PlacementResult } from '@kampus/ui/placement';
 import { BusinessSetup, StandBadge, WaitingOrder, GoalSentence } from '@kampus/ui/business-setup';
 import { WeeklyEntry, FamilyRow, CohortView, RedemptionHeatmap } from '@kampus/ui/founder';
 import { OneThingHome } from '@kampus/ui/home-one';
-import { IrlConfirm } from '@kampus/ui/parents';
+import { IrlConfirm, FocusSettings } from '@kampus/ui/parents';
 import { freshWeek, normalizeWeek, cohort, redemptionWindows } from '@kampus/engine';
 import { waitingOrder, DISMISS_REPLY, freshIdentity, setIdentity } from '@kampus/engine';
 
@@ -423,7 +423,32 @@ function OneThingPanels({ phone }) {
         standOpen: true, bankDetail: { cents: 0, receipts: 0 },
         voice: { slower: true, quiet: true, story: null } }} />
     </section>
+    {/* The Focus Settings as a kid meets them (§7): the plan always visible, and the
+        house set to silent so Quiet is not hers to switch off. Both are states a
+        grown-up sets from the interview and neither appears on any board. */}
+    <section data-case="one-thing-focus" style={{ marginTop: 28 }}>
+      <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home · focus settings</h3>
+      <OneThingHome data={{ ...base, name: 'Ivy', planAlways: true,
+        voice: { slower: false, quiet: false, story: null, silent: true } }}
+        onEvent={(type, payload) => {
+          window.__sheetLog = [...(window.__sheetLog || []), { type, payload }];
+        }} />
+    </section>
   </>;
+}
+
+/* The grown-ups' side of the same settings. GrownUps itself needs a whole family's
+ * data to render, so the section is exercised on its own — it is a pure function of
+ * one `focus` object, which is the point of keeping it stateless. */
+function FocusPanel() {
+  const [focus, setFocus] = React.useState({ celebrations: 'subtle', audio: 'voice_only' });
+  return <section data-case="focus-settings" style={{ marginTop: 28 }}>
+    <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>Grown-ups · focus settings</h3>
+    <FocusSettings focus={focus} onSet={(id, value) => {
+      window.__focusLog = [...(window.__focusLog || []), { id, value }];
+      setFocus(f => ({ ...f, [id]: value }));
+    }} />
+  </section>;
 }
 
 function Gallery() {
@@ -440,6 +465,7 @@ function Gallery() {
       <StandPanels phone={phone} />
       <FounderPanels phone={phone} />
       <OneThingPanels phone={phone} />
+      <FocusPanel />
       <RichCases />
     </div>
   </div>;

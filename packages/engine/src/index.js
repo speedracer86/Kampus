@@ -30,4 +30,5 @@ export * from './business.js';
 /* Her company's identity — curated choices, the goal sentence, the waiting order. */
 export * from './identity.js';
 export * from './flags.js';
+export * from './focus.js';
 export * from './pilot-log.js';
