@@ -124,7 +124,7 @@ export function TeachPanel({ steps, onClose }) {
 const TOKENS_PER_RUN = 3;
 const BLITZ_WINDOW_MS = 8000;
 
-export function QuizRound({ questions, grade = 4, tier = 1, gearBonus = 0, worldColor = '#F0AFCE', mascot = 'Ice_cream', blobDir = 'blobs/', focusMode = true, blitz = false, onEvent = () => {}, onQuit, voice, muted = false, onRate, onMuted }) {
+export function QuizRound({ questions, grade = 4, tier = 1, gearBonus = 0, worldColor = '#F0AFCE', mascot = 'Ice_cream', blobDir = 'blobs/', focusMode = true, blitz = false, onEvent = () => {}, onQuit, voice, muted = false, onRate, onMuted, autoRead = true }) {
   const bz = band(grade);
   // The band comes from the grade this round is being sat at, exactly as it
   // does in a lesson: a is read to without asking, b and c tap the bar's disc.
@@ -171,7 +171,7 @@ export function QuizRound({ questions, grade = 4, tier = 1, gearBonus = 0, world
   const said = useSpokenLine({ src: clipSrc, text: words, speech: saying, muted,
     rate: rateFor(mode, voice?.rate) });
   React.useEffect(() => {
-    const cancel = (mascotReads && mode === 'a' && !muted && q?.text)
+    const cancel = (mascotReads && mode === 'a' && !muted && autoRead && q?.text)
       ? whenVoiceQuiet(() => said.play(undefined, { auto: true })) : null;
     return () => { cancel?.(); said.stop(); };
   }, [q?.text, mode, muted, mascotReads]);   // eslint-disable-line react-hooks/exhaustive-deps

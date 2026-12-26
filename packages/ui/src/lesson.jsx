@@ -96,7 +96,7 @@ export function LessonSpine({ moves, active, progress, earned, tokensLeft, onJum
     `interactive`) still renders as it did, so panels the bank has not upgraded
     keep working. Lesson state is {stepIdx, solved[], notes[]} — notes are what
     "Write it down" appends, and they are the cheat-sheet column she keeps. */
-export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', voice, muted = false,
+export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', voice, muted = false, autoRead = true,
   onDone, onEvent = () => {}, phone, voiceRate, onRate, onMuted }) {
   // The second worked example is IN teach.steps, spliced in by the seam (year.js)
   // before the final Try it. It used to sit behind a "Show me another one" button;
@@ -202,6 +202,7 @@ export function TeachSteps({ teach, grade = 6, worldColor, blobDir = '/blobs/', 
      40 on desktop, matching the bar's own padding. */
   const sheetPad = phone ? '20px 16px' : '32px 40px';
   const voiced = useScript({
+    autoplay: autoRead,
     lines: sayLines || [], clips, meta: clipMeta, muted, phone,
     mode, worldColor: worldColor || air.ink, blobDir, voiceRate, onRate, onMuted,
     speak, fallbackText: step?.speak || step?.prompt,
@@ -355,7 +356,7 @@ function MoveHost({ intro, voice, mode = 'c', muted = false, autoNarrate = true,
    "No pay, just a look" means there is nothing here to protect: no answer to
    give away, no gate to open. The standard law still holds — nothing read
    aloud points at the answer, and nothing here touches what the Snag records. */
-function SnagScreen({ sn, intro, pickable, snagTried, onAttempt, onReveal, phone, tokensLeft,
+function SnagScreen({ sn, intro, pickable, snagTried, onAttempt, onReveal, phone, tokensLeft, autoRead = true,
   voice, mode = 'c', blobDir = '/blobs/', muted = false, worldColor, onRate, onMuted }) {
   /* Karla's intro, the scene and the question are ONE beat, read by one voice.
 
@@ -384,7 +385,7 @@ function SnagScreen({ sn, intro, pickable, snagTried, onAttempt, onReveal, phone
     rate: rateFor(mode, voice?.rate) });
   const { play, stop } = line;
   React.useEffect(() => {
-    const cancel = (mode === 'a' && !muted) ? whenVoiceQuiet(() => play(undefined, { auto: true })) : null;
+    const cancel = (mode === 'a' && !muted && autoRead) ? whenVoiceQuiet(() => play(undefined, { auto: true })) : null;
     return () => { cancel?.(); stop(); };
   }, [sn.q, mode, muted]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -442,7 +443,7 @@ function SnagScreen({ sn, intro, pickable, snagTried, onAttempt, onReveal, phone
         the button is enabled from first paint whether or not Karla is talking.
         AUDIO NEVER GATES (docs/VOICE_PASS.md §2), in both directions — it may not
         block her, and it may not advance her either. */
-export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
+export function ReteachView({ teach, onContinue, label = 'Try one →', phone, autoRead = true,
   voice, muted = false, onEvent, mode = 'c', worldColor, blobDir = '/blobs/',
   voiceRate, onRate, onMuted }) {
   const [cue, setCue] = React.useState({ name: null, nonce: 0 });
@@ -458,6 +459,7 @@ export function ReteachView({ teach, onContinue, label = 'Try one →', phone,
   const litTitle = cue.name === 'prompt';
   const held = color.goldTint;
   const voiced = useScript({
+    autoplay: autoRead,
     lines: lines || [], clips, meta: clipMeta, muted, phone, mode,
     worldColor: worldColor || air.ink, blobDir, voiceRate, onRate, onMuted,
     speak, fallbackText: teach.speak || teach.title,
@@ -611,7 +613,16 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   blobDir = '/blobs/', voiceManifest = null, voiceBase = '/voice/', voiceCacheUrl = null,
   voiceRate = null, onVoiceRate, muted = false, onMuted,
   pricer = defaultPricer, onEvent = () => {}, onExit, onDone,
-  resume = null, onSnapshot, onBreak, stopAfterMove = null, focus = null }) {
+  resume = null, onSnapshot, onBreak, stopAfterMove = null, focus = null, autoRead = true }) {
+  /* `autoRead` is the `voice: on_request` Focus Setting (pilot plan §7), threaded
+     rather than read from a module: packages/ui is prop-driven by contract, and a
+     session-scoped global read by a shared hook is exactly the hidden coupling that
+     makes a reading surface impossible to test in isolation.
+
+     ALL SIX auto-reading surfaces take it or none do. Honouring it at four would
+     read as "only when asked" and still talk over her at the other two, which is
+     worse than a setting that admits it is not ready — see sitting 10's panel line. */
+
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 860;
   // Opened at all. Paired with lesson_complete, this is the only way to see how
@@ -892,7 +903,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
     onDone={onDone || onExit} phone={phone} focus={focus} />);
 
   const host = (intro) => <MoveHost intro={intro} voice={{ manifest: voiceManifest, base: voiceBase, rate: voiceRate }}
-    mode={voiceMode(grade)} muted={muted} autoNarrate={!quiet}
+    mode={voiceMode(grade)} muted={muted} autoNarrate={!quiet && autoRead}
     worldColor={lesson.world?.color} blobDir={blobDir} phone={phone} />;
 
   /* A phase its move cannot serve is not a state to render, it is a state to leave.
@@ -916,7 +927,7 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
        serve, so it is guarded at the read rather than only at the writers. */
     const pickable = (sn?.answers?.length || 0) > 1;
     return frame(<div>
-      <SnagScreen sn={sn} intro={move.snagIntro} pickable={pickable} snagTried={snagTried} phone={phone} tokensLeft={tokensLeft}
+      <SnagScreen sn={sn} intro={move.snagIntro} pickable={pickable} snagTried={snagTried} phone={phone} tokensLeft={tokensLeft} autoRead={autoRead}
         voice={{ cacheUrl: voiceCacheUrl, rate: voiceRate }} mode={voiceMode(grade)} blobDir={blobDir} muted={muted}
         worldColor={lesson.world?.color} onRate={onVoiceRate} onMuted={onMuted}
         onAttempt={() => { onEvent('snag_attempt', { move: move.id }); setSnagTried(true); }}
@@ -931,13 +942,13 @@ export function DailyLesson({ lesson, tier = 1, grade = 6, tokensPerRun = 3, rew
   }
 
   // The grade picks the voice mode, and the world picks the companion's colour.
-  if (phase === 'teach') return frame(<TeachSteps teach={move.teach} phone={phone} onEvent={onEvent}
+  if (phase === 'teach') return frame(<TeachSteps teach={move.teach} phone={phone} onEvent={onEvent} autoRead={autoRead}
     grade={grade} worldColor={lesson.world?.color} blobDir={blobDir} muted={muted}
     voice={{ manifest: voiceManifest, base: voiceBase, skill: lesson.skill }}
     voiceRate={voiceRate} onRate={onVoiceRate} onMuted={onMuted}
     onDone={() => { onEvent('move_complete', { move: move.id }); setProgress(p => ({ ...p, [move.id]: { done: 1 } })); finishMove(); }} />);
 
-  if (phase === 'reteach') return frame(<ReteachView teach={lesson.reteach} phone={phone} label="2 fresh ones →"
+  if (phase === 'reteach') return frame(<ReteachView teach={lesson.reteach} phone={phone} label="2 fresh ones →" autoRead={autoRead}
     muted={muted} onEvent={onEvent} mode={voiceMode(grade)} worldColor={lesson.world?.color}
     blobDir={blobDir} voiceRate={voiceRate} onRate={onVoiceRate} onMuted={onMuted}
     voice={{ manifest: voiceManifest, base: voiceBase, skill: lesson.skill }}

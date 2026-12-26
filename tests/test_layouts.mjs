@@ -1397,10 +1397,12 @@ try {
       rows.plan?.deferred && rows.dayLength?.deferred
       && !rows.celebrations?.deferred && !rows.audio?.deferred,
       `plan=${rows.plan?.deferred} day=${rows.dayLength?.deferred} cel=${rows.celebrations?.deferred}`);
-    check('the answers the app does not honour yet say THAT, separately',
-      rows.story?.pending && rows.voice?.pending
-      && !rows.celebrations?.pending && !rows.plan?.pending,
-      `story=${rows.story?.pending} voice=${rows.voice?.pending} cel=${rows.celebrations?.pending}`);
+    /* Sitting 10 shipped `story` and `voice` with "Recorded — not in the app yet."
+       Sitting 11 honoured both, so the panel must stop saying it — a note that
+       outlives the gap is the same lie pointing the other way. */
+    check('no row still claims the app has not caught up',
+      Object.values(rows).every(r => !r.pending),
+      Object.entries(rows).filter(([, r]) => r.pending).map(([k]) => k).join(',') || 'none');
     check('a family that has set nothing reads as the fallback, not as blank',
       rows.plan?.value === 'standard' && rows.story?.value === 'story',
       `plan=${rows.plan?.value} story=${rows.story?.value}`);
@@ -1464,6 +1466,82 @@ try {
     check('says who set it, and is not hers to switch off',
       quiet.tag && !quiet.tappable && quiet.disabled === 'true',
       `tag=${quiet.tag} button=${quiet.tappable} disabled=${quiet.disabled}`);
+
+    await page.close();
+  }
+
+  /* ---- SITTING 11: the order she meets, and the mark that says what is hers ---- */
+  {
+    const page = await browser.newPage();
+    page.on('pageerror', e => errors.push(`order: ${e.message}`));
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' });
+
+    const dress = await page.evaluate(() => {
+      const read = (d) => {
+        const el = document.querySelector(`[data-dress="${d}"] [data-waiting-order]`);
+        return { text: el?.innerText || '',
+          word: el?.querySelector('[data-order-word]')?.innerText,
+          buttons: [...el.querySelectorAll('button')].map(b => b.innerText.trim()) };
+      };
+      return { story: read('story'), direct: read('direct') };
+    });
+    // The facts have to survive the change of clothes: same quantity, same noun.
+    const qty = (dress.story.text.match(/\b([1-3])\b/) || [])[1];
+    check('both dresses carry the same quantity', !!qty && dress.direct.text.includes(qty),
+      `story=${qty} direct="${dress.direct.text.replace(/\n/g, ' ')}"`);
+    check('and the same noun', /cups?/.test(dress.story.text) && /cups?/.test(dress.direct.text),
+      dress.story.text.replace(/\n/g, ' '));
+    check('the story dress names Karla and asks nothing of her',
+      /Karla's back/.test(dress.story.text) && /whenever you're open/.test(dress.story.text),
+      dress.story.text.replace(/\n/g, ' '));
+    check('the plain dress drops the character and keeps the order',
+      /Order ticket/i.test(dress.direct.text) && /Karla · [1-3] cups?/.test(dress.direct.text),
+      dress.direct.text.replace(/\n/g, ' '));
+    check('neither says pending; both say available',
+      dress.story.word === 'available' && dress.direct.word === 'available',
+      `${dress.story.word} / ${dress.direct.word}`);
+    check('and both offer the same two ways out, one tap each',
+      dress.story.buttons.join('|') === 'Fill it|Not today'
+      && dress.direct.buttons.join('|') === 'Fill it|Not today',
+      `${dress.story.buttons.join('|')} / ${dress.direct.buttons.join('|')}`);
+
+    // The lock: the one mark telling a kid the Grown-ups row is not hers.
+    await page.click('[data-case="one-thing-home"] [data-rail-avatar]');
+    await page.waitForSelector('[data-case="one-thing-home"] [data-sheet="menu"]');
+    const lock = await page.evaluate(() => {
+      const el = document.querySelector('[data-case="one-thing-home"] [data-sheet="menu"] [data-lock]');
+      const row = el?.closest('[data-sheet-row]');
+      const icon = [...(row?.querySelectorAll('svg') || [])].find(s => !s.hasAttribute('data-lock'));
+      return { stroke: el?.querySelector('rect')?.getAttribute('stroke'),
+        iconStroke: icon?.querySelector('[stroke]')?.getAttribute('stroke'),
+        rowInk: row ? getComputedStyle(row).backgroundColor : null };
+    });
+    check('the lock is drawn in functional grey, not the faint one',
+      lock.stroke === '#5B6472', `${lock.stroke}`);
+    check("matching the weight of its own row's icon",
+      lock.stroke === lock.iconStroke, `lock=${lock.stroke} icon=${lock.iconStroke}`);
+    check('on a row that is not ink, so the mark reads at all',
+      lock.rowInk !== 'rgb(18, 18, 20)', lock.rowInk);
+    await page.keyboard.press('Escape');
+
+    // The story row, live now that the order is mounted.
+    await page.click('[data-case="one-thing-focus"] [data-rail="hope"]');
+    await page.waitForSelector('[data-case="one-thing-focus"] [data-sheet="voice"]');
+    const story = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('[data-case="one-thing-focus"] [data-sheet="voice"] [data-sheet-row]')];
+      const r = rows[2];
+      return { title: r?.querySelector('[data-row-title]')?.textContent.trim(),
+        tag: !!r?.querySelector('[data-row-tag]'),
+        tappable: r?.tagName === 'BUTTON',
+        pressed: r?.getAttribute('aria-pressed'),
+        sub: r?.querySelector('[data-row-sub]')?.textContent.trim() };
+    });
+    check('story or plain is a live switch now, not a "not yet"',
+      story.title === 'Story or plain' && story.tappable && !story.tag,
+      `${story.title} button=${story.tappable} tag=${story.tag}`);
+    check('and says which way it is set', story.pressed === 'true'
+      && (story.sub || '').startsWith('on —'), `${story.pressed} "${story.sub}"`);
 
     await page.close();
   }

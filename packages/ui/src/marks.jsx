@@ -46,10 +46,20 @@ export function FlagMark({ size = 18 }) {
 /* The padlock on the Grown-ups row. It is drawn in `faint` — the gate is real (a PIN
    stands behind it) but it is not a warning, and a kid who taps it is not doing
    anything wrong. */
-export function LockMark({ size = 13 }) {
+/* FUNCTIONAL GREY, not the faint one (sitting 11, from the sitting-9 review).
+ *
+ * The board drew this at `air.faint`, and on glass it nearly disappeared. It is the
+ * ONE mark that tells a kid the Grown-ups row is not hers, so it is the last thing in
+ * the sheet that should read as decoration — it now matches the stroke of the row's
+ * own icon (`air.secondary`), which is the weight a functional mark carries
+ * everywhere else in the system.
+ *
+ * `stroke` lets a row that is ink-filled hand it white. No row with a lock is filled
+ * today; the prop is here so the next one cannot make the mark invisible again. */
+export function LockMark({ size = 13, stroke = air.secondary }) {
   return <svg data-lock width={size} height={size} viewBox="0 0 14 14" aria-hidden="true">
-    <rect x="2.5" y="6" width="9" height="6" rx="1.5" fill="none" stroke={air.faint} strokeWidth="1.6" />
-    <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke={air.faint} strokeWidth="1.6" />
+    <rect x="2.5" y="6" width="9" height="6" rx="1.5" fill="none" stroke={stroke} strokeWidth="1.6" />
+    <path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke={stroke} strokeWidth="1.6" />
   </svg>;
 }
 

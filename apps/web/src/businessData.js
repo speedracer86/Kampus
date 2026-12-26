@@ -4,7 +4,7 @@
 import {
   freshBiz, unlocks, dailyTick, closeDay, openDay, customersForDay, buySupplies,
   coachTip, unlockedOnDay, KARLA_LINES, openingDone, lemonCount, capabilities,
-  typeById, RECIPE, BASE_PRICES,
+  typeById, RECIPE, BASE_PRICES, waitingOrder, DISMISS_REPLY,
 } from '@kampus/engine';
 import { currentDay } from './year.js';
 
@@ -92,6 +92,15 @@ export function businessData(state) {
     karla: karlaFor(state, biz, u),
     askKarla: tip ? { line: tip.text } : { line: 'Looking good. Open when you’re ready.' },
     estimate: estimateSentence(biz, u, type),
+    /* THE RECURRING CUSTOMER (pilot plan §1), finally mounted. Built in sitting 5 and
+       rendered only in the test gallery until now. Derived, not stored: the order is
+       the same all day because it is hashed from the day, so opening the stand writes
+       nothing — only taking it or waving it off does. */
+    order: waitingOrder(biz, { day: today(), unit: type.unit, unitPlural: type.unitPlural }),
+    /* What she sees where the order was, once she has waved it off. It stays for the
+       rest of the day rather than flashing and vanishing: "nothing is lost" is easier
+       to believe when the cheerful answer is still there. */
+    orderReply: biz.order?.day === today() && biz.order?.dismissed ? DISMISS_REPLY : null,
     stock,
     promos: u.promos ? [
       { id: 'none', label: 'No promo', active: !state.promo },

@@ -21,6 +21,23 @@ export default async function run(check) {
     await page.waitForTimeout(400);
 
     check('business screen keeps the nav (not a one-way door)', /Play[\s\S]{0,80}Business/.test(await text(page)));
+
+    /* KARLA'S STANDING ORDER (§1), mounted in sitting 11 after five sittings of
+       existing only in the layout gallery. This is the check that would have caught
+       that: the gallery proves the component, and only the real app proves the mount.
+       Read here, before the day opens, because a waiting order IS a reason to open. */
+    const standing = await page.evaluate(() => {
+      const el = document.querySelector('[data-waiting-order]');
+      return el ? { text: el.innerText, status: el.dataset.status,
+        word: el.querySelector('[data-order-word]')?.innerText } : null;
+    });
+    check('the stand shows the order Karla is waiting on',
+      !!standing && /Karla/.test(standing.text) && /[1-3] cups?/.test(standing.text),
+      standing ? standing.text.replace(/\n/g, ' ') : 'no order on the stand');
+    check('and it is available, never pending',
+      standing?.status === 'available' && standing?.word === 'available',
+      `${standing?.status} / ${standing?.word}`);
+
     await clickText(page, 'Open for the day');
     await page.waitForTimeout(500);
     const counter = await page.evaluate(() => document.body.innerText.match(/Customer (\d+) of (\d+)/));
@@ -40,6 +57,60 @@ export default async function run(check) {
     const t = await text(page);
     const profit = t.match(/Profit\n([^\n]+)/)?.[1];
     check('closing the books writes a ledger', /Revenue/.test(t) && !!profit, `profit ${profit}`);
+    await page.close();
+  }
+
+  /* ---------- 3b. waving the order off costs her nothing ---------- */
+  {
+    /* §1: one tap, no reason asked, a cheerful answer, and it does not come back.
+       The event matters because dismissal must stay cost-free — if dismissals
+       cluster, the order is reading as pressure despite the words. It was declared
+       "not yet emitted" from sitting 5 to sitting 11. */
+    const today = new Date().toISOString().slice(0, 10);
+    const page = await open({
+      lessonDoneDay: today,
+      biz: { band: 'c', grade: 7, typeId: 'lemonade', name: 'Talia’s Lemonade', price: 2,
+        lots: [{ qty: 10, boughtDay: '2026-01-01' }], sugar: 10, cups: 10,
+        marketPrices: { lemons: 0.5, sugar: 0.3, cups: 0.2 }, yesterdayPrices: { lemons: 0.5, sugar: 0.3, cups: 0.2 },
+        reputation: 60, regulars: [], opening: { openDays: 5, done: true }, ledger: [],
+        events: [], purchases: 3, lastOpenDay: '', lastTickDay: '' },
+      karlaSeen: { day1: 1, price: 1, buy: 1, spoilage: 1, reputation: 1, graduated: 1 },
+    }, '#business');
+    await page.waitForTimeout(400);
+
+    /* Read it BEFORE the tap. "One tap takes the order away" is satisfied by an order
+       that was never there — an absent element satisfies every negative assertion you
+       make about it, which this file's own component comment already warns about. */
+    const before = await page.evaluate(() => !!document.querySelector('[data-waiting-order]'));
+    check('the order is on the stand to be waved off', before, before ? 'there' : 'nothing to dismiss');
+
+    await clickText(page, 'Not today');
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => {
+      const gone = !document.querySelector('[data-waiting-order]');
+      const reply = document.querySelector('[data-order-reply]')?.innerText || '';
+      const s = JSON.parse(localStorage.getItem('kampus_v1_local') || '{}');
+      const keys = Object.keys(localStorage).filter(k => /_events$/.test(k));
+      const ev = keys.flatMap(k => JSON.parse(localStorage.getItem(k) || '[]'));
+      return { gone, reply, order: s.biz?.order || null,
+        dismissed: ev.filter(e => e.type === 'order_dismissed') };
+    });
+    check('one tap takes the order away', before && after.gone,
+      `${before ? 'was there' : 'was absent'} -> ${after.gone ? 'gone' : 'still there'}`);
+    check('and what comes back is cheerful, with no reason asked',
+      /No problem\. I'll be around\./.test(after.reply)
+      && !/sure|why|sorry|instead/i.test(after.reply), JSON.stringify(after.reply));
+    check('the dismissal is recorded, which it has promised since sitting 5',
+      after.dismissed.length === 1, JSON.stringify(after.dismissed));
+    check('and nothing was charged for it — no ledger row, no lost day',
+      (after.order?.dismissed === true) && !after.order?.taken,
+      JSON.stringify(after.order));
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(500);
+    const back = await page.evaluate(() => !!document.querySelector('[data-waiting-order]'));
+    check('it does not come back that day', before && back === false,
+      `${before ? 'was there' : 'was absent'} -> ${back ? 'came back' : 'stays gone'}`);
     await page.close();
   }
 

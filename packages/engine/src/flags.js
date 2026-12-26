@@ -22,7 +22,7 @@ export const FLAGS = {
     since: '2026-12-23',
     what: 'Home shows one thing: the lesson. Rail, greeting, featured card, path.',
     why: 'Structural relayout of the primary kid-facing screen. §0 holds it for '
-       + 'February; it is built early behind this flag so it can be reviewed on '
+       + 'February; it is built early under this flag so it can be reviewed on '
        + 'real glass without any family seeing it move.',
   },
 };

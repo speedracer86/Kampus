@@ -106,7 +106,7 @@ function WorldCell({ w, status, phone }) {
 }
 
 export function PlacementRunner({ question, topics = [], progress = { asked: 0, of: 24 }, onAnswer, onExit,
-  voice, mode = 'c', blobDir = '/blobs/', muted = false, worldColor, onRate, onMuted }) {
+  voice, mode = 'c', blobDir = '/blobs/', muted = false, worldColor, onRate, onMuted , autoRead = true }) {
   const ref = React.useRef(null);
   const w = useWidth(ref);
   const phone = w < 860;
@@ -121,7 +121,7 @@ export function PlacementRunner({ question, topics = [], progress = { asked: 0, 
 
   const sheet = <Question question={question} context="quiz" feedback={null} onAnswer={(i) => onAnswer(i)}
     voice={voice} mode={mode} blobDir={blobDir} muted={muted} worldColor={looking?.world.color || worldColor}
-    onRate={onRate} onMuted={onMuted} checkLabel="Next →"
+    onRate={onRate} onMuted={onMuted} checkLabel="Next →" autoRead={autoRead}
     footer="Not sure? Pick the one you think is closest. Guessing costs nothing here." />;
 
   if (phone) {

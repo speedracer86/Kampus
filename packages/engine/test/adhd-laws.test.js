@@ -217,13 +217,51 @@ describe('the narrative laws — the words cannot punish her either', () => {
       if (!statSync(p).isDirectory()) return void files.push(p);
       for (const e of readdirSync(p)) walk(join(p, e));
     };
-    ['packages/ui/src', 'apps/web/src'].forEach(s => walk(join(root, s)));
+    /* SITTING 11 ADDED THE ENGINE. The lint scanned the two rendering packages and
+       not `packages/engine/src` — where KARLA_LINES has held eight lines of
+       kid-facing copy since the stand shipped, and where the owner's standing-order
+       copy lands now. Authored copy that lives next to the mechanics is still copy,
+       and it was outside the one gate built to read it.
+
+       The retired-world-names check above is deliberately NOT widened: it asks
+       whether a name reaches a SCREEN, and `curriculum.js` / `unit-world.js` hold
+       those names as mapping data, which is the check working as written. */
+    ['packages/ui/src', 'apps/web/src', 'packages/engine/src'].forEach(s => walk(join(root, s)));
+
+    /* Two exemptions, each with the reason, because the alternative is reworking a
+       sanctioned design decision or switching the lint off.
+
+       `narrative-laws.js` is excluded WHOLE: it is the file that defines the
+       patterns, so every one of its own reason strings is a hit by construction.
+
+       `earnings.js`'s five-day label is sanctioned by the `no streak guilt` law a few
+       describes above, which deliberately keeps that bonus and pays it "quietly
+       through the ledger, as an ordinary row" — never as a chain, never with a flame
+       on it. The word survives in the row a grown-up approves because the row has to
+       say what the money was for. */
+    const EXEMPT_FILES = ['packages/engine/src/narrative-laws.js'];
+    const EXEMPT_STRINGS = {
+      'packages/engine/src/earnings.js': ['Five-day streak'],
+    };
 
     const hits = [];
-    for (const f of files.filter(f => /\.(js|jsx)$/.test(f)))
-      for (const h of pressureHits(readFileSync(f, 'utf8')))
-        hits.push(`${f.replace(root, '')}:${h.line} "${h.text}" — ${h.why}`);
+    for (const f of files.filter(f => /\.(js|jsx)$/.test(f))) {
+      const rel = f.replace(root, '');
+      if (EXEMPT_FILES.includes(rel)) continue;
+      for (const h of pressureHits(readFileSync(f, 'utf8'))) {
+        if ((EXEMPT_STRINGS[rel] || []).includes(h.text)) continue;
+        hits.push(`${rel}:${h.line} "${h.text}" — ${h.why}`);
+      }
+    }
     expect(hits).toEqual([]);
+
+    /* A stale exemption is worse than none: it re-permits a pattern long after the
+       line was fixed. Same rule the bank's KNOWN_VIOLATIONS already lives under. */
+    for (const [rel, strings] of Object.entries(EXEMPT_STRINGS)) {
+      const live = new Set(pressureHits(readFileSync(join(root, rel), 'utf8')).map(h => h.text));
+      for (const t of strings)
+        expect(live.has(t), `"${t}" is clean now — delete its exemption`).toBe(true);
+    }
   });
 
   it('finds no pressure in the authored bank, beyond what is declared', () => {

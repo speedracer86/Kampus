@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { FOCUS, FOCUS_IDS } from '../src/focus.js';
+import { ORDER_LINES } from '../src/identity.js';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const read = (rel) => readFileSync(ROOT + rel, 'utf8');
@@ -138,37 +139,166 @@ describe('celebrations go through one gate', () => {
   });
 });
 
-describe('the two that are recorded and not yet honoured say so', () => {
-  it('keeps story listed, off, and tied to a host that does not exist', () => {
-    /* THE SITTING 10 FINDING. §1's recurring customer is built and mounted nowhere:
-       WaitingOrder renders only in the test gallery, nothing creates `biz.order`, and
-       the order lines are unauthored. The day it is mounted, this test fails and the
-       row is meant to go live. */
-    const app = code(APP);
-    expect(app).toContain('story: null,');
-    expect(app).not.toContain('WaitingOrder');
-    expect(code('packages/ui/src/home-one.jsx')).toContain('storyMode={d.voice?.story ?? null}');
-    expect(code('packages/ui/src/sheets.jsx')).toContain('tag="not yet"');
-  });
+/* The six auto-reading surfaces. Named here rather than counted at a call site,
+ * because the law is ALL OR NONE: honouring `voice: on_request` at five of them reads
+ * as "only when asked" and still talks over her at the sixth, and nothing on screen
+ * would look wrong. The list is the test.
+ *
+ * The stand is deliberately NOT among them. Its customer line has only ever read on a
+ * tap (`data-hear`), so "on request" was already its behaviour — sitting 10's note
+ * counted it as the sixth and was wrong twice over: the sixth is the move host, and
+ * `PlacementRunner` / `AssessmentRunner` are PASS-THROUGHS that reach the reader
+ * through `Question` rather than reading themselves. Placement still matters most —
+ * it is day one — which is why its pass-through is asserted separately below.
+ */
+const READING_SURFACES = [
+  ['packages/ui/src/lesson.jsx', 'TeachSteps', 'the teach panel'],
+  ['packages/ui/src/lesson.jsx', 'ReteachView', 'the re-teach takeover'],
+  ['packages/ui/src/lesson.jsx', 'MoveHost', 'the move host'],
+  ['packages/ui/src/lesson.jsx', 'SnagScreen', 'the Snag'],
+  ['packages/ui/src/quiz.jsx', 'QuizRound', 'the quiz/test paper'],
+  ['packages/ui/src/question.jsx', 'Question', 'the question surface'],
+];
+/** Surfaces that do not read, but own a reader and must hand the setting down. */
+const PASS_THROUGH = [
+  ['packages/ui/src/placement.jsx', 'PlacementRunner', 'placement — day one'],
+  ['packages/ui/src/assessment.jsx', 'AssessmentRunner', 'the quiz and test papers'],
+];
 
-  it('keeps Hope-reads recorded but unthreaded, and does not half-honour it', () => {
-    /* `voice: on_request` needs `autoplay` at every reading surface — the lesson, the
-       quiz, the test, the stand AND placement, which is day one. Honouring it in four
-       of six would read as "only when asked" and still talk over her in the other
-       two, so it is recorded and not yet wired, deliberately. */
-    expect(code(APP)).not.toContain('autoplay=');
-    expect(code('packages/ui/src/say-it-show-it.jsx')).toContain('autoplay = true');
-  });
-
-  it('declares both of them in the registry rather than in a comment', () => {
-    /* So the reason has to be updated when the behaviour lands, instead of a stale
-       one outliving it — which is exactly what sitting 10 found in the
-       `order_dismissed` declaration, still saying "lands in sitting 5". */
-    for (const id of ['story', 'voice']) {
-      expect(FOCUS[id].pending, `${id} must declare why it is not honoured`).toBeTruthy();
-      expect(FOCUS[id].pending.length).toBeGreaterThan(30);
+describe('Hope reads on request, everywhere or nowhere', () => {
+  it('gives every auto-reading surface the setting', () => {
+    for (const [rel, comp, what] of READING_SURFACES) {
+      const src = code(rel);
+      const at = src.indexOf(`function ${comp}(`);
+      expect(at, `${comp} not found in ${rel}`).toBeGreaterThan(-1);
+      const sig = src.slice(at, src.indexOf(') {', at));
+      /* MoveHost's prop is `autoNarrate` — it predates the setting and already meant
+         exactly this. DailyLesson feeds it from autoRead; that join is asserted
+         below, so the older name is accepted here rather than renamed for tidiness. */
+      expect(sig, `${what} (${comp}) must take the setting`)
+        .toMatch(comp === 'MoveHost' ? /autoNarrate/ : /autoRead/);
     }
-    for (const id of FOCUS_IDS.filter(i => !['story', 'voice'].includes(i)))
-      expect(FOCUS[id].pending, `${id} is honoured and must not claim otherwise`).toBeUndefined();
+  });
+
+  it('hands it down through the surfaces that own a reader without being one', () => {
+    for (const [rel, comp, what] of PASS_THROUGH) {
+      const src = code(rel);
+      const at = src.indexOf(`function ${comp}(`);
+      expect(at, `${comp} not found`).toBeGreaterThan(-1);
+      expect(src.slice(at, src.indexOf(') {', at)), `${what} must take autoRead`)
+        .toContain('autoRead');
+      expect(src.slice(at), `${what} must pass it to its Question`)
+        .toContain('autoRead={autoRead}');
+    }
+  });
+
+  it('joins the move host\'s older prop name to the setting', () => {
+    expect(code('packages/ui/src/lesson.jsx')).toContain('autoNarrate={!quiet && autoRead}');
+  });
+
+  it('and actually gates the unprompted read on it, not just accepts the prop', () => {
+    /* A prop threaded and never read is the quietest way to ship a dead setting. */
+    for (const rel of [...new Set(READING_SURFACES.map(r => r[0]))]) {
+      const src = code(rel);
+      for (const m of src.matchAll(/const cancel = \(([^)]*)\)/g))
+        expect(m[1], `an unprompted read in ${rel} that ignores the setting`)
+          .toMatch(/autoRead|autoNarrate/);
+      for (const m of src.matchAll(/useScript\(\{\s*([^\n]*)/g))
+        expect(m[1], `a script in ${rel} that autoplays regardless`).toContain('autoplay: autoRead');
+    }
+  });
+
+  it('threads it from one composed reading, not six local guesses', () => {
+    const app = code(APP);
+    expect(app).toContain('const autoRead = readsUnprompted(focusLive, { quiet: quietNow })');
+    // Every top-level surface App renders that owns one of the six.
+    for (const comp of ['DailyLesson', 'QuizRound', 'AssessmentRunner', 'PlacementRunner']) {
+      const at = app.indexOf(`<${comp}`);
+      expect(at, `${comp} is not rendered`).toBeGreaterThan(-1);
+      expect(app.slice(at, at + 900), `${comp} must be handed autoRead`).toContain('autoRead={autoRead}');
+    }
+  });
+
+  it('leaves the stand alone, because it never read unprompted', () => {
+    /* If this ever fails, the stand has started auto-reading and belongs in the list
+       above — which is the point of asserting the absence rather than assuming it. */
+    expect(code('packages/ui/src/business.jsx')).not.toContain('auto: true');
+    expect(read('packages/ui/src/business.jsx')).toContain('data-hear');
+  });
+
+  it('never lets the setting gate anything', () => {
+    /* Audio never gates in either direction. `autoRead` says whether she is read to
+       without asking; it must never decide whether she may continue. */
+    expect(FOCUS.voice.values).toEqual(['automatic', 'on_request']);
+    for (const [rel] of READING_SURFACES)
+      expect(code(rel), `${rel} must not disable anything on autoRead`)
+        .not.toMatch(/disabled=\{[^}]*autoRead/);
+  });
+});
+
+describe('the recurring customer finally reaches her', () => {
+  it('renders outside the test gallery', () => {
+    /* FIVE SITTINGS of looking shipped. The component existed from sitting 5 and the
+       only thing that rendered it was the layout fixture.
+
+       This assertion is deliberately modest: a mutation that gated the element behind
+       a literal `false &&` passed it, because the text was still in the file. Source
+       checks cannot see rendering. The guard that bites is business.spec.mjs, which
+       reads the order off the real stand — it failed five checks on that same
+       mutation. This one only catches outright deletion, and says so. */
+    expect(code('packages/ui/src/business.jsx')).toContain('<WaitingOrder');
+    expect(code('packages/ui/src/business.jsx'),
+      'a render gated on a constant is a mount in name only')
+      .not.toMatch(/\{\s*(?:false|0|null)\s*&&[^}]*WaitingOrder/);
+    expect(code('apps/web/src/businessData.js')).toContain('waitingOrder(biz');
+  });
+
+  it('lets the story setting pick the dress, and nothing else about the order', () => {
+    const biz = code('packages/ui/src/business.jsx');
+    expect(biz).toContain("const direct = focus?.story === 'direct'");
+    expect(biz).toContain('direct={direct}');
+    /* The arithmetic is not a style choice: the same quantity, the same unit, both
+       ways. Only the sentence changes. */
+    expect(ORDER_LINES.story).toContain('{qty}');
+    expect(ORDER_LINES.story).toContain('{product}');
+    expect(ORDER_LINES.plain).toContain('{qty}');
+    expect(ORDER_LINES.plain).toContain('{product}');
+  });
+
+  it('emits the dismissal it has been promising since sitting 5', () => {
+    const app = code(APP);
+    expect(app).toContain("type === 'order_dismissed'");
+    expect(app).toContain('EVENTS.ORDER_DISMISSED');
+    expect(app).toContain('dismissOrder(biz, { day: bizToday() })');
+  });
+
+  it('settles a filled order through the morning that already owns the stand', () => {
+    /* Two writers for `biz.order` is how a dismissal gets overwritten by an open. */
+    const app = code(APP);
+    expect(app).toContain("payload?.from === 'order'");
+    expect(app).toContain('takeOrder(biz, { day: bizToday() })');
+    expect((app.match(/takeOrder\(/g) || []).length, 'one caller of takeOrder').toBe(1);
+    expect((app.match(/dismissOrder\(/g) || []).length, 'one caller of dismissOrder').toBe(1);
+  });
+
+  it('wires the kid\'s own story row, and reads it live', () => {
+    const app = code(APP);
+    expect(app).toContain("setFocusValue('story', payload.on ? 'direct' : 'story')");
+    expect(app).toContain('story: focus.story,');
+    expect(FOCUS.story.live, 'dropping the character takes nothing off her screen').toBe(true);
+  });
+});
+
+describe('nothing is left declared-but-unbuilt', () => {
+  it('has no pending settings, and would explain one if it appeared', () => {
+    for (const id of FOCUS_IDS)
+      expect(FOCUS[id].pending, `${id} claims to be unhonoured — say why, at length`)
+        .toBeUndefined();
+  });
+
+  it('keeps the panel\'s pending line, for the next one', () => {
+    /* Not dead code: the line is the pattern. Deleting it would mean the next
+       recorded-but-unbuilt answer ships as a switch that does nothing. */
+    expect(read(PANEL)).toContain('data-focus-pending');
   });
 });

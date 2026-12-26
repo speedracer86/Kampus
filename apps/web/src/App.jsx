@@ -30,7 +30,8 @@ import { BusinessScreen } from '@kampus/ui/business';
 import { businessData, ensureBiz, gatesFor, today as bizToday,
   dailyTick, buySupplies, customersForDay, openDay, closeDay } from './businessData.js';
 import { capabilities, lemonCount, EVENTS, flagsFor, flagOn,
-  FOCUS, focusFor, effectiveFocus, setFocus, audioAllows } from '@kampus/engine';
+  FOCUS, focusFor, effectiveFocus, setFocus, audioAllows,
+  takeOrder, dismissOrder, readsUnprompted } from '@kampus/engine';
 import { PinGate } from '@kampus/ui/pin-gate';
 import { ParentSetup, StudentFirstRun, Doorway } from '@kampus/ui/onboarding';
 import { PlacementIntro, PlacementRunner, PlacementResult } from '@kampus/ui/placement';
@@ -259,11 +260,11 @@ function homeOneData(state, focus = {}) {
       /* The family's standing sound setting, which is not her Quiet. The sheet needs
          both: silent makes Quiet read as on and not hers to switch off. */
       silent: focus.audio === 'silent',
-      /* story/direct now HAS a setting — `focus.story`, from the interview — and
-         still has nowhere to land: §1's recurring customer is built and mounted
-         nowhere, and its lines are unauthored. null keeps the row listed, switched
-         off, with that reason. See VoicePaceSheet. */
-      story: null,
+      /* Live as of sitting 11: the recurring customer is mounted, so the row can
+         actually change something. It is her own switch — the kid chose whether
+         Karla exists — and it is read live, because dropping the character takes
+         nothing off a screen she is standing on. */
+      story: focus.story,
     },
   };
 }
@@ -438,11 +439,27 @@ export function App() {
      stops the voice. Neither gates anything — audio never gates in either
      direction — and the register is governed separately, by celebrationLevel. */
   const muted = !audioAllows(focusLive, { quiet: quietNow }).voice;
+  /* Whether Hope reads a step WITHOUT being asked (§7's `voice` setting), composed in
+     the engine with the family's sound sensitivity and her own Quiet — reading
+     automatically to a kid who cannot hear it would leave the lesson narrating into
+     a silent room. Threaded to all six auto-reading surfaces or none: see
+     `readsUnprompted`. It never gates anything; she can always tap to hear. */
+  const autoRead = readsUnprompted(focusLive, { quiet: quietNow });
   /* How fast Hope reads for THIS kid. Unset means "use the band's default"
      (bands a and b 0.9, c 1.0); pressing Slower anywhere saves 0.75 here and it
      applies on every surface, this session and every one after. */
   const voiceRate = state.settings?.voiceRate ?? null;
   const VOICE = { cacheUrl: VOICE_CACHE_URL, rate: voiceRate };
+  /* Focus Settings go through the engine's setFocus, which refuses an id or a value
+     the product does not honour rather than storing it for a reader that will drop it
+     later. `settings.focus` is its own namespace on purpose: overloading
+     `settings.sound` — a boolean — with a three-way would make `sound !== false` read
+     'silent' as sound being on.
+
+     It lives here, not inside the Grown-ups branch, because TWO surfaces write focus
+     now: the panel, and the kid's own story row in Voice & pace. */
+  const setFocusValue = (id, value) => update(s => (setFocus(s.settings, id, value) === s.settings
+    ? s : { ...s, settings: setFocus(s.settings, id, value) }));
   const setVoiceRate = (r) => update(s => {
     s.settings = { ...(s.settings || {}), voiceRate: r };
     return s;
@@ -753,7 +770,7 @@ export function App() {
         }} />;
     }
 
-    return <PlacementRunner question={placement.question}
+    return <PlacementRunner question={placement.question} autoRead={autoRead}
       voice={VOICE} mode={voiceMode(state.grade)} blobDir={BLOB_DIR} muted={muted}
       onRate={setVoiceRate} onMuted={setMuted}
       progress={placementProgress(placement.machine)}
@@ -942,6 +959,12 @@ export function App() {
             const servable = capabilities(biz.band).inventory
               ? Math.min(lemonCount(biz), biz.sugar ?? 0, biz.cups ?? 0)
               : queue.length;
+            /* `payload.from === 'order'` means she opened by filling Karla's standing
+               order rather than by pressing Open. Settling it here, in the one update
+               that already owns the morning, keeps a single writer for `biz.order`.
+               NOTE: `s.order` below is the SUPPLIES basket — a different field with
+               the same name on a different object. */
+            if (payload?.from === 'order') biz = takeOrder(biz, { day: bizToday() });
             s.biz = biz;
             s.order = {};
             s.dayQueue = queue.map((c, i) => ({ ...c, status: i === 0 ? 'next' : 'waiting' }));
@@ -951,6 +974,18 @@ export function App() {
             // Measured from day one (PLAY_SYSTEM §8.8): the rollup asks whether the
             // stand is a daily habit, and could not answer without this.
             append(studentId, { type: 'stand_open', day: bizToday(), payload: { queue: queue.length } });
+            return s;
+          });
+          /* §1: one tap, no reason asked, and what comes back is cheerful. The event
+             is worth measuring precisely because dismissal must stay cost-free — if
+             dismissals cluster, the order is reading as pressure despite the words.
+             It has been declared "not yet emitted" since sitting 5; this is the
+             emitter that finally earns the declaration's removal. */
+          if (type === 'order_dismissed') update(s => {
+            const biz = { ...ensureBiz(s), gates: gatesFor(s) };
+            s.biz = dismissOrder(biz, { day: bizToday() });
+            append(studentId, { type: EVENTS.ORDER_DISMISSED, day: bizToday(),
+              payload: { qty: s.biz.order?.qty ?? null, dress: focus.story } });
             return s;
           });
           if (type === 'serve_next' || type === 'serve_rest') update(s => {
@@ -1040,13 +1075,6 @@ export function App() {
     const ledger = state.ledger || [];
     const cap = state.settings?.cap ?? DEFAULT_CAP_CENTS;
     const setS = (k, v) => update(s => { s.settings = { ...(s.settings || {}), [k]: v }; return s; });
-    /* Focus Settings go through the engine's setFocus, which refuses an id or a value
-       the product does not honour rather than storing it for a reader that will drop
-       it later. `settings.focus` is its own namespace on purpose: overloading
-       `settings.sound` — a boolean — with a three-way would make `sound !== false`
-       read 'silent' as sound being on. */
-    const setFocusValue = (id, value) => update(s => setFocus(s.settings, id, value) === s.settings
-      ? s : { ...s, settings: setFocus(s.settings, id, value) });
     return <Shell {...shellProps('parents')}><GrownUps
       onLock={() => setPinOk(false)}
       account={account ? { email: account.email } : null}
@@ -1206,7 +1234,7 @@ export function App() {
           }} />
       </div>;
     }
-    return <AssessmentRunner kind={isQuiz ? 'quiz' : 'test'} questions={papers}
+    return <AssessmentRunner kind={isQuiz ? 'quiz' : 'test'} questions={papers} autoRead={autoRead}
       voice={VOICE} mode={voiceMode(state.grade)} blobDir={BLOB_DIR} muted={muted}
       onRate={setVoiceRate} onMuted={setMuted}
       worldColor={worldForUnit(unitById(currentDay(state).day?.unit))?.color}
@@ -1270,6 +1298,7 @@ export function App() {
         voiceRate={voiceRate} onVoiceRate={setVoiceRate} onMuted={setMuted}
         muted={muted}
         focus={focus}
+        autoRead={autoRead}
         pricer={(a) => { const p = payout({ ...a, bonusPct: bonusPct(state.owned) });
           return { amount: p.total, pills: p.parts.map(label => ({ label, kind: /streak/.test(label) ? 'streak' : /first/.test(label) ? 'first' : /blitz/.test(label) ? 'blitz' : /token/.test(label) ? 'token' : 'help' })) }; }}
         onEvent={onLessonEvent}
@@ -1297,7 +1326,7 @@ export function App() {
     const w = WORLDS[topic];
     return <div style={{ minHeight: '100vh', background: color.ground }}>
       <QuizRound
-        voice={VOICE} muted={muted} onRate={setVoiceRate} onMuted={setMuted}
+        voice={VOICE} muted={muted} onRate={setVoiceRate} onMuted={setMuted} autoRead={autoRead}
         questions={questions}
         grade={state.grade}
         tier={state.tiers[tierKey(state.grade, topic)] || 1}
@@ -1367,6 +1396,9 @@ export function App() {
         if (type === 'voice') {
           if (payload.set === 'slower') setVoiceRate(payload.on ? SLOWER_RATE : null);
           if (payload.set === 'quiet') setMuted(payload.on);
+          /* `on` means direct — the row reads "on" when the character is dropped,
+             which is the switch she pressed, not a verdict about stories. */
+          if (payload.set === 'story') setFocusValue('story', payload.on ? 'direct' : 'story');
         }
         /* The practice link opens the world grid, which is the `play` screen with no
            topic chosen yet — it is a screen, never a row here. */

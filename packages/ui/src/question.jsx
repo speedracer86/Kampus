@@ -438,7 +438,7 @@ export function Question({
   feedback = null, picked = null, payout = null, help = null, teachConfirm = false, selected = null, snag = false,
   onAnswer = () => {}, onHelp = () => {}, onTeachConfirm = () => {}, onNext,
   onEvent = () => {}, style, worldColor, mode = 'c', voice, blobDir = '/blobs/', muted = false,
-  sweep = null, onRate, onMuted, footer = null, checkLabel = 'Check',
+  sweep = null, onRate, onMuted, footer = null, checkLabel = 'Check', autoRead = true,
 }) {
   const ref = React.useRef(null);
   const w = useWidth(ref);
@@ -492,7 +492,7 @@ export function Question({
   const ownsRead = !sweep;
   React.useEffect(() => {
     // Waits for whoever is already reading (the move host, usually) to finish.
-    const cancel = (ownsRead && mode === 'a' && !quiet) ? whenVoiceQuiet(() => line.play(undefined, { auto: true })) : null;
+    const cancel = (ownsRead && mode === 'a' && !quiet && autoRead) ? whenVoiceQuiet(() => line.play(undefined, { auto: true })) : null;
     return () => { cancel?.(); line.stop(); };
   }, [question.text, mode, quiet, ownsRead]);  // eslint-disable-line react-hooks/exhaustive-deps
 

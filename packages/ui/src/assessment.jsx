@@ -115,7 +115,7 @@ export function QuestionMap({ total, answers = [], at, onJump, phone }) {
  */
 export function AssessmentRunner({ kind = 'quiz', questions = [], initialAnswers, initialAt = 0,
   onProgress, onHandIn, onExit, voice, mode = 'c', blobDir = '/blobs/', muted = false, worldColor,
-  onRate, onMuted }) {
+  onRate, onMuted , autoRead = true }) {
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 900;
   const [answers, setAnswers] = React.useState(() =>
@@ -154,7 +154,7 @@ export function AssessmentRunner({ kind = 'quiz', questions = [], initialAnswers
       </div>}
 
       {/* feedback stays null: nothing is right or wrong until it is handed in */}
-      {q && <Question question={q} context={kind} selected={answers[at]} feedback={null}
+      {q && <Question question={q} context={kind} selected={answers[at]} feedback={null} autoRead={autoRead}
         voice={voice} mode={mode} blobDir={blobDir} muted={muted} worldColor={worldColor}
         onRate={onRate} onMuted={onMuted}
         tokensLeft={0} onAnswer={pick} onHelp={() => {}} />}

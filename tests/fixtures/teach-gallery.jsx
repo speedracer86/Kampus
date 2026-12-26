@@ -323,6 +323,12 @@ function StandPanels({ phone }) {
   const stand = setIdentity({ name: "Talia's Lemonade", identity: freshIdentity() },
     { logo: 'wedge', palette: 'mint', goal: { what: 'a smoothie machine' } });
   const order = waitingOrder({ order: { line: 'Two lemonades, please.', plain: '2 lemonades', skill: 'multFact' } });
+  /* Sitting 11: the order a kid actually meets, built the way the stand builds it —
+     owner-authored copy, the business's own noun, the day as the seed. The explicit
+     one above stays, because a caller handing an order in is its own supported path
+     and the gallery is the only place that drives it. */
+  const real = waitingOrder({ name: 'Lemon Co', typeId: 'lemonade' },
+    { day: '2026-12-29', unit: 'cup', unitPlural: 'cups' });
   window.__standDone = done;
   return <div>
     <h3 style={{ fontSize: 13, letterSpacing: '.08em', textTransform: 'uppercase', margin: '40px 0 12px' }}>her company</h3>
@@ -337,6 +343,14 @@ function StandPanels({ phone }) {
       <WaitingOrder order={dismissed ? null : order} reply={dismissed ? DISMISS_REPLY : null}
         onTake={() => {}} onDismiss={() => setDismissed(true)} phone={phone} />
       <WaitingOrder order={order} direct onTake={() => {}} onDismiss={() => {}} phone={phone} />
+    </div>
+    {/* The same order in both dresses, side by side, so a check can read that the
+        facts survive the change of clothes. */}
+    <div data-order-dress style={{ marginTop: 24, display: 'grid', gap: 12 }}>
+      <div data-dress="story">
+        <WaitingOrder order={real} onTake={() => {}} onDismiss={() => {}} phone={phone} /></div>
+      <div data-dress="direct">
+        <WaitingOrder order={real} direct onTake={() => {}} onDismiss={() => {}} phone={phone} /></div>
     </div>
   </div>;
 }
@@ -429,7 +443,7 @@ function OneThingPanels({ phone }) {
     <section data-case="one-thing-focus" style={{ marginTop: 28 }}>
       <h3 style={{ fontFamily: 'Inter Tight', fontWeight: 600 }}>One-thing Home · focus settings</h3>
       <OneThingHome data={{ ...base, name: 'Ivy', planAlways: true,
-        voice: { slower: false, quiet: false, story: null, silent: true } }}
+        voice: { slower: false, quiet: false, story: 'direct', silent: true } }}
         onEvent={(type, payload) => {
           window.__sheetLog = [...(window.__sheetLog || []), { type, payload }];
         }} />

@@ -107,7 +107,7 @@ function Row({ icon, title, sub, on, lock, tag, onClick, pressed }) {
       {sub && <span data-row-sub style={{ ...airType(12.5, 400), display: 'block',
         color: on ? 'rgba(255,255,255,.65)' : air.muted }}>{sub}</span>}
     </span>
-    {lock && <LockMark />}
+    {lock && <LockMark stroke={on ? '#fff' : undefined} />}
     {/* A word, not a shade. Greying a disabled row would put its one informative
         string — the reason it is off — under the contrast floor. */}
     {tag && <span data-row-tag style={{ ...airType(11, 500), background: air.chip,

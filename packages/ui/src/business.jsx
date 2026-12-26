@@ -15,6 +15,7 @@ import { useWidth } from './util.jsx';
 import { CountUp, playRegister, useReducedMotion } from './juice.jsx';
 import { celebrationLevel } from '@kampus/engine';
 import { useSpokenLine, rateFor } from './say-it-show-it.jsx';
+import { WaitingOrder } from './business-setup.jsx';
 
 const bBase = { fontFamily: font.family, boxSizing: 'border-box' };
 /* Supply prices live in cents (45¢ a lemon). money() rounds to whole dollars, which
@@ -608,6 +609,8 @@ function Grow({ ladder, phone }) {
  *        canOpen:{ok,label,reason,tip}, nextRung, askKarla}
  */
 export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, focus = null, onEvent = () => {} }) {
+  // The `story` Focus Setting, read once for the one component that honours it.
+  const direct = focus?.story === 'direct';
   const ref = React.useRef(null);
   const phone = useWidth(ref) < 900;
   const d = data || {};
@@ -692,6 +695,20 @@ export function BusinessScreen({ data, blobDir = '/blobs/', muted = false, focus
             gap: 14, flexWrap: 'wrap' }}>
             <span style={{ flex: 1, minWidth: 200, fontSize: 15 }}>{d.event.text}</span>
             {d.event.action && <Button variant="outline" size="sm" onClick={() => onEvent('event_action', d.event)}>{d.event.action}</Button>}
+          </div>}
+
+          {/* KARLA'S STANDING ORDER (§1). It sits above the prep controls and only while
+              the stand is closed: an order is a reason to open, and once she is
+              serving a line it is just noise on a busy counter. `direct` is the
+              `story` Focus Setting — the same order, the character dropped.
+
+              "Fill it" opens the stand, which is where cups actually get sold; it is
+              not a separate errand. Both buttons settle today's order so neither
+              re-offers, and neither costs her anything. */}
+          {phase === 'prep' && <div style={{ marginBottom: 18 }}>
+            <WaitingOrder order={d.order} reply={d.orderReply} direct={direct} phone={phone}
+              onTake={() => { setPhase('open'); onEvent('open_day', { from: 'order' }); }}
+              onDismiss={() => onEvent('order_dismissed', {})} />
           </div>}
 
           <div style={{ background: air.surface, borderRadius: airRadius.sheet, overflow: 'hidden' }}>

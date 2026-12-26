@@ -40,12 +40,17 @@ export const FOCUS = {
     fallback: 'automatic',
     live: true,
     what: 'Whether Hope reads a step out loud without being asked.',
-    /* RECORDED, NOT YET HONOURED. Honouring it means `autoplay` at every reading
-       surface — lesson, quiz, test, the stand AND placement, which is day one. Four
-       of six would read as "only when asked" and still talk over her in the other
-       two, which is worse than a setting that says it is not ready. The thread is
-       mechanical; it is not done. */
-    pending: 'needs `autoplay` threaded to every reading surface, placement included — half of them would be worse than none',
+    /* HONOURED IN SITTING 11, at all six auto-reading surfaces: the teach panel, the
+       re-teach takeover, the move host, the Snag, the quiz/test paper and the question
+       surface. Placement and the assessment papers reach the reader THROUGH the
+       question surface, so they hand the setting down rather than reading themselves.
+       Threaded as a prop, not read from a module — packages/ui is prop-driven by
+       contract, and a session-scoped global read by a shared hook is the kind of
+       hidden coupling that makes a reading surface untestable on its own.
+
+       The stand is NOT one of the six, and that is not an omission: its customer line
+       has only ever read on a tap, so "on request" was already its behaviour. Sitting
+       10's note counted the stand as the sixth and was wrong. */
     /* Live because it only changes what happens at the NEXT step, and because a kid
        who is overwhelmed right now should not have to finish the lesson to be heard
        less. Audio never gates in either direction, so neither setting blocks her. */
@@ -57,7 +62,7 @@ export const FOCUS = {
     values: ['always', 'standard'],
     fallback: 'standard',
     live: false,
-    what: "Whether today's steps are spelled out on Home or wait behind What's next.",
+    what: "Whether today's steps are spelled out on Home or wait one tap away in What's next.",
     why: 'For a kid thrown by surprises, the answer to "what happens next" cannot be one tap away.',
   },
   story: {
@@ -67,13 +72,9 @@ export const FOCUS = {
     fallback: 'story',
     live: true,
     what: 'Whether an order arrives from Karla or as a plain ticket.',
-    /* RECORDED, NOT YET HONOURED, and the reason is the sitting's biggest finding:
-       §1's recurring customer is BUILT AND MOUNTED NOWHERE. `WaitingOrder` renders
-       only in the test gallery, nothing creates `biz.order`, `waitingOrder()` has no
-       caller, and Karla's order lines are not authored anywhere — authoring them is
-       owner work, not ours. There is nothing for `direct` to change until an order
-       reaches her. */
-    pending: 'the recurring customer (§1) is built but mounted nowhere, and its order lines are unauthored — owner work',
+    /* HONOURED IN SITTING 11. The owner authored both dresses and §1's recurring
+       customer is finally mounted on the stand, so `direct` has something to change:
+       the same order, the same quantity, the character dropped. */
     why: '§1: the character is optional. "Just tell me the numbers" is a real answer.',
   },
   celebrations: {

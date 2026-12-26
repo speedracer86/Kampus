@@ -152,10 +152,92 @@ export const addTowardGoal = (biz, cents) => (!biz?.identity?.goal || !(cents > 
    sighs at her is the whole thing the narrative laws exist to stop.
    --------------------------------------------------------------------------- */
 
+/* OWNER-AUTHORED COPY (sitting 11). Verified, not re-authored: both dresses were
+ * supplied by the owner verbatim and both were run through the narrative lint and the
+ * spoken-parity gate before landing. Do not reword them here.
+ *
+ * The two say the SAME FACTS in different dress, which is the whole point of the
+ * `story` Focus Setting: a kid who said "just tell me the numbers" loses the
+ * character and keeps the arithmetic. "whenever you're open" is load-bearing — it is
+ * the sentence that makes a standing order an offer instead of a debt.
+ */
+export const ORDER_LINES = {
+  story: "Karla's back — she'd like {qty} {product}, whenever you're open.",
+  plain: 'Karla · {qty} {product}',
+};
+
+const fill = (tpl, qty, product) => tpl.replace('{qty}', String(qty)).replace('{product}', product);
+
+/* The day, as a number in [0,1). Deterministic ON PURPOSE.
+ *
+ * The order has to be the SAME ORDER all day without being written to state, and
+ * those are the two ways to get that wrong: a `Math.random()` on a read path gives
+ * her a different order on every render, and persisting one means writing state when
+ * a screen merely opens. Hashing the day gives a stable draw with neither. */
+function dayDraw(day, salt = '') {
+  let h = 2166136261;
+  for (const ch of `${day}|${salt}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 10000) / 10000;
+}
+
+/**
+ * Today's standing order, built from the business's own unit noun.
+ *
+ * The quantity uses the SAME distribution as a regular customer in the queue
+ * (`business.js`: 1, sometimes 2, rarely 3) rather than a number invented here — a
+ * standing order that asked for more than a walk-in would read as a demand.
+ *
+ * @param {object} biz
+ * @param {{day: string, unit?: string, unitPlural?: string, skill?: string|null,
+ *          draw?: number}} opts
+ */
+export function standingOrder(biz, { day, unit = 'cup', unitPlural = 'cups',
+  skill = null, draw = null } = {}) {
+  if (!biz || !day) return null;
+  const r = draw == null ? dayDraw(day, biz.name || biz.typeId || '') : draw;
+  const qty = r < 0.08 ? 3 : r < 0.25 ? 2 : 1;
+  // "1 cups" is the kind of seam that makes a kid stop believing the voice.
+  const product = qty === 1 ? unit : unitPlural;
+  return {
+    day,
+    from: 'Karla',
+    qty,
+    product,
+    skill,
+    line: fill(ORDER_LINES.story, qty, product),
+    plain: fill(ORDER_LINES.plain, qty, product),
+  };
+}
+
+/**
+ * Settle today's order — taken or dismissed — on the stand.
+ *
+ * Only an OUTCOME is written. Yesterday's record is replaced rather than
+ * accumulated, which is what "never expires" means in practice: it never expires on
+ * her; it simply stops being yesterday's business.
+ */
+export function settleOrder(biz, { day, outcome, unit, unitPlural } = {}) {
+  if (!biz || !day || !['taken', 'dismissed'].includes(outcome)) return biz;
+  const base = biz.order?.day === day ? biz.order : standingOrder(biz, { day, unit, unitPlural });
+  return { ...biz, order: { ...base, [outcome]: true } };
+}
+
 /** @returns {{status: 'available', from: string, line: string, skill: string}|null} */
-export function waitingOrder(biz, { skill = null } = {}) {
-  if (!biz || biz.order?.dismissed) return null;
-  const o = biz.order;
+export function waitingOrder(biz, { skill = null, day = null,
+  unit = 'cup', unitPlural = 'cups' } = {}) {
+  if (!biz) return null;
+  const stored = biz.order;
+  /* YESTERDAY'S RECORD SETTLES YESTERDAY. A stored order counts as today's when it
+     carries today's day, or when it carries none at all — a caller handing one in
+     explicitly, as the test gallery does, so the component can be driven with no
+     business behind it. Anything else is stale and today derives its own.
+
+     The first version put the explicit case first and let a dismissed explicit order
+     back through, which `identity.test.js` caught on the next run: "goes away in one
+     tap and does not come back" is the whole law of this feature. */
+  const current = stored && (!stored.day || !day || stored.day === day) ? stored : null;
+  if (current?.dismissed || current?.taken) return null;
+  const o = current || (day ? standingOrder(biz, { day, unit, unitPlural }) : null);
   if (!o) return null;
   return {
     status: 'available',          // never 'pending' — see the narrative-law lint
@@ -165,14 +247,20 @@ export function waitingOrder(biz, { skill = null } = {}) {
     /* Direct mode drops the character and keeps the maths: the same order as a plain
        ticket. The kid chose whether Karla exists; the arithmetic does not change. */
     plain: o.plain || o.line,
+    qty: o.qty ?? null,
+    product: o.product ?? null,
   };
 }
 
 /** One tap, no reason asked, nothing lost. */
-export const dismissOrder = (biz) => ({
-  ...biz,
-  order: biz?.order ? { ...biz.order, dismissed: true } : null,
-});
+export const dismissOrder = (biz, opts = {}) =>
+  (opts.day ? settleOrder(biz, { ...opts, outcome: 'dismissed' })
+    : { ...biz, order: biz?.order ? { ...biz.order, dismissed: true } : null });
+
+/* Taking it is not the opposite of dismissing it. Dismissal is a choice with no cost
+   and no follow-up; taking it opens her stand, which is where cups actually get sold.
+   Both simply mean today's order is settled, so neither re-offers. */
+export const takeOrder = (biz, opts = {}) => settleOrder(biz, { ...opts, outcome: 'taken' });
 
 /** What Karla says when an order is waved off. Cheerful, and that is load-bearing. */
 export const DISMISS_REPLY = "No problem. I'll be around.";
